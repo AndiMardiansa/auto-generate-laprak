@@ -265,7 +265,7 @@ function syncInputsFromState() {
   document.getElementById("nim").value = state.nim;
   document.getElementById("studentName").value = state.studentName;
   document.getElementById("meetingNumber").value = state.meetingNumber;
-  document.getElementById("className").value = state.className;
+  document.getElementById("className").value = state.className || "";
   document.getElementById("topicTitle").value = state.topicTitle;
   document.getElementById("dayName").value = state.dayName || "";
   document.getElementById("execDate").value = state.execDate;

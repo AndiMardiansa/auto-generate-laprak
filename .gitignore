@@ -1,10 +1,8 @@
 .venv/
 .venv-linux/
+.venv-1/
 __pycache__/
 *.pyc
 .env
-.devdbrc
-laprakin.db
-laprakin.db-shm
-laprakin.db-wal
+*.sql
 generated/

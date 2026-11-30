@@ -10,7 +10,7 @@
 [![Flask](https://img.shields.io/badge/Flask-3.0%2B-000000?style=for-the-badge&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-Multimodal%20AI-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
 [![python-docx](https://img.shields.io/badge/python--docx-1.1%2B-2B579A?style=for-the-badge&logo=microsoftword&logoColor=white)](https://python-docx.readthedocs.io/)
-[![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![MySQL](https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
 
 *Susun laporan praktikum Laboratorium Teknik Informatika (LabTIF) Universitas Ahmad Dahlan dalam hitungan detik — rapi, terstruktur, dan siap kumpul.*
 
@@ -26,7 +26,7 @@ Menyusun laporan praktikum secara manual sering memakan waktu karena harus menga
 - 📄 **Dokumen `.docx` Siap Kumpul** — Menghasilkan file Word berstandar LabTIF UAD lengkap dengan sampul resmi, bab terstruktur (`I. Pre Test`, `II. Hasil Praktikum`, `III. Post Test`, `Ulasan Praktikum`), serta kompresi gambar otomatis via Pillow.
 - 🗓️ **Slot Praktikum Dinamis per Modul & Hari** — Pilihan jam/slot praktikum otomatis menyesuaikan modul dan hari yang dipilih, sekaligus ikut tercetak di sampul dan nama file.
 - 🏷️ **Formatting & Penamaan Otomatis** — Penomoran `Gambar 1.x`, `Gambar 2.x`, `Kode Program 2.x`, prefix `Ket : ` pada setiap keterangan gambar, *auto-italic* istilah teknis/asing, dan nama file resmi sesuai aturan tiap modul.
-- 🔐 **Sistem Akun, Profil NIM & Riwayat** — Login/registrasi pengguna dengan SQLite (`laprakin.db`), pengaturan profil (nama, username, NIM auto-fill, dan kata sandi), serta riwayat laporan dengan pagination.
+- 🔐 **Sistem Akun, Profil NIM & Riwayat** — Login/registrasi pengguna dengan **MySQL**, pengaturan profil (nama, username, NIM auto-fill, dan kata sandi), serta riwayat laporan dengan pagination.
 - 📊 **Admin Panel Terproteksi Kata Sandi** — Pantau total pengguna, total laporan, distribusi per modul, dan aktivitas terbaru melalui `/admin` (dilengkapi *rate limiting*).
 
 ---
@@ -114,7 +114,7 @@ flowchart LR
     B --> C["3. Upload Screenshot & Input Data"]
     C --> D["4. Generate Konten via Gemini AI"]
     D --> E["5. Build .docx (python-docx + Pillow)"]
-    E --> F["6. Simpan ke SQLite & Download"]
+    E --> F["6. Simpan ke MySQL & Download"]
 ```
 
 ---
@@ -124,7 +124,7 @@ flowchart LR
 ```text
 laprak-generator/
 ├── app.py                  # Aplikasi utama Flask, autentikasi, & routing API
-├── db.py                   # Koneksi & inisialisasi schema SQLite (users, reports)
+├── db.py                   # Koneksi & inisialisasi schema MySQL (users, reports)
 ├── docx_generator.py       # Builder dokumen .docx, metadata modul, & auto-italic
 ├── gemini_service.py       # Integrasi multimodal Google Gemini API + progress callback
 ├── requirements.txt        # Dependensi Python (Flask, python-docx, Pillow)
