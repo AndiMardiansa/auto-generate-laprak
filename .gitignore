@@ -4,5 +4,8 @@
 __pycache__/
 *.pyc
 .env
+laprakin.db
+laprakin.db-shm
+laprakin.db-wal
 *.sql
 generated/
