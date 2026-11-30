@@ -6,8 +6,9 @@
   <title>LabCraft — Generator Laporan Praktikum Otomatis LabTIF UAD</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=18) }}" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=19) }}" />
 </head>
 <body>
   <div id="toastContainer" class="toast-container"></div>
@@ -376,6 +377,7 @@
               <div class="form-group">
                 <label class="form-label" for="dayName">Hari (Senin-Jumat) <span class="req">*</span></label>
                 <select class="form-control" id="dayName">
+                  <option value="">-- Pilih Hari --</option>
                   <option value="Senin">Senin</option>
                   <option value="Selasa">Selasa</option>
                   <option value="Rabu">Rabu</option>
@@ -392,7 +394,9 @@
             <div class="form-grid-2">
               <div class="form-group">
                 <label class="form-label" for="execTime">Jam / Slot Pelaksanaan <span class="req">*</span></label>
-                <input class="form-control" id="execTime" type="text" placeholder="contoh: 10.00-11.30" />
+                <select class="form-control" id="execTime" disabled>
+                  <option value="">Pilih modul dan hari dulu</option>
+                </select>
               </div>
               <div class="form-group" id="pjGroup" style="display: none;">
                 <label class="form-label" for="pjAssistant">Nama PJ Asisten Praktikum <span class="req">*</span></label>
@@ -483,7 +487,8 @@
             <div class="ai-loading-status" id="aiLoadingResult">
               <div class="ai-status-row">
                 <span class="ai-pulse-orb" aria-hidden="true"></span>
-                <span class="ai-status-text">Menghubungkan ke Gemini AI...</span>
+                <span class="ai-status-text">Mengunggah foto…</span>
+                <span class="ai-status-percent">0%</span>
               </div>
               <div class="ai-progress-track"><div class="ai-progress-beam"></div></div>
             </div>
@@ -572,7 +577,8 @@
               <div class="ai-loading-status" id="aiLoadingPosttest">
                 <div class="ai-status-row">
                   <span class="ai-pulse-orb" aria-hidden="true"></span>
-                  <span class="ai-status-text">Menghubungkan ke Gemini AI...</span>
+                  <span class="ai-status-text">Mengunggah foto…</span>
+                  <span class="ai-status-percent">0%</span>
                 </div>
                 <div class="ai-progress-track"><div class="ai-progress-beam"></div></div>
               </div>
@@ -791,7 +797,7 @@
   <section id="pengembang" class="content-section reveal">
     <div class="dev-card">
       <div class="dev-photo-wrap">
-        <img src="{{ url_for('static', filename='img/developer.jpg') }}" alt="Andi Mardiansa — Pengembang LabCraft" class="dev-photo" />
+        <img src="{{ url_for('static', filename='img/developer.webp') }}" alt="Andi Mardiansa — Pengembang LabCraft" class="dev-photo" width="220" height="342" loading="lazy" decoding="async" />
       </div>
       <div class="dev-info">
         <div class="dev-eyebrow">Creator &amp; Maintainer • LabTIF UAD</div>
@@ -902,7 +908,7 @@
     <span>Bantuan WhatsApp</span>
   </a>
 
-  <script src="{{ url_for('static', filename='js/wizard.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/wizard.js', v=2) }}"></script>
   <script>
     function openProfileModal() {
       document.getElementById("profileError").style.display = "none";

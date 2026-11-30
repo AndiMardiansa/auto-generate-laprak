@@ -436,6 +436,14 @@ def _add_code_block(
         )
 
 
+def _format_cover_date(raw_date: str) -> str:
+    """Convert YYYY-MM-DD date string to DD-MM-YYYY for the report cover."""
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})$", (raw_date or "").strip())
+    if m:
+        return f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
+    return (raw_date or "").strip()
+
+
 def generate_report_docx(payload: Dict[str, Any], output_path: str) -> str:
     """Generate the formatted Laprakin .docx file following LabTIF UAD 2026 rules."""
     module_key = payload.get("moduleKey", "kdjk")
@@ -488,12 +496,15 @@ def generate_report_docx(payload: Dict[str, Any], output_path: str) -> str:
     normal_style.font.size = Pt(11)
 
     # 1. COVER (Sesuai Template & Contoh Resmi UAD)
+    formatted_date = _format_cover_date(exec_date)
+    date_part = f"{day_name}, {formatted_date}".strip(", ").strip()
+    cover_schedule = f"{date_part} {exec_time}".strip()
     cover_top = [
         ("LAPORAN PRAKTIKUM", 14, True),
         (module_meta["name"], 14, True),
         ("Materi", 12, True),
         (topic_title.upper(), 13, True),
-        (f"{day_name}, {exec_date} {exec_time}".strip(), 12, True),
+        (cover_schedule, 12, True),
     ]
     for text, size, is_bold in cover_top:
         p = doc.add_paragraph()

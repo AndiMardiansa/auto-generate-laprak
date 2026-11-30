@@ -1,18 +1,24 @@
+import gzip
 import hmac
+import json
 import os
+import queue
 import re
+import threading
 import time
 import uuid
 from functools import wraps
 
 from flask import (
     Flask,
+    Response,
     jsonify,
     redirect,
     render_template,
     request,
     send_file,
     session,
+    stream_with_context,
     url_for,
 )
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -37,6 +43,33 @@ _ADMIN_FAILS: dict[str, list[float]] = {}
 app = Flask(__name__)
 app.secret_key = os.environ.get("LAPRAKIN_SECRET_KEY", "laprakin-labtif-uad-2026-secret")
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 60 * 60 * 24 * 7  # 7 days static cache
+
+
+@app.after_request
+def compress_response(response):
+    """Gzip text/JSON/CSS/JS responses when supported by the client."""
+    if (
+        response.direct_passthrough
+        or response.status_code < 200
+        or response.status_code >= 300
+        or "Content-Encoding" in response.headers
+    ):
+        return response
+    ctype = (response.content_type or "").split(";")[0].strip().lower()
+    if ctype not in ("text/html", "text/css", "application/javascript", "text/javascript", "application/json"):
+        return response
+    if "gzip" not in (request.headers.get("Accept-Encoding") or "").lower():
+        return response
+    data = response.get_data()
+    if len(data) < 512:
+        return response
+    compressed = gzip.compress(data, compresslevel=6)
+    response.set_data(compressed)
+    response.headers["Content-Encoding"] = "gzip"
+    response.headers["Content-Length"] = str(len(compressed))
+    response.headers.add("Vary", "Accept-Encoding")
+    return response
 
 init_db()
 os.makedirs(GENERATED_DIR, exist_ok=True)
@@ -224,6 +257,32 @@ def api_ai_generate():
         "moduleName": meta["name"],
         "moduleTools": meta["tools"],
     }
+
+    if data.get("stream"):
+        q: queue.Queue = queue.Queue()
+
+        def worker():
+            try:
+                q.put({"type": "progress", "percent": 15, "message": "Mengunggah foto & data…"})
+                result = generate_report_ai_content(
+                    payload,
+                    progress_cb=lambda pct, msg: q.put({"type": "progress", "percent": pct, "message": msg}),
+                )
+                q.put({"type": "result", "percent": 100, "message": "Selesai", "data": result})
+            except Exception as err:
+                q.put({"type": "error", "error": str(err)})
+
+        threading.Thread(target=worker, daemon=True).start()
+
+        def generate_ndjson():
+            while True:
+                item = q.get()
+                yield json.dumps(item, ensure_ascii=False) + "\n"
+                if item.get("type") in ("result", "error"):
+                    break
+
+        return Response(stream_with_context(generate_ndjson()), mimetype="application/x-ndjson")
+
     try:
         result = generate_report_ai_content(payload)
         return jsonify(result)

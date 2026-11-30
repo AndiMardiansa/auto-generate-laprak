@@ -5,7 +5,7 @@ import socket
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Dict, List
+from typing import Any, Callable, Dict, List, Optional
 
 
 def _load_env_key() -> str:
@@ -73,8 +73,16 @@ def _strip_json_fences(raw_text: str) -> str:
     return cleaned.strip()
 
 
-def generate_report_ai_content(payload: Dict[str, Any]) -> Dict[str, Any]:
+def generate_report_ai_content(
+    payload: Dict[str, Any],
+    progress_cb: Optional[Callable[[int, str], None]] = None,
+) -> Dict[str, Any]:
     """Call Gemini API (multimodal) to generate Alat & Bahan, Langkah Kerja, captions, analysis, and review."""
+    def _emit(pct: int, msg: str):
+        if progress_cb:
+            progress_cb(pct, msg)
+
+    _emit(20, "Memeriksa konfigurasi & gambar…")
     api_key = (payload.get("apiKey") or "").strip() or _load_env_key()
     if not api_key:
         raise ValueError(
@@ -229,6 +237,7 @@ Format JSON persis:
         tried.add(model)
 
         endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        _emit(45, f"Menganalisis dengan AI ({model})…")
         for attempt in range(2):
             req = urllib.request.Request(
                 endpoint,
@@ -318,8 +327,10 @@ Format JSON persis:
         for p in (candidates[0].get("content") or {}).get("parts", [])
         if p.get("text")
     ]
+    _emit(85, "Menyusun hasil analisis & struktur…")
     raw_json = _strip_json_fences("\n".join(text_parts))
     parsed = json.loads(raw_json)
+    _emit(100, "Selesai")
 
     return {
         "toolsMaterials": [str(x).strip() for x in (parsed.get("toolsMaterials") or []) if str(x).strip()],

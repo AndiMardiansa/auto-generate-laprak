@@ -96,6 +96,67 @@ const TECH_TERMS_REGEX = /\b(Cisco Packet Tracer|TCP\/IP|IP address|primary key|
 let currentStep = 1;
 let state = createDefaultState();
 
+const MODULE_SLOTS = {
+  sdata: {
+    Senin: ["10.00-11.30", "12.15-13.45", "15.15-16.45"],
+    Selasa: ["10.00-11.30", "12.15-13.45"],
+    Rabu: ["10.00-11.30"],
+    Kamis: ["10.00-11.30"],
+  },
+  basdat: {
+    Senin: ["07.00-10.00", "12.15-15.15"],
+    Rabu: ["07.00-10.00", "15.15-18.15"],
+    Kamis: ["07.00-10.00"],
+    Jumat: ["08.30-11.30"],
+  },
+  kdjk: {
+    Senin: ["08.30-11.30"],
+    Selasa: ["07.00-10.00", "15.15-18.15"],
+    Rabu: ["07.00-10.00"],
+    Kamis: ["07.00-10.00"],
+    Jumat: ["07.00-10.00"],
+  },
+  statistika: {
+    Rabu: ["12.15-15.15"],
+    Kamis: ["12.15-15.15", "15.15-18.15"],
+    Jumat: ["07.00-10.00", "15.15-18.15"],
+  },
+};
+
+function updateSlotOptions() {
+  const selectEl = document.getElementById("execTime");
+  if (!selectEl) return;
+  const mod = state.moduleKey;
+  const day = (state.dayName || "").trim();
+
+  if (!mod || !day) {
+    selectEl.disabled = true;
+    selectEl.innerHTML = '<option value="">Pilih modul dan hari dulu</option>';
+    state.execTime = "";
+    return;
+  }
+
+  const slots = (MODULE_SLOTS[mod] && MODULE_SLOTS[mod][day]) || [];
+  if (!slots.length) {
+    selectEl.disabled = true;
+    selectEl.innerHTML = '<option value="">Tidak ada jadwal slot di hari ini</option>';
+    state.execTime = "";
+    return;
+  }
+
+  selectEl.disabled = false;
+  selectEl.innerHTML =
+    '<option value="">-- Pilih Jam / Slot --</option>' +
+    slots.map((s) => `<option value="${s}">${s}</option>`).join("");
+
+  if (slots.includes(state.execTime)) {
+    selectEl.value = state.execTime;
+  } else {
+    state.execTime = "";
+    selectEl.value = "";
+  }
+}
+
 function createDefaultState() {
   return {
     moduleKey: "kdjk",
@@ -104,7 +165,7 @@ function createDefaultState() {
     meetingNumber: 1,
     className: "",
     topicTitle: "",
-    dayName: "Senin",
+    dayName: "",
     execDate: new Date().toISOString().slice(0, 10),
     execTime: "",
     pjAssistant: "",
@@ -206,9 +267,9 @@ function syncInputsFromState() {
   document.getElementById("meetingNumber").value = state.meetingNumber;
   document.getElementById("className").value = state.className;
   document.getElementById("topicTitle").value = state.topicTitle;
-  document.getElementById("dayName").value = state.dayName;
+  document.getElementById("dayName").value = state.dayName || "";
   document.getElementById("execDate").value = state.execDate;
-  document.getElementById("execTime").value = state.execTime;
+  updateSlotOptions();
   document.getElementById("pjAssistant").value = state.pjAssistant;
   document.getElementById("pjGroup").style.display = MODULES_CONFIG[state.moduleKey].needsPj ? "block" : "none";
 
@@ -294,7 +355,8 @@ function bindInputs() {
   textFields.forEach(([elId, key]) => {
     const el = document.getElementById(elId);
     if (!el) return;
-    el.addEventListener("input", () => {
+    const evt = el.tagName === "SELECT" ? "change" : "input";
+    el.addEventListener(evt, () => {
       if (elId === "meetingNumber") {
         const mod = MODULES_CONFIG[state.moduleKey];
         const maxM = mod.meetings || 14;
@@ -309,6 +371,9 @@ function bindInputs() {
         }
       } else {
         state[key] = el.value;
+      }
+      if (key === "dayName") {
+        updateSlotOptions();
       }
       saveDraft();
       renderLivePreview();
@@ -645,54 +710,92 @@ function formatTechnicalHtml(str) {
 const _AI_SPARKLE_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>';
 const _AI_SPINNER_SVG = '<svg class="ai-btn-spin" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
 
-function startAiLoading(cardId, btnId, loadingId, idleLabel, steps) {
+function startAiLoading(cardId, btnId, loadingId, idleLabel) {
   const card = document.getElementById(cardId);
   const btn = document.getElementById(btnId);
   const box = document.getElementById(loadingId);
   const textEl = box ? box.querySelector(".ai-status-text") : null;
+  const pctEl = box ? box.querySelector(".ai-status-percent") : null;
+  const beamEl = box ? box.querySelector(".ai-progress-beam") : null;
+
+  const setProgress = (percent, message) => {
+    const pct = Math.max(0, Math.min(100, Number(percent) || 0));
+    if (textEl && message) textEl.textContent = message;
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (beamEl) beamEl.style.width = `${pct}%`;
+  };
+
   if (card) card.classList.add("is-loading");
   if (btn) {
     btn.disabled = true;
     btn.innerHTML = `${_AI_SPINNER_SVG}<span>Memproses AI...</span>`;
   }
   if (box) box.classList.add("active");
-  let stepIdx = 0;
-  if (textEl && steps.length) textEl.textContent = steps[0];
-  const timer = setInterval(() => {
-    stepIdx = (stepIdx + 1) % steps.length;
-    if (textEl) textEl.textContent = steps[stepIdx];
-  }, 1800);
+  setProgress(8, "Mengunggah foto…");
 
-  return () => {
-    clearInterval(timer);
+  const stop = () => {
     if (card) card.classList.remove("is-loading");
     if (box) box.classList.remove("active");
+    if (beamEl) beamEl.style.width = "0%";
+    if (pctEl) pctEl.textContent = "0%";
     if (btn) {
       btn.disabled = false;
       btn.innerHTML = `${_AI_SPARKLE_SVG}<span>${idleLabel}</span>`;
     }
   };
+
+  return { setProgress, stop };
+}
+
+async function callAiGenerateStream(payloadObj, onProgress) {
+  const res = await fetch("/api/ai/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ...payloadObj, stream: true }),
+  });
+
+  const ctype = res.headers.get("content-type") || "";
+  if (!res.ok || !ctype.includes("ndjson") || !res.body) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || "Gagal generate konten AI.");
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let finalData = null;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() || "";
+    for (const line of lines) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      const evt = JSON.parse(trimmed);
+      if (evt.type === "progress") {
+        onProgress(evt.percent, evt.message);
+      } else if (evt.type === "result") {
+        onProgress(100, evt.message || "Selesai");
+        finalData = evt.data;
+      } else if (evt.type === "error") {
+        throw new Error(evt.error || "Gagal generate konten AI.");
+      }
+    }
+  }
+
+  if (!finalData) throw new Error("Respons AI tidak lengkap.");
+  return finalData;
 }
 
 async function generateWithGeminiAI() {
   const apiKey = (document.getElementById("geminiApiKey")?.value || "").trim() || localStorage.getItem("laprakin_gemini_key") || "";
-  const stopLoading = startAiLoading(
-    "aiCardResult",
-    "aiGenerateBtn",
-    "aiLoadingResult",
-    "Generate dengan AI (Gemini)",
-    [
-      "Menganalisis screenshot dengan Gemini Vision...",
-      "Menyusun Alat & Bahan dan Langkah Kerja...",
-      "Merangkai Keterangan Gambar & Analisis Hasil...",
-      "Menyempurnakan Ulasan Praktikum...",
-    ]
-  );
+  const aiUi = startAiLoading("aiCardResult", "aiGenerateBtn", "aiLoadingResult", "Generate dengan AI (Gemini)");
   try {
-    const res = await fetch("/api/ai/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const data = await callAiGenerateStream(
+      {
         apiKey,
         moduleKey: state.moduleKey,
         meetingNumber: state.meetingNumber,
@@ -701,10 +804,9 @@ async function generateWithGeminiAI() {
         posttestImages: state.hasPosttest ? state.posttestImages : [],
         codeBlocks: state.codeBlocks,
         posttestCodeBlocks: state.hasPosttest ? state.posttestCodeBlocks : [],
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Gagal generate konten AI.");
+      },
+      aiUi.setProgress
+    );
 
     if (Array.isArray(data.toolsMaterials) && data.toolsMaterials.length) {
       state.toolsMaterials = data.toolsMaterials;
@@ -743,28 +845,16 @@ async function generateWithGeminiAI() {
   } catch (err) {
     showToast(err.message, "error");
   } finally {
-    stopLoading();
+    aiUi.stop();
   }
 }
 
 async function generatePosttestWithGeminiAI() {
   const apiKey = (document.getElementById("geminiApiKey")?.value || "").trim() || localStorage.getItem("laprakin_gemini_key") || "";
-  const stopLoading = startAiLoading(
-    "aiCardPosttest",
-    "aiPosttestBtn",
-    "aiLoadingPosttest",
-    "Generate Post-Test dengan AI (Gemini)",
-    [
-      "Memindai gambar & kode Post-Test...",
-      "Menyusun Keterangan Gambar Post-Test...",
-      "Merangkai Analisis Hasil Post-Test...",
-    ]
-  );
+  const aiUi = startAiLoading("aiCardPosttest", "aiPosttestBtn", "aiLoadingPosttest", "Generate Post-Test dengan AI (Gemini)");
   try {
-    const res = await fetch("/api/ai/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const data = await callAiGenerateStream(
+      {
         mode: "posttest",
         apiKey,
         moduleKey: state.moduleKey,
@@ -772,10 +862,9 @@ async function generatePosttestWithGeminiAI() {
         topicTitle: state.topicTitle,
         posttestImages: state.hasPosttest ? state.posttestImages : [],
         posttestCodeBlocks: state.hasPosttest ? state.posttestCodeBlocks : [],
-      }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || "Gagal generate Post-Test AI.");
+      },
+      aiUi.setProgress
+    );
 
     if (Array.isArray(data.posttestImageDescriptions)) {
       (state.posttestImages || []).forEach((img, i) => {
@@ -796,8 +885,13 @@ async function generatePosttestWithGeminiAI() {
   } catch (err) {
     showToast(err.message, "error");
   } finally {
-    stopLoading();
+    aiUi.stop();
   }
+}
+
+function formatCoverDate(rawDate) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(rawDate || "").trim());
+  return m ? `${m[3]}-${m[2]}-${m[1]}` : String(rawDate || "").trim();
 }
 
 function renderLivePreview() {
@@ -817,9 +911,9 @@ function renderLivePreview() {
       <div style="font-size:12px; font-weight:700;">${escapeHtml(mod.name)}</div>
       <div style="font-size:11px; font-weight:700; margin-top:2px;">Materi</div>
       <div style="font-size:11px; font-weight:700;">${escapeHtml((state.topicTitle || "Judul Materi").toUpperCase())}</div>
-      <div style="font-size:10px; font-weight:700; margin-top:2px;">${escapeHtml(state.dayName)}, ${escapeHtml(state.execDate || "-")} ${escapeHtml(state.execTime || "")}</div>
+      <div style="font-size:10px; font-weight:700; margin-top:2px;">${escapeHtml(state.dayName || "-")}, ${escapeHtml(formatCoverDate(state.execDate) || "-")} ${escapeHtml(state.execTime || "")}</div>
       <div style="margin:10px auto;">
-        <img src="/static/img/logo-uad.png" alt="Logo UAD" style="width:76px; height:auto;" />
+        <img src="/static/img/logo-uad-thumb.webp" alt="Logo UAD" width="76" height="76" loading="lazy" decoding="async" style="width:76px; height:auto;" />
       </div>
       <div style="font-size:10px; margin-top:6px;">
         <div><strong>Disusun Oleh:</strong></div>
@@ -1069,7 +1163,7 @@ function fillExampleData() {
     topicTitle: "Konfigurasi Routing Statis & Uji Ping Antar Router",
     dayName: "Rabu",
     execDate: new Date().toISOString().slice(0, 10),
-    execTime: "08.00 - 10.00 WIB",
+    execTime: "07.00-10.00",
     pjAssistant: "",
     hasPretest: true,
     pretestImages: [

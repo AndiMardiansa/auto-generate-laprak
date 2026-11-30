@@ -1,8 +1,8 @@
 <div align="center">
 
-<!-- <img src="static/img/logo-uad.png" alt="Logo UAD" width="90" /> -->
+<img src="static/img/logo-uad.png" alt="Logo UAD" width="90" />
 
-# Laprakin — Auto Generate Laprak LabTIF UAD
+# LabCraft — Auto Generate Laprak LabTIF UAD
 
 **Generator Laporan Praktikum (`.docx`) Otomatis Berbasis AI Multimodal**
 
@@ -18,15 +18,16 @@
 
 ---
 
-## ✨ Mengapa Laprakin?
+## ✨ Mengapa LabCraft?
 
-Menyusun laporan praktikum secara manual sering memakan waktu karena harus mengatur sampul, penomoran gambar per bab, format *italic* istilah teknis, hingga penamaan file resmi. **Laprakin** mengotomatiskan seluruh proses tersebut dalam satu alur kerja (*wizard*) yang praktis:
+Menyusun laporan praktikum secara manual sering memakan waktu karena harus mengatur sampul, penomoran gambar per bab, format *italic* istilah teknis, hingga penamaan file resmi. **LabCraft** mengotomatiskan seluruh proses tersebut dalam satu alur kerja (*wizard*) yang praktis:
 
-- 🤖 **AI Multimodal (Google Gemini)** — Cukup unggah screenshot hasil praktikum dan berikan prompt singkat; sistem otomatis menyusun *Alat & Bahan*, *Langkah Kerja*, keterangan teknis gambar, *Analisis Hasil*, hingga *Ulasan Praktikum*.
+- 🤖 **AI Multimodal (Google Gemini)** — Unggah screenshot hasil praktikum dan biarkan AI menyusun *Alat & Bahan*, *Langkah Kerja*, keterangan teknis gambar, *Analisis Hasil*, hingga *Ulasan Praktikum* lengkap dengan pelacakan progres *real-time*.
 - 📄 **Dokumen `.docx` Siap Kumpul** — Menghasilkan file Word berstandar LabTIF UAD lengkap dengan sampul resmi, bab terstruktur (`I. Pre Test`, `II. Hasil Praktikum`, `III. Post Test`, `Ulasan Praktikum`), serta kompresi gambar otomatis via Pillow.
+- 🗓️ **Slot Praktikum Dinamis per Modul & Hari** — Pilihan jam/slot praktikum otomatis menyesuaikan modul dan hari yang dipilih, sekaligus ikut tercetak di sampul dan nama file.
 - 🏷️ **Formatting & Penamaan Otomatis** — Penomoran `Gambar 1.x`, `Gambar 2.x`, `Kode Program 2.x`, prefix `Ket : ` pada setiap keterangan gambar, *auto-italic* istilah teknis/asing, dan nama file resmi sesuai aturan tiap modul.
-- 🔐 **Sistem Akun & Riwayat** — Login/registrasi pengguna dengan SQLite (`laprakin.db`) sehingga setiap laporan tersimpan rapi dan dapat diunduh ulang kapan saja.
-- 📊 **Admin Panel Terproteksi PIN** — Pantau total pengguna, total laporan, distribusi per modul, dan aktivitas terbaru melalui `/admin`.
+- 🔐 **Sistem Akun, Profil NIM & Riwayat** — Login/registrasi pengguna dengan SQLite (`laprakin.db`), pengaturan profil (nama, username, NIM auto-fill, dan kata sandi), serta riwayat laporan dengan pagination.
+- 📊 **Admin Panel Terproteksi Kata Sandi** — Pantau total pengguna, total laporan, distribusi per modul, dan aktivitas terbaru melalui `/admin` (dilengkapi *rate limiting*).
 
 ---
 
@@ -35,9 +36,9 @@ Menyusun laporan praktikum secara manual sering memakan waktu karena harus menga
 | Kode | Mata Kuliah Praktikum | Pertemuan | Tools Utama | Penamaan File Resmi |
 |---|---|---|---|---|
 | `kdjk` | **Komunikasi Data & Jaringan Komputer** | 14 | Cisco Packet Tracer & Winbox | `<NIM>_<Nama>_<Pertemuan>_KDJK.docx` |
-| `sdata` | **Struktur Data** | 11 | C++ | `<NIM>_<Nama>_<Pertemuan>_SData_<PJ>.docx` |
-| `basdat` | **Basis Data** | 12 | MySQL, ERD & MongoDB | `<NIM>_<Nama>_<Pertemuan>_BasisData.docx` |
-| `statistika` | **Statistika Informatika** | 14 | SPSS, MS Excel & Python | `<NIM>_<Nama>_<Pertemuan>_Statistika_<PJ>.docx` |
+| `sdata` | **Struktur Data** | 11 | C++ | `Pert<N>_<3DigitNIM>_<Nama>_SData_<Slot>_<PJ>.docx` |
+| `basdat` | **Basis Data** | 12 | MySQL, ERD & MongoDB | `Pertemuan <N>_<NIM>_<Nama>.docx` |
+| `statistika` | **Statistika Informatika** | 14 | SPSS, MS Excel & Python | `<NIM>_<Nama>_<Slot>_<PJ>_STATISTIKA(<N>).docx` |
 
 <details>
 <summary><b>📖 Lihat Daftar Lengkap Topik Pertemuan per Modul</b></summary>
@@ -109,7 +110,7 @@ Menyusun laporan praktikum secara manual sering memakan waktu karena harus menga
 
 ```mermaid
 flowchart LR
-    A["1. Login / Signup"] --> B["2. Pilih Modul & Isi Identitas"]
+    A["1. Login / Signup"] --> B["2. Pilih Modul, Hari & Slot"]
     B --> C["3. Upload Screenshot & Input Data"]
     C --> D["4. Generate Konten via Gemini AI"]
     D --> E["5. Build .docx (python-docx + Pillow)"]
@@ -125,15 +126,15 @@ laprak-generator/
 ├── app.py                  # Aplikasi utama Flask, autentikasi, & routing API
 ├── db.py                   # Koneksi & inisialisasi schema SQLite (users, reports)
 ├── docx_generator.py       # Builder dokumen .docx, metadata modul, & auto-italic
-├── gemini_service.py       # Integrasi multimodal Google Gemini API
+├── gemini_service.py       # Integrasi multimodal Google Gemini API + progress callback
 ├── requirements.txt        # Dependensi Python (Flask, python-docx, Pillow)
 ├── static/
-│   ├── css/style.css       # Stylesheet antarmuka web
+│   ├── css/style.css       # Stylesheet antarmuka web responsif
 │   ├── img/logo-uad.png    # Logo resmi UAD untuk sampul laporan
-│   └── js/wizard.js        # Logika interaktif wizard generator
+│   └── js/wizard.js        # Logika interaktif wizard, slot dinamis, & stream AI
 └── templates/
     ├── index.html          # Halaman utama wizard generator
-    ├── admin.html          # Dashboard admin (PIN 4 digit)
+    ├── admin.html          # Dashboard admin (proteksi kata sandi)
     ├── login.html          # Halaman masuk
     ├── signup.html         # Halaman pendaftaran
     ├── forgot_password.html# Reset password pengguna
@@ -185,7 +186,7 @@ python app.py
 
 Setelah server berjalan, buka browser dan akses:
 - **Aplikasi Utama:** `http://127.0.0.1:5000`
-- **Admin Panel:** `http://127.0.0.1:5000/admin` (PIN default: `2026`)
+- **Admin Panel:** `http://127.0.0.1:5000/admin` (kata sandi default: `labtif-uad-admin-2026`)
 
 ---
 
@@ -194,7 +195,7 @@ Setelah server berjalan, buka browser dan akses:
 | Variabel | Fungsi | Nilai Default |
 |---|---|---|
 | `GEMINI_API_KEY` | API Key Google Gemini untuk generasi teks & analisis gambar (bisa juga ditulis di `.env`) | *(wajib untuk fitur AI)* |
-| `LAPRAKIN_ADMIN_PIN` | PIN 4 digit untuk membuka dashboard `/admin` | `2026` |
+| `LABCRAFT_ADMIN_PASSWORD` | Kata sandi untuk membuka dashboard `/admin` | `labtif-uad-admin-2026` |
 | `LAPRAKIN_SECRET_KEY` | Secret key untuk enkripsi Flask session | `laprakin-labtif-uad-2026-secret` |
 
 ---
@@ -209,12 +210,13 @@ Setelah server berjalan, buka browser dan akses:
 | `GET` | `/` | Halaman utama wizard generator (memerlukan login) |
 | `GET / POST` | `/login`, `/signup`, `/forgot-password` | Autentikasi & manajemen akun pengguna |
 | `GET` | `/logout` | Keluar dari sesi pengguna |
-| `POST` | `/api/ai/generate` | Menghasilkan konten laporan & keterangan gambar via Gemini AI |
+| `POST` | `/api/profile/update` | Memperbarui nama lengkap, username, NIM, dan kata sandi |
+| `POST` | `/api/ai/generate` | Menghasilkan konten laporan & keterangan gambar via Gemini AI (mendukung streaming progres) |
 | `POST` | `/api/generate` | Membangun file `.docx` dan menyimpan riwayat ke database |
 | `GET` | `/api/reports` | Mengambil daftar riwayat laporan milik pengguna |
 | `GET` | `/api/reports/<id>/download` | Mengunduh ulang file `.docx` berdasarkan ID laporan |
 | `GET` | `/admin` | Halaman Admin Panel |
-| `POST` | `/api/admin/auth`, `/api/admin/logout` | Autentikasi PIN & kunci ulang Admin Panel |
+| `POST` | `/api/admin/auth`, `/api/admin/logout` | Autentikasi kata sandi & kunci ulang Admin Panel |
 | `GET` | `/api/admin/stats` | Statistik total pengguna, laporan, dan distribusi modul |
 
 </details>
