@@ -2661,3 +2661,320 @@ tbody tr:hover {
   background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
   transition: width 0.35s ease;
 }
+
+
+/* ==========================================================================
+   Enhanced Floating WhatsApp & Per-User Gemini API Status Pill
+   ========================================================================== */
+.wa-float {
+  background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+  padding: 9px 16px 9px 10px;
+  gap: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 10px 28px rgba(21, 128, 61, 0.36);
+}
+
+.wa-float:hover {
+  background: linear-gradient(135deg, #16a34a 0%, #166534 100%);
+  box-shadow: 0 14px 32px rgba(21, 128, 61, 0.45);
+}
+
+.wa-icon-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.wa-text-group {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.wa-title {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.wa-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.wa-online-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #bbf7d0;
+  box-shadow: 0 0 0 2px rgba(187, 247, 208, 0.35);
+}
+
+.ai-key-status-pill {
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ai-key-status-pill:hover {
+  transform: translateY(-1px);
+}
+
+.ai-key-status-pill.has-key {
+  background: #ecfdf5;
+  color: #065f46;
+  border-color: #a7f3d0;
+}
+
+.ai-key-status-pill.no-key {
+  background: #fff7ed;
+  color: #c2410c;
+  border-color: #fed7aa;
+}
+
+
+/* ==========================================================================
+   VS Code One Dark Pro Code Block Editor (Step 3 & Step 4)
+   ========================================================================== */
+.vscode-block-card {
+  border: 1px solid #cbd5e1;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #ffffff;
+  margin-bottom: 14px;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.vscode-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #181b21;
+  padding: 8px 12px 0;
+  border-bottom: 1px solid #121418;
+}
+
+.vscode-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-bottom: 8px;
+}
+
+.vscode-dots span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.vscode-dots span:nth-child(1) { background: #ef596f; }
+.vscode-dots span:nth-child(2) { background: #e5c07b; }
+.vscode-dots span:nth-child(3) { background: #89ca78; }
+
+.vscode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #1e222a;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 7px 7px 0 0;
+  border: 1px solid #121418;
+  border-bottom: none;
+  border-top: 2px solid #528bff;
+}
+
+.vscode-tab svg {
+  color: #52a8ff;
+}
+
+.vscode-theme-pill {
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  color: #9da5b4;
+  background: rgba(82, 139, 255, 0.12);
+  border: 1px solid rgba(82, 139, 255, 0.28);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.vscode-del-btn {
+  margin-left: auto;
+  margin-bottom: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  border: 1px solid #353b47;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.vscode-del-btn:hover {
+  background: #ef596f;
+  border-color: #ef596f;
+  color: #ffffff;
+}
+
+.vscode-body {
+  padding: 14px;
+  background: #f8fafc;
+}
+
+.vscode-editor-wrap {
+  display: flex;
+  height: 360px;
+  max-height: 360px;
+  background: #1e222a;
+  border: 1px solid #121418;
+  border-radius: 10px 10px 0 0;
+  overflow: hidden;
+}
+
+.vscode-gutter {
+  width: 44px;
+  padding: 12px 8px;
+  background: #181b21;
+  border-right: 1px solid #121418;
+  color: #5c6577;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.vscode-code-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: #1e222a;
+  overflow: hidden;
+}
+
+.vscode-highlight,
+.vscode-textarea {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 12px 14px;
+  border: none;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  letter-spacing: 0;
+  tab-size: 4;
+  white-space: pre;
+  overflow-wrap: normal;
+  box-sizing: border-box;
+}
+
+.vscode-highlight {
+  pointer-events: none;
+  overflow: hidden;
+  color: #d4d9e2;
+  background: transparent;
+}
+
+.vscode-highlight code {
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: pre;
+}
+
+.vscode-textarea {
+  outline: none;
+  resize: none;
+  overflow: auto;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: #528bff;
+}
+
+.vscode-textarea::selection {
+  background: rgba(82, 139, 255, 0.28);
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.vscode-textarea::placeholder {
+  color: #6b7385;
+  -webkit-text-fill-color: #6b7385;
+}
+
+.vscode-textarea::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.vscode-textarea::-webkit-scrollbar-track {
+  background: #181b21;
+}
+
+.vscode-textarea::-webkit-scrollbar-thumb {
+  background: #353b47;
+  border-radius: 5px;
+  border: 2px solid #181b21;
+}
+
+.vscode-textarea::-webkit-scrollbar-thumb:hover {
+  background: #4b5263;
+}
+
+/* One Dark Pro Vivid Syntax Tokens */
+.tok-comment { color: #6b7385; font-style: italic; }
+.tok-keyword { color: #d55fde; font-weight: 500; }
+.tok-type    { color: #f0c674; }
+.tok-func    { color: #52a8ff; }
+.tok-string  { color: #89ca78; }
+.tok-number  { color: #e09142; }
+.tok-op      { color: #2bbac5; }
+.tok-macro   { color: #d55fde; }
+.tok-var     { color: #ef596f; }
+.tok-ident   { color: #d4d9e2; }
+
+.vscode-statusbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #181b21;
+  color: #9da5b4;
+  border: 1px solid #121418;
+  border-top: none;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 0 0 10px 10px;
+}

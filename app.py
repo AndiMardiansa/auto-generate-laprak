@@ -93,7 +93,7 @@ def current_user():
         return None
     with get_db() as conn:
         row = conn.execute(
-            "SELECT id, full_name, username, nim, created_at FROM users WHERE id = ?",
+            "SELECT id, full_name, username, nim, gemini_api_key, created_at FROM users WHERE id = ?",
             (uid,),
         ).fetchone()
     return dict(row) if row else None
@@ -249,11 +249,19 @@ def about_account():
 @app.route("/api/ai/generate", methods=["POST"])
 @login_required
 def api_ai_generate():
+    user = current_user()
+    user_api_key = ((user or {}).get("gemini_api_key") or "").strip()
+    if not user_api_key:
+        return jsonify({
+            "error": "API Key Gemini belum diatur. Silakan isi API Key Gemini di menu Profil Anda terlebih dahulu."
+        }), 400
+
     data = request.get_json(silent=True) or {}
     module_key = data.get("moduleKey", "kdjk")
     meta = MODULES_META.get(module_key, MODULES_META["kdjk"])
     payload = {
         **data,
+        "apiKey": user_api_key,
         "moduleName": meta["name"],
         "moduleTools": meta["tools"],
     }
@@ -398,6 +406,8 @@ def api_profile_update():
     new_full_name = (data.get("fullName") or "").strip()
     new_username = (data.get("username") or "").strip().lower()
     new_nim = (data.get("nim") or "").strip()
+    has_gemini_field = "geminiApiKey" in data
+    new_gemini_key = (data.get("geminiApiKey") or "").strip()
     current_password = data.get("currentPassword") or ""
     new_password = data.get("newPassword") or ""
 
@@ -421,6 +431,7 @@ def api_profile_update():
 
         final_full_name = new_full_name or user["full_name"]
         final_hash = user["password_hash"]
+        final_gemini_key = new_gemini_key if has_gemini_field else (user["gemini_api_key"] or "")
 
         if new_password:
             if not current_password:
@@ -432,8 +443,8 @@ def api_profile_update():
             final_hash = generate_password_hash(new_password)
 
         conn.execute(
-            "UPDATE users SET full_name = ?, username = ?, nim = ?, password_hash = ? WHERE id = ?",
-            (final_full_name, new_username, new_nim, final_hash, uid),
+            "UPDATE users SET full_name = ?, username = ?, nim = ?, gemini_api_key = ?, password_hash = ? WHERE id = ?",
+            (final_full_name, new_username, new_nim, final_gemini_key, final_hash, uid),
         )
 
     session["username"] = new_username
@@ -444,6 +455,7 @@ def api_profile_update():
             "username": new_username,
             "fullName": final_full_name,
             "nim": new_nim,
+            "hasGeminiKey": bool(final_gemini_key),
             "message": "Profil berhasil diperbarui.",
         }
     )

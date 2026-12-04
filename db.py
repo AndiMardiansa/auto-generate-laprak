@@ -36,6 +36,7 @@ def init_db():
                 full_name TEXT NOT NULL,
                 username TEXT NOT NULL UNIQUE,
                 nim TEXT NOT NULL DEFAULT '',
+                gemini_api_key TEXT NOT NULL DEFAULT '',
                 password_hash TEXT NOT NULL,
                 created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
             )
@@ -44,6 +45,8 @@ def init_db():
         cols = [r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()]
         if "nim" not in cols:
             conn.execute("ALTER TABLE users ADD COLUMN nim TEXT NOT NULL DEFAULT ''")
+        if "gemini_api_key" not in cols:
+            conn.execute("ALTER TABLE users ADD COLUMN gemini_api_key TEXT NOT NULL DEFAULT ''")
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS reports (

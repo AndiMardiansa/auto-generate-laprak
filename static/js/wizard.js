@@ -556,31 +556,180 @@ function addCodeBlock() {
   renderLivePreview();
 }
 
+function _buildLineNumbers(code) {
+  const count = Math.max(1, String(code || "").split(/\r?\n/).length);
+  return Array.from({ length: count }, (_, i) => `<span>${i + 1}</span>`).join("");
+}
+
+const _ODP_KEYWORDS = new Set([
+  "if", "else", "elif", "for", "while", "do", "switch", "case", "default",
+  "break", "continue", "return", "try", "catch", "except", "finally", "throw",
+  "raise", "import", "from", "as", "using", "namespace", "class", "struct",
+  "enum", "interface", "extends", "implements", "public", "private", "protected",
+  "static", "final", "const", "let", "var", "def", "function", "async", "await",
+  "new", "delete", "sizeof", "typedef", "template", "typename", "virtual",
+  "override", "in", "is", "not", "and", "or", "pass", "with", "yield", "lambda",
+  "true", "false", "null", "nullptr", "None", "True", "False", "undefined"
+]);
+
+const _ODP_TYPES = new Set([
+  "int", "long", "short", "char", "float", "double", "bool", "void", "auto",
+  "string", "str", "list", "dict", "set", "tuple", "vector", "map", "pair",
+  "std", "cout", "cin", "endl", "printf", "scanf", "print", "input", "len",
+  "range", "self", "this", "super", "console", "document", "window", "Math",
+  "String", "Number", "Boolean", "Array", "Object", "Promise", "size_t"
+]);
+
+const _ODP_TOKEN_RE = /\/\*[\s\S]*?\*\/|\/\/.*$|^#\s*(?:include|define|ifdef|ifndef|endif|if|else|elif|pragma)\b.*$|^#.*$|"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\$[A-Za-z_]\w*|\b(?:0[xX][0-9a-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)\b|\b[A-Za-z_]\w*(?=\s*\()|(?<=\.|->)[A-Za-z_]\w*\b|\b[A-Z][A-Z0-9_]{2,}\b|\b[A-Za-z_]\w*\b|(?:<<|>>|->|::|===|!==|==|!=|<=|>=|&&|\|\||[+\-*/%=<>!&|^~]+)/gm;
+
+function _highlightOneDarkPro(code) {
+  const src = String(code || "");
+  if (!src) return "\n";
+  let out = "";
+  let last = 0;
+  _ODP_TOKEN_RE.lastIndex = 0;
+  let m;
+  while ((m = _ODP_TOKEN_RE.exec(src)) !== null) {
+    if (m.index > last) {
+      out += escapeHtml(src.slice(last, m.index));
+    }
+    const tok = m[0];
+    let cls = "";
+    if (tok.startsWith("/*") || tok.startsWith("//")) {
+      cls = "tok-comment";
+    } else if (tok.startsWith("#")) {
+      if (/^#\s*include\b/.test(tok)) {
+        const incMatch = tok.match(/^(#\s*include\s*)(<[^>]+>|"[^"]+")(.*)$/);
+        if (incMatch) {
+          out += `<span class="tok-macro">${escapeHtml(incMatch[1])}</span><span class="tok-string">${escapeHtml(incMatch[2])}</span>${escapeHtml(incMatch[3])}`;
+          last = _ODP_TOKEN_RE.lastIndex;
+          continue;
+        }
+      }
+      cls = /^#\s*(?:include|define|ifdef|ifndef|endif|if|else|elif|pragma)\b/.test(tok)
+        ? "tok-macro"
+        : "tok-comment";
+    } else if (tok.startsWith('"') || tok.startsWith("'") || tok.startsWith("`")) {
+      cls = "tok-string";
+    } else if (tok.startsWith("$")) {
+      cls = "tok-var";
+    } else if (/^\d/.test(tok)) {
+      cls = "tok-number";
+    } else if (/^[A-Za-z_]/.test(tok)) {
+      const prevChar = m.index > 0 ? src[m.index - 1] : "";
+      const prevTwo = m.index > 1 ? src.slice(m.index - 2, m.index) : "";
+      if (_ODP_KEYWORDS.has(tok)) cls = "tok-keyword";
+      else if (_ODP_TYPES.has(tok)) cls = "tok-type";
+      else if (src.slice(_ODP_TOKEN_RE.lastIndex).match(/^\s*\(/)) cls = "tok-func";
+      else if (prevChar === "." || prevTwo === "->") cls = "tok-var";
+      else if (/^[A-Z][A-Z0-9_]{2,}$/.test(tok)) cls = "tok-number";
+      else cls = "tok-ident";
+    } else {
+      cls = "tok-op";
+    }
+    const safe = escapeHtml(tok);
+    out += cls ? `<span class="${cls}">${safe}</span>` : safe;
+    last = _ODP_TOKEN_RE.lastIndex;
+  }
+  if (last < src.length) {
+    out += escapeHtml(src.slice(last));
+  }
+  if (src.endsWith("\n")) out += " ";
+  return out;
+}
+
+function _renderCodeCardHtml({ badge, title, code, description, titlePlaceholder, codePlaceholder, descPlaceholder, onUpdate, onRemove }) {
+  const lines = Math.max(1, String(code || "").split(/\r?\n/).length);
+  const chars = String(code || "").length;
+  return `
+    <div class="vscode-titlebar">
+      <div class="vscode-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="vscode-tab">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span>${badge}</span>
+      </div>
+      <span class="vscode-theme-pill">One Dark Pro</span>
+      <button type="button" class="vscode-del-btn" onclick="${onRemove}">Hapus</button>
+    </div>
+    <div class="vscode-body">
+      <div class="form-group">
+        <label class="form-label">Judul Kode Program (Capital Each Words)</label>
+        <input class="form-control" type="text" value="${escapeHtml(title)}" placeholder="${titlePlaceholder}" oninput="${onUpdate}('title', this.value)" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Source Code (Otomatis bernomor baris &amp; Courier New 10pt)</label>
+        <div class="vscode-editor-wrap">
+          <div class="vscode-gutter" aria-hidden="true">${_buildLineNumbers(code)}</div>
+          <div class="vscode-code-stage">
+            <pre class="vscode-highlight" aria-hidden="true"><code>${_highlightOneDarkPro(code)}</code></pre>
+            <textarea class="vscode-textarea" spellcheck="false" wrap="off" placeholder="${codePlaceholder}"
+              onscroll="_syncCodeScroll(this)"
+              oninput="${onUpdate}('code', this.value); _syncCodeGutter(this);">${escapeHtml(code)}</textarea>
+          </div>
+        </div>
+        <div class="vscode-statusbar">
+          <span>UTF-8 • One Dark Pro • Courier New 10pt</span>
+          <span class="vscode-stats">${lines} baris • ${chars} karakter</span>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label class="form-label">Penjelasan Kode (Opsional)</label>
+        <textarea class="form-control" rows="2" placeholder="${descPlaceholder}" oninput="${onUpdate}('description', this.value)">${escapeHtml(description)}</textarea>
+      </div>
+    </div>
+  `;
+}
+
+function _syncCodeScroll(textarea) {
+  const wrap = textarea.closest(".vscode-editor-wrap");
+  if (!wrap) return;
+  const gutter = wrap.querySelector(".vscode-gutter");
+  if (gutter) gutter.scrollTop = textarea.scrollTop;
+  const hl = wrap.querySelector(".vscode-highlight");
+  if (hl) {
+    hl.scrollTop = textarea.scrollTop;
+    hl.scrollLeft = textarea.scrollLeft;
+  }
+}
+
+function _syncCodeGutter(textarea) {
+  const wrap = textarea.closest(".vscode-editor-wrap");
+  if (!wrap) return;
+  const gutter = wrap.querySelector(".vscode-gutter");
+  if (gutter) {
+    gutter.innerHTML = _buildLineNumbers(textarea.value);
+    gutter.scrollTop = textarea.scrollTop;
+  }
+  const hlCode = wrap.querySelector(".vscode-highlight code");
+  if (hlCode) {
+    hlCode.innerHTML = _highlightOneDarkPro(textarea.value);
+  }
+  _syncCodeScroll(textarea);
+  const stats = wrap.parentElement?.querySelector(".vscode-stats");
+  if (stats) {
+    const lines = Math.max(1, textarea.value.split(/\r?\n/).length);
+    stats.textContent = `${lines} baris • ${textarea.value.length} karakter`;
+  }
+}
+
 function renderCodeBlocks() {
   const el = document.getElementById("codeBlocksList");
   if (!el) return;
   el.innerHTML = "";
   (state.codeBlocks || []).forEach((cb, idx) => {
     const box = document.createElement("div");
-    box.className = "block-item";
-    box.innerHTML = `
-      <div class="block-item-header">
-        <span class="block-badge">Kode Program 2.${idx + 1}</span>
-        <button type="button" class="btn btn-outline btn-sm" onclick="removeCodeBlock(${idx})">Hapus</button>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Judul Kode Program (Capital Each Words)</label>
-        <input class="form-control" type="text" value="${escapeHtml(cb.title)}" placeholder="Contoh: Implementasi Linked List C++" oninput="updateCodeBlock(${idx}, 'title', this.value)" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">Source Code (Otomatis bernomor baris & Courier New 10pt)</label>
-        <textarea class="form-control" rows="5" style="font-family:'Courier New',monospace;font-size:12px;" placeholder="Tempel source code di sini..." oninput="updateCodeBlock(${idx}, 'code', this.value)">${escapeHtml(cb.code)}</textarea>
-      </div>
-      <div class="form-group" style="margin-bottom: 0;">
-        <label class="form-label">Penjelasan Kode (Opsional)</label>
-        <textarea class="form-control" rows="2" placeholder="Jelaskan alur logika atau fungsi kode..." oninput="updateCodeBlock(${idx}, 'description', this.value)">${escapeHtml(cb.description)}</textarea>
-      </div>
-    `;
+    box.className = "vscode-block-card";
+    box.innerHTML = _renderCodeCardHtml({
+      badge: `Kode Program 2.${idx + 1}`,
+      title: cb.title,
+      code: cb.code,
+      description: cb.description,
+      titlePlaceholder: "Contoh: Implementasi Linked List C++",
+      codePlaceholder: "// Tempel source code di sini...",
+      descPlaceholder: "Jelaskan alur logika atau fungsi kode...",
+      onUpdate: `((f, v) => updateCodeBlock(${idx}, f, v))`,
+      onRemove: `removeCodeBlock(${idx})`,
+    });
     el.appendChild(box);
   });
 }
@@ -612,25 +761,18 @@ function renderPosttestCodeBlocks() {
   el.innerHTML = "";
   (state.posttestCodeBlocks || []).forEach((cb, idx) => {
     const box = document.createElement("div");
-    box.className = "block-item";
-    box.innerHTML = `
-      <div class="block-item-header">
-        <span class="block-badge">Kode Program 3.${idx + 1}</span>
-        <button type="button" class="btn btn-outline btn-sm" onclick="removePosttestCodeBlock(${idx})">Hapus</button>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Judul Kode Program (Capital Each Words)</label>
-        <input class="form-control" type="text" value="${escapeHtml(cb.title)}" placeholder="Contoh: Post Test" oninput="updatePosttestCodeBlock(${idx}, 'title', this.value)" />
-      </div>
-      <div class="form-group">
-        <label class="form-label">Source Code (Otomatis bernomor baris & Courier New 10pt)</label>
-        <textarea class="form-control" rows="5" style="font-family:'Courier New',monospace;font-size:12px;" placeholder="Tempel source code Post-Test di sini..." oninput="updatePosttestCodeBlock(${idx}, 'code', this.value)">${escapeHtml(cb.code)}</textarea>
-      </div>
-      <div class="form-group" style="margin-bottom: 0;">
-        <label class="form-label">Penjelasan Kode (Opsional)</label>
-        <textarea class="form-control" rows="2" placeholder="Jelaskan alur logika kode Post-Test..." oninput="updatePosttestCodeBlock(${idx}, 'description', this.value)">${escapeHtml(cb.description)}</textarea>
-      </div>
-    `;
+    box.className = "vscode-block-card";
+    box.innerHTML = _renderCodeCardHtml({
+      badge: `Kode Program 3.${idx + 1}`,
+      title: cb.title,
+      code: cb.code,
+      description: cb.description,
+      titlePlaceholder: "Contoh: Post Test",
+      codePlaceholder: "// Tempel source code Post-Test di sini...",
+      descPlaceholder: "Jelaskan alur logika kode Post-Test...",
+      onUpdate: `((f, v) => updatePosttestCodeBlock(${idx}, f, v))`,
+      onRemove: `removePosttestCodeBlock(${idx})`,
+    });
     el.appendChild(box);
   });
 }
@@ -791,12 +933,15 @@ async function callAiGenerateStream(payloadObj, onProgress) {
 }
 
 async function generateWithGeminiAI() {
-  const apiKey = (document.getElementById("geminiApiKey")?.value || "").trim() || localStorage.getItem("laprakin_gemini_key") || "";
+  if (!window.USER_HAS_GEMINI_KEY) {
+    showToast("Silakan isi Gemini API Key di menu Profil terlebih dahulu.", "error");
+    if (typeof openProfileModal === "function") openProfileModal(true);
+    return;
+  }
   const aiUi = startAiLoading("aiCardResult", "aiGenerateBtn", "aiLoadingResult", "Generate dengan AI (Gemini)");
   try {
     const data = await callAiGenerateStream(
       {
-        apiKey,
         moduleKey: state.moduleKey,
         meetingNumber: state.meetingNumber,
         topicTitle: state.topicTitle,
@@ -850,13 +995,16 @@ async function generateWithGeminiAI() {
 }
 
 async function generatePosttestWithGeminiAI() {
-  const apiKey = (document.getElementById("geminiApiKey")?.value || "").trim() || localStorage.getItem("laprakin_gemini_key") || "";
+  if (!window.USER_HAS_GEMINI_KEY) {
+    showToast("Silakan isi Gemini API Key di menu Profil terlebih dahulu.", "error");
+    if (typeof openProfileModal === "function") openProfileModal(true);
+    return;
+  }
   const aiUi = startAiLoading("aiCardPosttest", "aiPosttestBtn", "aiLoadingPosttest", "Generate Post-Test dengan AI (Gemini)");
   try {
     const data = await callAiGenerateStream(
       {
         mode: "posttest",
-        apiKey,
         moduleKey: state.moduleKey,
         meetingNumber: state.meetingNumber,
         topicTitle: state.topicTitle,
