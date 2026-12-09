@@ -68,3 +68,26 @@ def init_db():
             )
             """
         )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS custom_modules (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                module_key TEXT NOT NULL UNIQUE,
+                name TEXT NOT NULL,
+                short TEXT NOT NULL,
+                meetings INTEGER NOT NULL DEFAULT 14,
+                tools TEXT NOT NULL DEFAULT '',
+                needs_pj INTEGER NOT NULL DEFAULT 0,
+                topics_json TEXT NOT NULL DEFAULT '[]',
+                slots_json TEXT NOT NULL DEFAULT '{}',
+                filename_format TEXT NOT NULL DEFAULT '',
+                icon_color TEXT NOT NULL DEFAULT 'blue',
+                created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+            )
+            """
+        )
+        mod_cols = [r["name"] for r in conn.execute("PRAGMA table_info(custom_modules)").fetchall()]
+        if "slots_json" not in mod_cols:
+            conn.execute("ALTER TABLE custom_modules ADD COLUMN slots_json TEXT NOT NULL DEFAULT '{}'")
+        if "filename_format" not in mod_cols:
+            conn.execute("ALTER TABLE custom_modules ADD COLUMN filename_format TEXT NOT NULL DEFAULT ''")

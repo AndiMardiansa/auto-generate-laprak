@@ -1,7 +1,7 @@
 const STORAGE_KEY = "laprakin_draft_v1";
 const TUTORIAL_SEEN_KEY = "laprakin_tutorial_seen_v1";
 
-const MODULES_CONFIG = {
+const _DEFAULT_MODULES_CONFIG = {
   kdjk: {
     name: "Komunikasi Data & Jaringan Komputer",
     short: "KDJK",
@@ -91,12 +91,32 @@ const MODULES_CONFIG = {
   },
 };
 
+const MODULES_CONFIG = (() => {
+  const raw = window.MODULES_DATA;
+  if (!raw || typeof raw !== "object" || !Object.keys(raw).length) {
+    return _DEFAULT_MODULES_CONFIG;
+  }
+  const built = {};
+  Object.entries(raw).forEach(([key, meta]) => {
+    built[key] = {
+      name: meta.name || key,
+      short: meta.short || meta.name || key,
+      meetings: Number(meta.meetings) || (Array.isArray(meta.topics) ? meta.topics.length : 14),
+      needsPj: Boolean(meta.needs_pj ?? meta.needsPj),
+      tools: meta.tools || "VS Code",
+      filenameFormat: meta.filename_format || meta.filenameFormat || "",
+      topics: Array.isArray(meta.topics) ? meta.topics : [],
+    };
+  });
+  return built;
+})();
+
 const TECH_TERMS_REGEX = /\b(Cisco Packet Tracer|TCP\/IP|IP address|primary key|foreign key|linked list|standar deviasi|ping|router|switch|server|client|gateway|subnet|protocol|packet|database|query|table|array|stack|queue|pointer|struct|tree|graph|output|input|software|hardware|browser|localhost|syntax|error|debug|compile|execute|mean|median|modus|varians|regresi|korelasi|anova|hipotesis|dataset|flowchart|topology|interface|ethernet|wireless|DNS|DHCP|HTTP|HTTPS|SQL|ERD|MySQL|Minitab|SPSS)\b/gi;
 
 let currentStep = 1;
 let state = createDefaultState();
 
-const MODULE_SLOTS = {
+const _DEFAULT_MODULE_SLOTS = {
   sdata: {
     Senin: ["10.00-11.30", "12.15-13.45", "15.15-16.45"],
     Selasa: ["10.00-11.30", "12.15-13.45"],
@@ -123,6 +143,40 @@ const MODULE_SLOTS = {
   },
 };
 
+const MODULE_SLOTS = (() => {
+  const merged = { ..._DEFAULT_MODULE_SLOTS };
+  const raw = window.MODULES_DATA;
+  if (raw && typeof raw === "object") {
+    Object.entries(raw).forEach(([key, meta]) => {
+      if (meta && meta.slots && typeof meta.slots === "object" && Object.keys(meta.slots).length) {
+        merged[key] = meta.slots;
+      }
+    });
+  }
+  return merged;
+})();
+
+function updateDayOptions() {
+  const dayEl = document.getElementById("dayName");
+  if (!dayEl) return;
+  const modSlots = MODULE_SLOTS[state.moduleKey];
+  const validDays =
+    modSlots && Object.keys(modSlots).length
+      ? Object.keys(modSlots)
+      : ["Senin", "Selasa", "Rabu", "Kamis", "Jumat"];
+
+  dayEl.innerHTML =
+    '<option value="">-- Pilih Hari --</option>' +
+    validDays.map((d) => `<option value="${d}">${d}</option>`).join("");
+
+  if (validDays.includes(state.dayName)) {
+    dayEl.value = state.dayName;
+  } else {
+    state.dayName = "";
+    dayEl.value = "";
+  }
+}
+
 function updateSlotOptions() {
   const selectEl = document.getElementById("execTime");
   if (!selectEl) return;
@@ -136,7 +190,8 @@ function updateSlotOptions() {
     return;
   }
 
-  const slots = (MODULE_SLOTS[mod] && MODULE_SLOTS[mod][day]) || [];
+  const defaultSlots = ["07.00-10.00", "08.30-11.30", "10.00-11.30", "12.15-13.45", "12.15-15.15", "15.15-16.45", "15.15-18.15"];
+  const slots = MODULE_SLOTS[mod] ? (MODULE_SLOTS[mod][day] || []) : defaultSlots;
   if (!slots.length) {
     selectEl.disabled = true;
     selectEl.innerHTML = '<option value="">Tidak ada jadwal slot di hari ini</option>';
@@ -214,6 +269,9 @@ function loadDraft() {
     if (!raw) return;
     const parsed = JSON.parse(raw);
     state = { ...createDefaultState(), ...parsed };
+    if (!MODULES_CONFIG[state.moduleKey]) {
+      state.moduleKey = Object.keys(MODULES_CONFIG)[0] || "kdjk";
+    }
     if (!state.nim) {
       state.nim = document.getElementById("nim")?.value || "";
     }
@@ -250,11 +308,30 @@ function getOfficialFilename() {
   const slot = slotRaw ? sanitizePart(slotRaw) : "Slot";
   const pj = (state.pjAssistant || "").trim() ? sanitizePart(state.pjAssistant) : "PJ";
 
+  const mod = MODULES_CONFIG[state.moduleKey];
+  const shortPart = sanitizePart((mod && mod.short) || state.moduleKey.toUpperCase());
+  const fmt = mod && mod.filenameFormat ? mod.filenameFormat.trim() : "";
+
+  if (fmt) {
+    let rendered = fmt
+      .replace(/\{nim\}/g, nim)
+      .replace(/\{nim3\}/g, nim3)
+      .replace(/\{nama\}/g, name)
+      .replace(/\{pertemuan\}/g, meet)
+      .replace(/\{N\}/g, meet)
+      .replace(/\{slot\}/g, slot)
+      .replace(/\{pj\}/g, pj)
+      .replace(/\{short\}/g, shortPart);
+    rendered = sanitizePart(rendered);
+    if (!rendered.toLowerCase().endsWith(".docx")) rendered += ".docx";
+    return rendered;
+  }
+
   if (state.moduleKey === "sdata") return `Pert${meet}_${nim3}_${name}_SData_${slot}_${pj}.docx`;
   if (state.moduleKey === "kdjk") return `${nim}_${name}_${meet}_KDJK.docx`;
   if (state.moduleKey === "basdat") return `Pertemuan ${meet}_${nim}_${name}.docx`;
   if (state.moduleKey === "statistika") return `${nim}_${name}_${slot}_${pj}_STATISTIKA(${meet}).docx`;
-  return `${nim}_${name}_${meet}_Laporan.docx`;
+  return `${nim}_${name}_${meet}_${shortPart}.docx`;
 }
 
 function syncInputsFromState() {
@@ -267,7 +344,7 @@ function syncInputsFromState() {
   document.getElementById("meetingNumber").value = state.meetingNumber;
   document.getElementById("className").value = state.className || "";
   document.getElementById("topicTitle").value = state.topicTitle;
-  document.getElementById("dayName").value = state.dayName || "";
+  updateDayOptions();
   document.getElementById("execDate").value = state.execDate;
   updateSlotOptions();
   document.getElementById("pjAssistant").value = state.pjAssistant;

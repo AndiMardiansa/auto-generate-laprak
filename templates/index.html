@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=23) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=24) }}" />
 </head>
 <body data-has-gemini-key="{{ '1' if user.gemini_api_key else '0' }}">
   <div id="toastContainer" class="toast-container"></div>
@@ -296,46 +296,28 @@
         <div class="wizard-step" id="step1">
           <label class="form-label">Pilih Modul Praktikum <span class="req">*</span></label>
           <div class="module-grid">
-            <label class="module-card selected" data-module="kdjk">
-              <input type="radio" name="moduleKey" value="kdjk" checked />
+            {% for mkey, mod in modules.items() %}
+            <label class="module-card {{ 'selected' if loop.first else '' }}" data-module="{{ mkey }}">
+              <input type="radio" name="moduleKey" value="{{ mkey }}" {{ 'checked' if loop.first else '' }} />
               <div class="module-card-head">
-                <span class="module-icon icon-blue" aria-hidden="true">
+                <span class="module-icon icon-{{ mod.icon_color or 'blue' }}" aria-hidden="true">
+                  {% if mkey == 'kdjk' %}
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-                </span>
-                <div class="module-card-title">KDJK</div>
-              </div>
-              <div class="module-card-meta">14 pertemuan • Cisco Packet Tracer & Winbox</div>
-            </label>
-            <label class="module-card" data-module="sdata">
-              <input type="radio" name="moduleKey" value="sdata" />
-              <div class="module-card-head">
-                <span class="module-icon icon-indigo" aria-hidden="true">
+                  {% elif mkey == 'sdata' %}
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                </span>
-                <div class="module-card-title">Struktur Data</div>
-              </div>
-              <div class="module-card-meta">11 pertemuan • C++</div>
-            </label>
-            <label class="module-card" data-module="basdat">
-              <input type="radio" name="moduleKey" value="basdat" />
-              <div class="module-card-head">
-                <span class="module-icon icon-sky" aria-hidden="true">
+                  {% elif mkey == 'basdat' %}
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-                </span>
-                <div class="module-card-title">Basis Data</div>
-              </div>
-              <div class="module-card-meta">12 pertemuan • MySQL, ERD & MongoDB</div>
-            </label>
-            <label class="module-card" data-module="statistika">
-              <input type="radio" name="moduleKey" value="statistika" />
-              <div class="module-card-head">
-                <span class="module-icon icon-amber" aria-hidden="true">
+                  {% elif mkey == 'statistika' %}
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                  {% else %}
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+                  {% endif %}
                 </span>
-                <div class="module-card-title">Statistika</div>
+                <div class="module-card-title">{{ mod.short }}</div>
               </div>
-              <div class="module-card-meta">14 pertemuan • SPSS, Excel & Python</div>
+              <div class="module-card-meta">{{ mod.meetings }} pertemuan • {{ mod.tools }}</div>
             </label>
+            {% endfor %}
           </div>
 
           <div class="form-section-box">
@@ -687,38 +669,51 @@
   <section id="katalog" class="content-section reveal">
     <h2 class="section-title">Katalog Modul Praktikum</h2>
     <p class="section-sub">Aturan penamaan file dan standar struktur disesuaikan otomatis per modul.</p>
-    <div class="cards-grid-4">
-      <div class="info-card">
-        <div class="card-icon-badge icon-blue" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+    {% set use_marquee = (modules | length) > 4 %}
+    <div class="{{ 'catalog-marquee' if use_marquee else '' }}">
+      <div class="{{ 'catalog-track' if use_marquee else 'cards-grid-4' }}">
+        {% for mkey, mod in modules.items() %}
+        <div class="info-card">
+          <div class="card-icon-badge icon-{{ mod.icon_color or 'blue' }}" aria-hidden="true">
+            {% if mkey == 'kdjk' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+            {% elif mkey == 'sdata' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            {% elif mkey == 'basdat' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            {% elif mkey == 'statistika' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            {% else %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+            {% endif %}
+          </div>
+          <h3>{{ mod.short }}</h3>
+          <p>{{ mod.meetings }} Pertemuan • {{ mod.tools }}{% if mod.needs_pj %} • Wajib PJ{% endif %}</p>
+          <code class="card-code-pill">{{ mod.filename_format or ('{nim}_{nama}_{pertemuan}_' ~ mod.short ~ '.docx') }}</code>
         </div>
-        <h3>KDJK</h3>
-        <p>14 Pertemuan • Cisco Packet Tracer &amp; Winbox</p>
-        <code class="card-code-pill">NIM_Nama_Pertemuan_KDJK.docx</code>
-      </div>
-      <div class="info-card">
-        <div class="card-icon-badge icon-indigo" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        {% endfor %}
+        {% if use_marquee %}
+        {% for mkey, mod in modules.items() %}
+        <div class="info-card" aria-hidden="true">
+          <div class="card-icon-badge icon-{{ mod.icon_color or 'blue' }}">
+            {% if mkey == 'kdjk' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+            {% elif mkey == 'sdata' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            {% elif mkey == 'basdat' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+            {% elif mkey == 'statistika' %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            {% else %}
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+            {% endif %}
+          </div>
+          <h3>{{ mod.short }}</h3>
+          <p>{{ mod.meetings }} Pertemuan • {{ mod.tools }}{% if mod.needs_pj %} • Wajib PJ{% endif %}</p>
+          <code class="card-code-pill">{{ mod.filename_format or ('{nim}_{nama}_{pertemuan}_' ~ mod.short ~ '.docx') }}</code>
         </div>
-        <h3>Struktur Data</h3>
-        <p>11 Pertemuan • C++ • Wajib PJ Asisten</p>
-        <code class="card-code-pill">Pert{N}_{3DigitNIM}_{Nama}_SData_{Slot}_{PJ}.docx</code>
-      </div>
-      <div class="info-card">
-        <div class="card-icon-badge icon-sky" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-        </div>
-        <h3>Basis Data</h3>
-        <p>12 Pertemuan • MySQL, ERD &amp; MongoDB</p>
-        <code class="card-code-pill">Pertemuan {N}_{NIM}_{Nama}.docx</code>
-      </div>
-      <div class="info-card">
-        <div class="card-icon-badge icon-amber" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-        </div>
-        <h3>Statistika</h3>
-        <p>14 Pertemuan • SPSS, Excel &amp; Python • Wajib PJ</p>
-        <code class="card-code-pill">{NIM}_{Nama}_{Slot}_{PJ}_STATISTIKA({N}).docx</code>
+        {% endfor %}
+        {% endif %}
       </div>
     </div>
   </section>
@@ -952,7 +947,10 @@
     </span>
   </a>
 
-  <script defer src="{{ url_for('static', filename='js/wizard.js', v=6) }}"></script>
+  <script>
+    window.MODULES_DATA = {{ modules | tojson }};
+  </script>
+  <script defer src="{{ url_for('static', filename='js/wizard.js', v=9) }}"></script>
   <script>
     window.USER_HAS_GEMINI_KEY = document.body.dataset.hasGeminiKey === "1";
     function toggleProfGeminiKey(btn) {

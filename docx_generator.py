@@ -146,6 +146,8 @@ def build_official_filename(
     pj_assistant: str = "",
     day_name: str = "",
     exec_time: str = "",
+    filename_format: str = "",
+    module_short: str = "",
 ) -> str:
     """Build the exact official filename according to LabCraft / LabTIF rules."""
     nim_part = sanitize_filename_part(nim)
@@ -155,6 +157,26 @@ def build_official_filename(
     slot_raw = f"{day_name.strip()} {exec_time.strip()}".strip()
     slot_part = sanitize_filename_part(slot_raw) if slot_raw else "Slot"
     pj_part = sanitize_filename_part(pj_assistant) if pj_assistant.strip() else "PJ"
+    short_part = sanitize_filename_part(module_short or module_key.upper())
+
+    if filename_format and filename_format.strip():
+        rendered = filename_format.strip()
+        replacements = {
+            "{nim}": nim_part,
+            "{nim3}": nim_3,
+            "{nama}": name_part,
+            "{pertemuan}": meet_part,
+            "{N}": meet_part,
+            "{slot}": slot_part,
+            "{pj}": pj_part,
+            "{short}": short_part,
+        }
+        for placeholder, val in replacements.items():
+            rendered = rendered.replace(placeholder, val)
+        rendered = sanitize_filename_part(rendered)
+        if not rendered.lower().endswith(".docx"):
+            rendered += ".docx"
+        return rendered
 
     if module_key == "sdata":
         return f"Pert{meet_part}_{nim_3}_{name_part}_SData_{slot_part}_{pj_part}.docx"
@@ -164,7 +186,7 @@ def build_official_filename(
         return f"Pertemuan {meet_part}_{nim_part}_{name_part}.docx"
     if module_key == "statistika":
         return f"{nim_part}_{name_part}_{slot_part}_{pj_part}_STATISTIKA({meet_part}).docx"
-    return f"{nim_part}_{name_part}_{meet_part}_Laporan.docx"
+    return f"{nim_part}_{name_part}_{meet_part}_{short_part}.docx"
 
 
 def to_capital_each_words(text: str) -> str:
@@ -447,7 +469,7 @@ def _format_cover_date(raw_date: str) -> str:
 def generate_report_docx(payload: Dict[str, Any], output_path: str) -> str:
     """Generate the formatted Laprakin .docx file following LabTIF UAD 2026 rules."""
     module_key = payload.get("moduleKey", "kdjk")
-    module_meta = MODULES_META.get(module_key, MODULES_META["kdjk"])
+    module_meta = payload.get("moduleMeta") or MODULES_META.get(module_key, MODULES_META["kdjk"])
 
     nim = (payload.get("nim") or "").strip()
     student_name = (payload.get("studentName") or "").strip()

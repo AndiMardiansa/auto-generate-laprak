@@ -2978,3 +2978,38 @@ tbody tr:hover {
   padding: 5px 12px;
   border-radius: 0 0 10px 10px;
 }
+
+/* ==========================================================================
+   Catalog Horizontal Marquee (when > 4 modules)
+   ========================================================================== */
+.catalog-marquee {
+  overflow: hidden;
+  padding: 6px 0 12px;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 4%, #000 96%, transparent);
+}
+
+.catalog-track {
+  display: flex;
+  gap: 18px;
+  width: max-content;
+  animation: catalogMarquee 28s linear infinite;
+}
+
+.catalog-marquee:hover .catalog-track {
+  animation-play-state: paused;
+}
+
+.catalog-track .info-card {
+  flex: 0 0 275px;
+  width: 275px;
+}
+
+@keyframes catalogMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}

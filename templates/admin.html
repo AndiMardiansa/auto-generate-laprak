@@ -68,7 +68,7 @@
       </div>
 
       <h3>Laporan Terbaru</h3>
-      <div class="table-wrap">
+      <div class="table-wrap" style="margin-bottom: 32px;">
         <table>
           <thead>
             <tr><th>Waktu</th><th>Username</th><th>Modul</th><th>NIM / Nama</th><th>Pertemuan</th><th>Nama File</th></tr>
@@ -76,10 +76,198 @@
           <tbody id="reportsTableBody"></tbody>
         </table>
       </div>
+
+      <div class="info-card" id="moduleFormCard" style="margin-bottom: 24px; padding: 22px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px;">
+          <h3 id="modFormTitle" style="margin: 0;">Tambah Modul Praktikum Baru</h3>
+          <button class="btn btn-outline btn-sm" id="cancelEditBtn" style="display: none;" onclick="resetModuleForm()">Batal Edit</button>
+        </div>
+        <p style="color: var(--text-muted); font-size: 13px; margin: 0 0 16px;">Modul yang ditambahkan atau diedit akan langsung tampil di halaman utama, lengkap dengan judul otomatis per pertemuan dan jadwal hari/jam pelaksanaan.</p>
+        <div id="addModAlert" class="alert" style="display: none; margin-bottom: 14px;"></div>
+
+        <div class="form-row-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+          <div class="form-group">
+            <label class="form-label" for="modNameInput">Nama Lengkap Modul <span class="req">*</span></label>
+            <input class="form-control" id="modNameInput" type="text" placeholder="Contoh: Pemrograman Web Dinamis" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modShortInput">Nama Singkat / Label Kartu</label>
+            <input class="form-control" id="modShortInput" type="text" placeholder="Contoh: PWeb" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modKeyInput">Kode Modul (Opsional)</label>
+            <input class="form-control" id="modKeyInput" type="text" placeholder="Otomatis dari singkatan, misal: pweb" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modToolsInput">Tools / Bahasa</label>
+            <input class="form-control" id="modToolsInput" type="text" placeholder="Contoh: HTML, CSS, PHP & MySQL" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="modColorInput">Warna Ikon Kartu</label>
+            <select class="form-control" id="modColorInput">
+              <option value="blue">Biru (Blue)</option>
+              <option value="indigo">Indigo</option>
+              <option value="sky">Sky</option>
+              <option value="amber">Amber</option>
+            </select>
+          </div>
+          <div class="form-group" style="display: flex; align-items: flex-end; padding-bottom: 10px;">
+            <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 13.5px;">
+              <input type="checkbox" id="modNeedsPjInput" />
+              <span>Wajib isi Nama PJ Asisten</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 8px;">
+          <label class="form-label" for="modFilenameFormatInput">Format Penamaan File (.docx)</label>
+          <input class="form-control" id="modFilenameFormatInput" type="text" placeholder="{nim}_{nama}_{pertemuan}_{short}.docx" value="{nim}_{nama}_{pertemuan}_{short}.docx" />
+          <div class="chips-row" style="margin-top: 6px; margin-bottom: 0; gap: 6px;">
+            <button type="button" class="chip" style="cursor:pointer;" onclick="insertFmtToken('{nim}')">{nim}</button>
+            <button type="button" class="chip" style="cursor:pointer;" onclick="insertFmtToken('{nim3}')">{nim3}</button>
+            <button type="button" class="chip" style="cursor:pointer;" onclick="insertFmtToken('{nama}')">{nama}</button>
+            <button type="button" class="chip" style="cursor:pointer;" onclick="insertFmtToken('{pertemuan}')">{pertemuan}</button>
+            <button type="button" class="chip" style="cursor:pointer;" onclick="insertFmtToken('{slot}')">{slot}</button>
+            <button type="button" class="chip" style="cursor:pointer;" onclick="insertFmtToken('{pj}')">{pj}</button>
+            <button type="button" class="chip" style="cursor:pointer;" onclick="insertFmtToken('{short}')">{short}</button>
+          </div>
+          <div class="form-hint" style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Klik tag di atas untuk menyisipkan placeholder otomatis ke format nama file.</div>
+        </div>
+
+        <div class="form-group" style="margin-top: 8px;">
+          <label class="form-label">Jadwal Hari &amp; Jam Pelaksanaan Praktikum <span class="req">*</span></label>
+          <div id="modScheduleBuilder" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;"></div>
+          <div class="form-hint" style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Centang hari praktikum lalu isi jam pelaksanaan dipisah koma, misal: <code>07.00-10.00, 12.15-15.15</code>.</div>
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+          <label class="form-label" for="modTopicsInput">Daftar Judul Materi per Pertemuan (1 baris = 1 pertemuan) <span class="req">*</span></label>
+          <textarea class="form-control" id="modTopicsInput" rows="6" placeholder="Pengenalan HTML & Struktur Dokumen&#10;Styling CSS & Layouting&#10;JavaScript DOM Manipulation&#10;PHP Dasar & Form Handling"></textarea>
+          <div class="form-hint" style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Baris ke-1 menjadi judul otomatis Pertemuan 1, baris ke-2 Pertemuan 2, dst.</div>
+        </div>
+
+        <button class="btn btn-blue" id="addModBtn" onclick="submitModuleForm()">+ Tambah Modul</button>
+      </div>
+
+      <h3>Daftar Modul Aktif</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Kode</th><th>Nama Modul</th><th>Pertemuan</th><th>Jadwal Hari &amp; Jam</th><th>Tools</th><th>PJ</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="modulesTableBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <script>
+    const DAYS_LIST = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    let cachedModules = {};
+    let editingModuleKey = null;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderScheduleBuilder(slotsObj = {}) {
+      const wrap = document.getElementById("modScheduleBuilder");
+      if (!wrap) return;
+      wrap.innerHTML = DAYS_LIST.map((day) => {
+        const times = Array.isArray(slotsObj[day]) ? slotsObj[day] : [];
+        const checked = times.length > 0;
+        return `
+          <div style="border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: #f8fafc;">
+            <label style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; margin-bottom: 6px; cursor: pointer;">
+              <input type="checkbox" class="sched-day-cb" data-day="${day}" ${checked ? "checked" : ""} onchange="toggleDaySlotInput('${day}', this.checked)" />
+              <span>${day}</span>
+            </label>
+            <input type="text" class="form-control sched-day-times" id="schedTimes_${day}" data-day="${day}"
+              value="${escapeHtml(times.join(", "))}"
+              placeholder="07.00-10.00, 12.15-15.15"
+              ${checked ? "" : "disabled"} />
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleDaySlotInput(day, enabled) {
+      const inp = document.getElementById(`schedTimes_${day}`);
+      if (!inp) return;
+      inp.disabled = !enabled;
+      if (enabled && !inp.value.trim()) {
+        inp.value = "07.00-10.00";
+        inp.focus();
+      }
+    }
+
+    function collectScheduleSlots() {
+      const slots = {};
+      DAYS_LIST.forEach((day) => {
+        const cb = document.querySelector(`.sched-day-cb[data-day="${day}"]`);
+        const inp = document.getElementById(`schedTimes_${day}`);
+        if (cb && cb.checked && inp) {
+          const items = inp.value.split(",").map((s) => s.trim()).filter(Boolean);
+          if (items.length) slots[day] = items;
+        }
+      });
+      return slots;
+    }
+
+    function resetModuleForm() {
+      editingModuleKey = null;
+      document.getElementById("modFormTitle").textContent = "Tambah Modul Praktikum Baru";
+      document.getElementById("cancelEditBtn").style.display = "none";
+      document.getElementById("addModBtn").textContent = "+ Tambah Modul";
+      document.getElementById("modNameInput").value = "";
+      document.getElementById("modShortInput").value = "";
+      const keyEl = document.getElementById("modKeyInput");
+      keyEl.value = "";
+      keyEl.disabled = false;
+      document.getElementById("modToolsInput").value = "";
+      document.getElementById("modColorInput").value = "blue";
+      document.getElementById("modNeedsPjInput").checked = false;
+      document.getElementById("modFilenameFormatInput").value = "{nim}_{nama}_{pertemuan}_{short}.docx";
+      document.getElementById("modTopicsInput").value = "";
+      renderScheduleBuilder({});
+    }
+
+    function insertFmtToken(token) {
+      const inp = document.getElementById("modFilenameFormatInput");
+      if (!inp) return;
+      const start = inp.selectionStart ?? inp.value.length;
+      const end = inp.selectionEnd ?? inp.value.length;
+      inp.value = inp.value.slice(0, start) + token + inp.value.slice(end);
+      inp.focus();
+      inp.setSelectionRange(start + token.length, start + token.length);
+    }
+
+    function startEditModule(key) {
+      const mod = cachedModules[key];
+      if (!mod) return;
+      editingModuleKey = key;
+      document.getElementById("addModAlert").style.display = "none";
+      document.getElementById("modFormTitle").textContent = `Edit Modul: ${mod.short} (${key})`;
+      document.getElementById("cancelEditBtn").style.display = "inline-flex";
+      document.getElementById("addModBtn").textContent = "Simpan Perubahan";
+      document.getElementById("modNameInput").value = mod.name || "";
+      document.getElementById("modShortInput").value = mod.short || "";
+      const keyEl = document.getElementById("modKeyInput");
+      keyEl.value = key;
+      keyEl.disabled = true;
+      document.getElementById("modToolsInput").value = mod.tools || "";
+      document.getElementById("modColorInput").value = mod.icon_color || "blue";
+      document.getElementById("modNeedsPjInput").checked = Boolean(mod.needs_pj);
+      document.getElementById("modFilenameFormatInput").value = mod.filename_format || "{nim}_{nama}_{pertemuan}_{short}.docx";
+      document.getElementById("modTopicsInput").value = (mod.topics || []).join("\n");
+      renderScheduleBuilder(mod.slots || {});
+      document.getElementById("moduleFormCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     async function unlockAdmin() {
       const password = document.getElementById("adminPasswordInput").value;
       const errEl = document.getElementById("pinError");
@@ -99,6 +287,7 @@
       document.getElementById("adminDashboard").style.display = "block";
       document.getElementById("adminLogoutBtn").style.display = "inline-flex";
       loadStats();
+      loadModules();
     }
 
     async function lockAdmin() {
@@ -115,20 +304,114 @@
 
       const modWrap = document.getElementById("statModules");
       modWrap.innerHTML = data.byModule.length
-        ? data.byModule.map(m => `<span class="chip">${m.module_name}: ${m.count}</span>`).join("")
+        ? data.byModule.map(m => `<span class="chip">${escapeHtml(m.module_name)}: ${m.count}</span>`).join("")
         : '<span style="font-size:13px;color:var(--text-muted)">Belum ada laporan</span>';
 
       document.getElementById("usersTableBody").innerHTML = data.recentUsers
-        .map(u => `<tr><td>#${u.id}</td><td>${u.full_name}</td><td><code>${u.username}</code></td><td>${u.created_at}</td></tr>`)
+        .map(u => `<tr><td>#${u.id}</td><td>${escapeHtml(u.full_name)}</td><td><code>${escapeHtml(u.username)}</code></td><td>${escapeHtml(u.created_at)}</td></tr>`)
         .join("");
 
       document.getElementById("reportsTableBody").innerHTML = data.recentReports
-        .map(r => `<tr><td>${r.created_at}</td><td>${r.username}</td><td>${r.module_name}</td><td>${r.nim} — ${r.student_name}</td><td>P${r.meeting_number}</td><td><code>${r.filename}</code></td></tr>`)
+        .map(r => `<tr><td>${escapeHtml(r.created_at)}</td><td>${escapeHtml(r.username)}</td><td>${escapeHtml(r.module_name)}</td><td>${escapeHtml(r.nim)} — ${escapeHtml(r.student_name)}</td><td>P${r.meeting_number}</td><td><code>${escapeHtml(r.filename)}</code></td></tr>`)
         .join("");
     }
 
+    async function loadModules() {
+      const res = await fetch("/api/admin/modules");
+      if (!res.ok) return;
+      const data = await res.json();
+      const tbody = document.getElementById("modulesTableBody");
+      if (!tbody) return;
+      cachedModules = {};
+      tbody.innerHTML = (data.modules || []).map(m => {
+        cachedModules[m.module_key] = m;
+        const schedSummary = Object.entries(m.slots || {})
+          .map(([d, arr]) => `<div><strong>${escapeHtml(d)}:</strong> ${escapeHtml((arr || []).join(", "))}</div>`)
+          .join("") || '<span style="color:var(--text-muted)">-</span>';
+        return `
+        <tr>
+          <td><code>${escapeHtml(m.module_key)}</code><br/>${m.is_custom ? '<span class="chip" style="margin-top:4px;">Custom</span>' : '<span style="font-size:11px;color:var(--text-muted)">Bawaan</span>'}</td>
+          <td><strong>${escapeHtml(m.short)}</strong><br/><span style="font-size:12px;color:var(--text-muted)">${escapeHtml(m.name)}</span><br/><code style="font-size:11px;">${escapeHtml(m.filename_format || "")}</code></td>
+          <td>${m.meetings}x<br/><span style="font-size:11px;color:var(--text-muted)">(${(m.topics || []).length} judul)</span></td>
+          <td style="font-size:12px;line-height:1.45;">${schedSummary}</td>
+          <td>${escapeHtml(m.tools)}</td>
+          <td>${m.needs_pj ? "Wajib" : "Tidak"}</td>
+          <td>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-outline btn-sm" onclick="startEditModule('${escapeHtml(m.module_key)}')">Edit</button>
+              ${m.is_custom ? `<button class="btn btn-outline btn-sm" style="color:#dc2626;border-color:#fca5a5;" onclick="deleteCustomModule('${escapeHtml(m.module_key)}')">Hapus</button>` : ""}
+            </div>
+          </td>
+        </tr>
+      `;
+      }).join("");
+    }
+
+    async function submitModuleForm() {
+      const alertEl = document.getElementById("addModAlert");
+      alertEl.style.display = "none";
+      const name = document.getElementById("modNameInput").value.trim();
+      const short = document.getElementById("modShortInput").value.trim();
+      const moduleKey = document.getElementById("modKeyInput").value.trim();
+      const tools = document.getElementById("modToolsInput").value.trim();
+      const iconColor = document.getElementById("modColorInput").value;
+      const needsPj = document.getElementById("modNeedsPjInput").checked;
+      const filenameFormat = document.getElementById("modFilenameFormatInput").value.trim();
+      const topics = document.getElementById("modTopicsInput").value;
+      const slots = collectScheduleSlots();
+
+      const isEdit = Boolean(editingModuleKey);
+      const url = isEdit
+        ? `/api/admin/modules/${encodeURIComponent(editingModuleKey)}`
+        : "/api/admin/modules";
+      const method = isEdit ? "PUT" : "POST";
+
+      const btn = document.getElementById("addModBtn");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, short, moduleKey, tools, iconColor, needsPj, filenameFormat, topics, slots }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          alertEl.className = "alert alert-error";
+          alertEl.textContent = data.error || "Gagal menyimpan modul.";
+          alertEl.style.display = "block";
+          return;
+        }
+        alertEl.className = "alert alert-success";
+        alertEl.textContent = isEdit
+          ? `Perubahan pada modul "${data.module.name}" berhasil disimpan!`
+          : `Modul "${data.module.name}" (${data.module.meetings} pertemuan) berhasil ditambahkan dan langsung tampil di halaman utama!`;
+        alertEl.style.display = "block";
+        resetModuleForm();
+        loadModules();
+      } catch (err) {
+        alertEl.className = "alert alert-error";
+        alertEl.textContent = "Terjadi kesalahan jaringan.";
+        alertEl.style.display = "block";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = editingModuleKey ? "Simpan Perubahan" : "+ Tambah Modul";
+      }
+    }
+
+    async function deleteCustomModule(key) {
+      if (!confirm(`Hapus modul "${key}" dari daftar modul?`)) return;
+      const res = await fetch(`/api/admin/modules/${encodeURIComponent(key)}`, { method: "DELETE" });
+      if (res.ok) {
+        if (editingModuleKey === key) resetModuleForm();
+        loadModules();
+      }
+    }
+
+    renderScheduleBuilder({});
     {% if unlocked %}
       loadStats();
+      loadModules();
     {% endif %}
   </script>
 </body>

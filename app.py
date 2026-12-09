@@ -99,6 +99,125 @@ def current_user():
     return dict(row) if row else None
 
 
+_BUILTIN_ICON_COLORS = {
+    "kdjk": "blue",
+    "sdata": "indigo",
+    "basdat": "sky",
+    "statistika": "amber",
+}
+
+_VALID_DAYS = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu")
+
+_DEFAULT_MODULE_SLOTS = {
+    "sdata": {
+        "Senin": ["10.00-11.30", "12.15-13.45", "15.15-16.45"],
+        "Selasa": ["10.00-11.30", "12.15-13.45"],
+        "Rabu": ["10.00-11.30"],
+        "Kamis": ["10.00-11.30"],
+    },
+    "basdat": {
+        "Senin": ["07.00-10.00", "12.15-15.15"],
+        "Rabu": ["07.00-10.00", "15.15-18.15"],
+        "Kamis": ["07.00-10.00"],
+        "Jumat": ["08.30-11.30"],
+    },
+    "kdjk": {
+        "Senin": ["08.30-11.30"],
+        "Selasa": ["07.00-10.00", "15.15-18.15"],
+        "Rabu": ["07.00-10.00"],
+        "Kamis": ["07.00-10.00"],
+        "Jumat": ["07.00-10.00"],
+    },
+    "statistika": {
+        "Rabu": ["12.15-15.15"],
+        "Kamis": ["12.15-15.15", "15.15-18.15"],
+        "Jumat": ["07.00-10.00", "15.15-18.15"],
+    },
+}
+
+
+_DEFAULT_FILENAME_FORMATS = {
+    "kdjk": "{nim}_{nama}_{pertemuan}_KDJK.docx",
+    "sdata": "Pert{pertemuan}_{nim3}_{nama}_SData_{slot}_{pj}.docx",
+    "basdat": "Pertemuan {pertemuan}_{nim}_{nama}.docx",
+    "statistika": "{nim}_{nama}_{slot}_{pj}_STATISTIKA({pertemuan}).docx",
+}
+
+
+def _normalize_slots(raw_slots) -> dict:
+    """Normalize a day->time-slots mapping into ordered valid days."""
+    if not isinstance(raw_slots, dict):
+        return {}
+    cleaned = {}
+    for day in _VALID_DAYS:
+        vals = raw_slots.get(day)
+        if not vals:
+            continue
+        if isinstance(vals, str):
+            items = [s.strip() for s in vals.split(",") if s.strip()]
+        elif isinstance(vals, list):
+            items = [str(s).strip() for s in vals if str(s).strip()]
+        else:
+            items = []
+        if items:
+            cleaned[day] = items
+    return cleaned
+
+
+def get_all_modules_meta() -> dict:
+    """Return built-in modules merged with admin-added/edited modules from SQLite."""
+    merged = {}
+    for key, meta in MODULES_META.items():
+        merged[key] = {
+            **meta,
+            "icon_color": _BUILTIN_ICON_COLORS.get(key, "blue"),
+            "slots": _DEFAULT_MODULE_SLOTS.get(key, {}),
+            "filename_format": _DEFAULT_FILENAME_FORMATS.get(key, "{nim}_{nama}_{pertemuan}_Laporan.docx"),
+            "is_custom": False,
+        }
+    with get_db() as conn:
+        rows = conn.execute(
+            "SELECT module_key, name, short, meetings, tools, needs_pj, topics_json, slots_json, filename_format, icon_color FROM custom_modules ORDER BY id ASC"
+        ).fetchall()
+    for row in rows:
+        mkey = row["module_key"]
+        try:
+            topics = json.loads(row["topics_json"] or "[]")
+            if not isinstance(topics, list):
+                topics = []
+        except Exception:
+            topics = []
+        try:
+            raw_slots = json.loads(row["slots_json"] or "{}")
+            slots = _normalize_slots(raw_slots)
+        except Exception:
+            slots = {}
+        if not slots and mkey in _DEFAULT_MODULE_SLOTS:
+            slots = _DEFAULT_MODULE_SLOTS[mkey]
+        fmt = (row["filename_format"] or "").strip() or _DEFAULT_FILENAME_FORMATS.get(
+            mkey, "{nim}_{nama}_{pertemuan}_{short}.docx"
+        )
+        merged[mkey] = {
+            "name": row["name"],
+            "short": row["short"],
+            "meetings": int(row["meetings"] or len(topics) or 14),
+            "tools": row["tools"],
+            "needs_pj": bool(row["needs_pj"]),
+            "topics": [str(t) for t in topics],
+            "slots": slots,
+            "filename_format": fmt,
+            "icon_color": row["icon_color"] or "blue",
+            "is_custom": mkey not in MODULES_META,
+        }
+    return merged
+
+
+def _slugify_module_key(raw: str) -> str:
+    """Create a safe lowercase module key slug from user input."""
+    slug = re.sub(r"[^a-z0-9]+", "-", (raw or "").strip().lower()).strip("-")
+    return slug[:32] or f"modul-{uuid.uuid4().hex[:6]}"
+
+
 @app.route("/")
 @login_required
 def index():
@@ -106,7 +225,7 @@ def index():
     if not user:
         session.clear()
         return redirect(url_for("login"))
-    return render_template("index.html", user=user, modules=MODULES_META)
+    return render_template("index.html", user=user, modules=get_all_modules_meta())
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -257,8 +376,9 @@ def api_ai_generate():
         }), 400
 
     data = request.get_json(silent=True) or {}
+    all_modules = get_all_modules_meta()
     module_key = data.get("moduleKey", "kdjk")
-    meta = MODULES_META.get(module_key, MODULES_META["kdjk"])
+    meta = all_modules.get(module_key, all_modules["kdjk"])
     payload = {
         **data,
         "apiKey": user_api_key,
@@ -304,9 +424,11 @@ def api_ai_generate():
 @login_required
 def api_generate():
     data = request.get_json(silent=True) or {}
+    all_modules = get_all_modules_meta()
     module_key = data.get("moduleKey", "kdjk")
-    if module_key not in MODULES_META:
+    if module_key not in all_modules:
         return jsonify({"error": "Modul tidak valid."}), 400
+    module_meta = all_modules[module_key]
 
     nim = (data.get("nim") or "").strip()
     student_name = (data.get("studentName") or "").strip()
@@ -318,7 +440,7 @@ def api_generate():
     if not nim or not student_name or not class_name or not topic_title:
         return jsonify({"error": "Data profil praktikum belum lengkap."}), 400
 
-    if MODULES_META[module_key]["needs_pj"] and not pj_assistant:
+    if module_meta["needs_pj"] and not pj_assistant:
         return jsonify({"error": "Nama PJ Asisten Praktikum wajib diisi untuk modul ini."}), 400
 
     official_filename = build_official_filename(
@@ -329,12 +451,14 @@ def api_generate():
         pj_assistant=pj_assistant,
         day_name=(data.get("dayName") or "").strip(),
         exec_time=(data.get("execTime") or "").strip(),
+        filename_format=module_meta.get("filename_format", ""),
+        module_short=module_meta.get("short", ""),
     )
 
     unique_storage_name = f"{uuid.uuid4().hex}_{official_filename}"
     output_path = os.path.join(GENERATED_DIR, unique_storage_name)
 
-    generate_report_docx(data, output_path)
+    generate_report_docx({**data, "moduleMeta": module_meta}, output_path)
 
     review_text = (data.get("reviewText") or "").strip()
     word_count = len(review_text.split()) if review_text else 0
@@ -351,7 +475,7 @@ def api_generate():
             (
                 session["user_id"],
                 module_key,
-                MODULES_META[module_key]["name"],
+                module_meta["name"],
                 nim,
                 student_name,
                 meeting_number,
@@ -551,6 +675,148 @@ def api_admin_stats():
             "recentReports": [dict(r) for r in recent_reports],
         }
     )
+
+
+@app.route("/api/admin/modules", methods=["GET"])
+def api_admin_list_modules():
+    if not session.get("admin_unlocked"):
+        return jsonify({"error": "Akses admin terkunci."}), 401
+    all_modules = get_all_modules_meta()
+    items = [{"module_key": k, **v} for k, v in all_modules.items()]
+    return jsonify({"modules": items})
+
+
+def _parse_module_payload(data: dict):
+    """Validate and normalize add/edit module request JSON."""
+    name = (data.get("name") or "").strip()
+    short = (data.get("short") or "").strip() or name
+    tools = (data.get("tools") or "").strip() or "VS Code"
+    needs_pj = bool(data.get("needsPj"))
+    icon_color = (data.get("iconColor") or "blue").strip().lower()
+    if icon_color not in {"blue", "indigo", "sky", "amber"}:
+        icon_color = "blue"
+
+    raw_topics = data.get("topics") or []
+    if isinstance(raw_topics, str):
+        topics = [line.strip() for line in raw_topics.splitlines() if line.strip()]
+    elif isinstance(raw_topics, list):
+        topics = [str(t).strip() for t in raw_topics if str(t).strip()]
+    else:
+        topics = []
+
+    slots = _normalize_slots(data.get("slots"))
+
+    if not name:
+        return None, "Nama modul wajib diisi."
+    if not topics:
+        return None, "Minimal isi 1 judul materi pertemuan."
+    if not slots:
+        return None, "Pilih minimal 1 hari dan isi jam pelaksanaan praktikum."
+
+    meetings = max(len(topics), int(data.get("meetings") or len(topics)))
+    meetings = min(30, max(1, meetings))
+    filename_format = (data.get("filenameFormat") or "").strip() or "{nim}_{nama}_{pertemuan}_{short}.docx"
+    if not filename_format.lower().endswith(".docx"):
+        filename_format += ".docx"
+    return {
+        "name": name,
+        "short": short,
+        "meetings": meetings,
+        "tools": tools,
+        "needs_pj": needs_pj,
+        "topics": topics,
+        "slots": slots,
+        "filename_format": filename_format,
+        "icon_color": icon_color,
+    }, None
+
+
+def _upsert_module_row(module_key: str, parsed: dict) -> None:
+    """Insert or update a module configuration in custom_modules."""
+    with get_db() as conn:
+        conn.execute(
+            """
+            INSERT INTO custom_modules (module_key, name, short, meetings, tools, needs_pj, topics_json, slots_json, filename_format, icon_color)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(module_key) DO UPDATE SET
+                name = excluded.name,
+                short = excluded.short,
+                meetings = excluded.meetings,
+                tools = excluded.tools,
+                needs_pj = excluded.needs_pj,
+                topics_json = excluded.topics_json,
+                slots_json = excluded.slots_json,
+                filename_format = excluded.filename_format,
+                icon_color = excluded.icon_color
+            """,
+            (
+                module_key,
+                parsed["name"],
+                parsed["short"],
+                parsed["meetings"],
+                parsed["tools"],
+                1 if parsed["needs_pj"] else 0,
+                json.dumps(parsed["topics"], ensure_ascii=False),
+                json.dumps(parsed["slots"], ensure_ascii=False),
+                parsed["filename_format"],
+                parsed["icon_color"],
+            ),
+        )
+
+
+@app.route("/api/admin/modules", methods=["POST"])
+def api_admin_add_module():
+    if not session.get("admin_unlocked"):
+        return jsonify({"error": "Akses admin terkunci."}), 401
+
+    data = request.get_json(silent=True) or {}
+    parsed, err = _parse_module_payload(data)
+    if err:
+        return jsonify({"error": err}), 400
+
+    raw_key = (data.get("moduleKey") or parsed["short"] or parsed["name"]).strip()
+    module_key = _slugify_module_key(raw_key)
+
+    existing = get_all_modules_meta()
+    if module_key in existing:
+        return jsonify({"error": f"Kode modul '{module_key}' sudah digunakan. Gunakan kode lain."}), 409
+
+    _upsert_module_row(module_key, parsed)
+    return jsonify({"ok": True, "module": {"module_key": module_key, **parsed, "is_custom": True}}), 201
+
+
+@app.route("/api/admin/modules/<module_key>", methods=["PUT"])
+def api_admin_update_module(module_key):
+    if not session.get("admin_unlocked"):
+        return jsonify({"error": "Akses admin terkunci."}), 401
+
+    existing = get_all_modules_meta()
+    if module_key not in existing:
+        return jsonify({"error": "Modul tidak ditemukan."}), 404
+
+    data = request.get_json(silent=True) or {}
+    parsed, err = _parse_module_payload(data)
+    if err:
+        return jsonify({"error": err}), 400
+
+    _upsert_module_row(module_key, parsed)
+    return jsonify({
+        "ok": True,
+        "module": {"module_key": module_key, **parsed, "is_custom": module_key not in MODULES_META},
+    })
+
+
+@app.route("/api/admin/modules/<module_key>", methods=["DELETE"])
+def api_admin_delete_module(module_key):
+    if not session.get("admin_unlocked"):
+        return jsonify({"error": "Akses admin terkunci."}), 401
+    if module_key in MODULES_META:
+        return jsonify({"error": "Modul bawaan tidak dapat dihapus."}), 400
+    with get_db() as conn:
+        cur = conn.execute("DELETE FROM custom_modules WHERE module_key = ?", (module_key,))
+    if cur.rowcount == 0:
+        return jsonify({"error": "Modul tidak ditemukan."}), 404
+    return jsonify({"ok": True})
 
 
 if __name__ == "__main__":
