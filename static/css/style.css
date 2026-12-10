@@ -3013,3 +3013,142 @@ tbody tr:hover {
     transform: translateX(-50%);
   }
 }
+
+/* ==========================================================================
+   Admin Panel Responsive Layout
+   ========================================================================== */
+.admin-hidden {
+  display: none;
+}
+
+.admin-main {
+  margin-top: 36px;
+  padding-bottom: 48px;
+}
+
+.admin-stat-wide {
+  grid-column: span 2;
+}
+
+.admin-form-card {
+  margin-bottom: 24px;
+  padding: 22px;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.admin-schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.admin-table-wrap {
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-charts-grid {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.admin-chart-card {
+  padding: 18px 20px;
+}
+
+.admin-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.admin-chart-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.admin-chart-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.admin-chart-box {
+  position: relative;
+  height: 240px;
+  width: 100%;
+}
+
+.admin-chart-box-sm {
+  height: 190px;
+}
+
+@media (max-width: 900px) {
+  .admin-charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-form-grid,
+  .admin-schedule-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .admin-main {
+    margin-top: 20px;
+  }
+
+  .admin-stat-wide {
+    grid-column: span 1;
+  }
+
+  .admin-form-card {
+    padding: 16px;
+  }
+
+  .admin-form-grid,
+  .admin-schedule-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-submit-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .admin-nav-inner {
+    gap: 8px;
+  }
+
+  .admin-nav-inner .nav-brand span:last-child {
+    font-size: 15px;
+  }
+
+  .admin-nav-inner .nav-actions {
+    gap: 6px;
+  }
+
+  .admin-nav-inner .nav-actions .btn {
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+
+  .admin-table-wrap table {
+    font-size: 12.5px;
+  }
+
+  .admin-table-wrap th,
+  .admin-table-wrap td {
+    padding: 9px 10px;
+  }
+}

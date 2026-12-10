@@ -8,11 +8,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=26) }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
 </head>
-<body>
+<body data-unlocked="{{ '1' if unlocked else '0' }}">
   <nav class="navbar">
-    <div class="navbar-inner">
+    <div class="navbar-inner admin-nav-inner">
       <a href="{{ url_for('index') }}" class="nav-brand">
         <span class="brand-mark" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
@@ -21,28 +22,28 @@
       </a>
       <div class="nav-actions">
         <a href="{{ url_for('index') }}" class="btn btn-outline btn-sm">Ke Aplikasi</a>
-        <button id="adminLogoutBtn" class="btn btn-black btn-sm" style="display: {{ 'inline-flex' if unlocked else 'none' }};" onclick="lockAdmin()">Kunci Admin</button>
+        <button id="adminLogoutBtn" class="btn btn-black btn-sm {{ '' if unlocked else 'admin-hidden' }}" onclick="lockAdmin()">Kunci Admin</button>
       </div>
     </div>
   </nav>
 
-  <div class="content-section" style="margin-top: 40px;">
-    <div id="pinGate" class="auth-card" style="margin: 40px auto; display: {{ 'none' if unlocked else 'block' }};">
+  <div class="content-section admin-main">
+    <div id="pinGate" class="auth-card {{ 'admin-hidden' if unlocked else '' }}" style="margin: 40px auto;">
       <h2 class="auth-title">Akses Admin Terkunci</h2>
       <p class="auth-subtitle">Masukkan kata sandi admin untuk melihat statistik pengguna dan laporan.</p>
       <div id="pinError" class="alert alert-error" style="display: none;"></div>
       <div class="form-group">
         <label class="form-label" for="adminPasswordInput">Kata Sandi Admin</label>
-        <input class="form-control" id="adminPasswordInput" type="password" placeholder="Masukkan kata sandi admin" onkeydown="if(event.key==='Enter') unlockAdmin()" />
+        <input class="form-control" id="adminPasswordInput" name="admin_pin_access" type="password" autocomplete="one-time-code" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" placeholder="Masukkan kata sandi admin" onkeydown="if(event.key==='Enter') unlockAdmin()" />
       </div>
       <button class="btn btn-blue btn-block" onclick="unlockAdmin()">Buka Panel Admin</button>
     </div>
 
-    <div id="adminDashboard" style="display: {{ 'block' if unlocked else 'none' }};">
+    <div id="adminDashboard" class="{{ '' if unlocked else 'admin-hidden' }}">
       <h1 style="margin: 0 0 6px;">Statistik Pengguna & Laporan</h1>
       <p style="color: var(--text-muted); margin: 0 0 24px;">Ringkasan aktivitas generator laporan LabCraft LabTIF UAD.</p>
 
-      <div class="cards-grid-4" style="margin-bottom: 28px;">
+      <div class="cards-grid-4" style="margin-bottom: 24px;">
         <div class="info-card">
           <p>Total Pengguna</p>
           <h2 id="statUsers" style="margin: 6px 0 0; font-size: 28px;">0</h2>
@@ -51,14 +52,45 @@
           <p>Total Laporan Dibuat</p>
           <h2 id="statReports" style="margin: 6px 0 0; font-size: 28px;">0</h2>
         </div>
-        <div class="info-card" style="grid-column: span 2;">
+        <div class="info-card admin-stat-wide">
           <p>Distribusi per Modul</p>
           <div id="statModules" class="chips-row" style="margin-top: 10px; margin-bottom: 0;"></div>
         </div>
       </div>
 
+      <div class="admin-charts-grid">
+        <div class="info-card admin-chart-card">
+          <div class="admin-chart-head">
+            <h3>Tren Pembuatan Laporan</h3>
+            <span class="admin-chart-sub">14 hari terakhir</span>
+          </div>
+          <div class="admin-chart-box">
+            <canvas id="chartDailyReports"></canvas>
+          </div>
+        </div>
+        <div class="info-card admin-chart-card">
+          <div class="admin-chart-head">
+            <h3>Proporsi Modul</h3>
+            <span class="admin-chart-sub">Total per praktikum</span>
+          </div>
+          <div class="admin-chart-box">
+            <canvas id="chartByModule"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-card admin-chart-card" style="margin-bottom: 28px;">
+        <div class="admin-chart-head">
+          <h3>Aktivitas Laporan per Kelas</h3>
+          <span class="admin-chart-sub">Top 8 kelas aktif</span>
+        </div>
+        <div class="admin-chart-box admin-chart-box-sm">
+          <canvas id="chartByClass"></canvas>
+        </div>
+      </div>
+
       <h3>Pengguna Terbaru</h3>
-      <div class="table-wrap" style="margin-bottom: 28px;">
+      <div class="table-wrap admin-table-wrap" style="margin-bottom: 28px;">
         <table>
           <thead>
             <tr><th>ID</th><th>Nama Lengkap</th><th>Username</th><th>Terdaftar</th></tr>
@@ -68,7 +100,7 @@
       </div>
 
       <h3>Laporan Terbaru</h3>
-      <div class="table-wrap" style="margin-bottom: 32px;">
+      <div class="table-wrap admin-table-wrap" style="margin-bottom: 32px;">
         <table>
           <thead>
             <tr><th>Waktu</th><th>Username</th><th>Modul</th><th>NIM / Nama</th><th>Pertemuan</th><th>Nama File</th></tr>
@@ -77,7 +109,7 @@
         </table>
       </div>
 
-      <div class="info-card" id="moduleFormCard" style="margin-bottom: 24px; padding: 22px;">
+      <div class="info-card admin-form-card" id="moduleFormCard">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px;">
           <h3 id="modFormTitle" style="margin: 0;">Tambah Modul Praktikum Baru</h3>
           <button class="btn btn-outline btn-sm" id="cancelEditBtn" style="display: none;" onclick="resetModuleForm()">Batal Edit</button>
@@ -85,7 +117,7 @@
         <p style="color: var(--text-muted); font-size: 13px; margin: 0 0 16px;">Modul yang ditambahkan atau diedit akan langsung tampil di halaman utama, lengkap dengan judul otomatis per pertemuan dan jadwal hari/jam pelaksanaan.</p>
         <div id="addModAlert" class="alert" style="display: none; margin-bottom: 14px;"></div>
 
-        <div class="form-row-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+        <div class="admin-form-grid">
           <div class="form-group">
             <label class="form-label" for="modNameInput">Nama Lengkap Modul <span class="req">*</span></label>
             <input class="form-control" id="modNameInput" type="text" placeholder="Contoh: Pemrograman Web Dinamis" />
@@ -136,7 +168,7 @@
 
         <div class="form-group" style="margin-top: 8px;">
           <label class="form-label">Jadwal Hari &amp; Jam Pelaksanaan Praktikum <span class="req">*</span></label>
-          <div id="modScheduleBuilder" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px;"></div>
+          <div id="modScheduleBuilder" class="admin-schedule-grid"></div>
           <div class="form-hint" style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Centang hari praktikum lalu isi jam pelaksanaan dipisah koma, misal: <code>07.00-10.00, 12.15-15.15</code>.</div>
         </div>
 
@@ -146,11 +178,11 @@
           <div class="form-hint" style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Baris ke-1 menjadi judul otomatis Pertemuan 1, baris ke-2 Pertemuan 2, dst.</div>
         </div>
 
-        <button class="btn btn-blue" id="addModBtn" onclick="submitModuleForm()">+ Tambah Modul</button>
+        <button class="btn btn-blue admin-submit-btn" id="addModBtn" onclick="submitModuleForm()">+ Tambah Modul</button>
       </div>
 
       <h3>Daftar Modul Aktif</h3>
-      <div class="table-wrap">
+      <div class="table-wrap admin-table-wrap">
         <table>
           <thead>
             <tr><th>Kode</th><th>Nama Modul</th><th>Pertemuan</th><th>Jadwal Hari &amp; Jam</th><th>Tools</th><th>PJ</th><th>Aksi</th></tr>
@@ -283,6 +315,7 @@
         errEl.style.display = "block";
         return;
       }
+      document.getElementById("adminPasswordInput").value = "";
       document.getElementById("pinGate").style.display = "none";
       document.getElementById("adminDashboard").style.display = "block";
       document.getElementById("adminLogoutBtn").style.display = "inline-flex";
@@ -314,6 +347,110 @@
       document.getElementById("reportsTableBody").innerHTML = data.recentReports
         .map(r => `<tr><td>${escapeHtml(r.created_at)}</td><td>${escapeHtml(r.username)}</td><td>${escapeHtml(r.module_name)}</td><td>${escapeHtml(r.nim)} — ${escapeHtml(r.student_name)}</td><td>P${r.meeting_number}</td><td><code>${escapeHtml(r.filename)}</code></td></tr>`)
         .join("");
+
+      renderAdminCharts(data);
+    }
+
+    const _adminCharts = {};
+
+    function renderAdminCharts(data) {
+      if (typeof Chart === "undefined") return;
+      Chart.defaults.font.family = '"Plus Jakarta Sans", system-ui, sans-serif';
+      Chart.defaults.color = "#64748b";
+
+      const daily = data.dailyReports || [];
+      const dailyCtx = document.getElementById("chartDailyReports")?.getContext("2d");
+      if (dailyCtx) {
+        if (_adminCharts.daily) _adminCharts.daily.destroy();
+        const grad = dailyCtx.createLinearGradient(0, 0, 0, 230);
+        grad.addColorStop(0, "rgba(37, 99, 235, 0.28)");
+        grad.addColorStop(1, "rgba(37, 99, 235, 0.01)");
+        _adminCharts.daily = new Chart(dailyCtx, {
+          type: "line",
+          data: {
+            labels: daily.map(d => d.label),
+            datasets: [{
+              label: "Laporan Dibuat",
+              data: daily.map(d => d.count),
+              borderColor: "#2563eb",
+              backgroundColor: grad,
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.36,
+              pointRadius: 3.5,
+              pointHoverRadius: 6,
+              pointBackgroundColor: "#2563eb",
+              pointBorderColor: "#ffffff",
+              pointBorderWidth: 2,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false } },
+              y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(148, 163, 184, 0.16)" } },
+            },
+          },
+        });
+      }
+
+      const mods = data.byModule || [];
+      const modCtx = document.getElementById("chartByModule")?.getContext("2d");
+      if (modCtx) {
+        if (_adminCharts.mod) _adminCharts.mod.destroy();
+        const palette = ["#2563eb", "#6366f1", "#0ea5e9", "#f59e0b", "#10b981", "#ec4899"];
+        _adminCharts.mod = new Chart(modCtx, {
+          type: "doughnut",
+          data: {
+            labels: mods.length ? mods.map(m => m.module_name) : ["Belum ada data"],
+            datasets: [{
+              data: mods.length ? mods.map(m => m.count) : [1],
+              backgroundColor: mods.length ? mods.map((_, i) => palette[i % palette.length]) : ["#e2e8f0"],
+              borderWidth: 2,
+              borderColor: "#ffffff",
+              hoverOffset: 6,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "64%",
+            plugins: {
+              legend: { position: "bottom", labels: { boxWidth: 11, padding: 12, font: { size: 11.5, weight: "600" } } },
+            },
+          },
+        });
+      }
+
+      const classes = data.byClass || [];
+      const clsCtx = document.getElementById("chartByClass")?.getContext("2d");
+      if (clsCtx) {
+        if (_adminCharts.cls) _adminCharts.cls.destroy();
+        _adminCharts.cls = new Chart(clsCtx, {
+          type: "bar",
+          data: {
+            labels: classes.length ? classes.map(c => `Kelas ${c.class_name}`) : ["Belum ada data"],
+            datasets: [{
+              label: "Jumlah Laporan",
+              data: classes.length ? classes.map(c => c.count) : [0],
+              backgroundColor: "#4f46e5",
+              borderRadius: 8,
+              maxBarThickness: 42,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { display: false } },
+              y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "rgba(148, 163, 184, 0.16)" } },
+            },
+          },
+        });
+      }
     }
 
     async function loadModules() {
@@ -408,11 +545,13 @@
       }
     }
 
-    renderScheduleBuilder({});
-    {% if unlocked %}
-      loadStats();
-      loadModules();
-    {% endif %}
+    window.addEventListener("DOMContentLoaded", () => {
+      renderScheduleBuilder({});
+      if (document.body.dataset.unlocked === "1") {
+        loadStats();
+        loadModules();
+      }
+    });
   </script>
 </body>
 </html>

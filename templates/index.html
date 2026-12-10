@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=24) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=26) }}" />
 </head>
-<body data-has-gemini-key="{{ '1' if user.gemini_api_key else '0' }}">
+<body data-has-gemini-key="{{ '1' if user.gemini_api_key else '0' }}" data-modules="{{ modules | tojson | forceescape }}">
   <div id="toastContainer" class="toast-container"></div>
 
   <!-- Sticky Glassmorphic Navbar -->
@@ -844,7 +844,7 @@
       <a href="{{ url_for('privacy') }}">Kebijakan privasi</a>
       <a href="{{ url_for('terms') }}">Ketentuan penggunaan</a>
       <a href="{{ url_for('about_account') }}">Tentang LabCraft Account</a>
-      <a href="{{ url_for('admin_page') }}">Admin</a>
+      <!-- <a href="{{ url_for('admin_page') }}">Admin</a> -->
     </div>
     <div>©2026 LabTIF Universitas Ahmad Dahlan</div>
   </footer>
@@ -886,7 +886,7 @@
           </a>
         </div>
         <div class="input-wrap">
-          <input class="form-control" id="profGeminiKey" type="password" value="{{ user.gemini_api_key or '' }}" placeholder="AIza... (tersimpan per akun Anda)" style="padding-right: 42px;" />
+          <input class="form-control" id="profGeminiKey" name="gemini_api_key_field" type="password" autocomplete="new-password" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" value="{{ user.gemini_api_key or '' }}" placeholder="AIza... (tersimpan per akun Anda)" style="padding-right: 42px;" />
           <button type="button" class="password-toggle" onclick="toggleProfGeminiKey(this)" aria-label="Tampilkan atau sembunyikan API Key">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
@@ -899,11 +899,11 @@
       <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px;">Ganti Kata Sandi (Opsional — kosongkan jika tidak ingin mengubah)</div>
       <div class="form-group">
         <label class="form-label" for="profCurrentPassword">Kata Sandi Saat Ini</label>
-        <input class="form-control" id="profCurrentPassword" type="password" placeholder="Wajib diisi jika mengganti kata sandi" />
+        <input class="form-control" id="profCurrentPassword" name="prof_current_pw_field" type="password" autocomplete="new-password" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" placeholder="Wajib diisi jika mengganti kata sandi" />
       </div>
       <div class="form-group">
         <label class="form-label" for="profNewPassword">Kata Sandi Baru</label>
-        <input class="form-control" id="profNewPassword" type="password" placeholder="Minimal 6 karakter" />
+        <input class="form-control" id="profNewPassword" name="prof_new_pw_field" type="password" autocomplete="new-password" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" placeholder="Minimal 6 karakter" />
       </div>
       <button type="button" class="btn btn-blue btn-block" id="saveProfileBtn" onclick="saveProfile()">Simpan Perubahan</button>
     </div>
@@ -948,7 +948,11 @@
   </a>
 
   <script>
-    window.MODULES_DATA = {{ modules | tojson }};
+    try {
+      window.MODULES_DATA = JSON.parse(document.body.dataset.modules || "{}");
+    } catch (e) {
+      window.MODULES_DATA = {};
+    }
   </script>
   <script defer src="{{ url_for('static', filename='js/wizard.js', v=9) }}"></script>
   <script>

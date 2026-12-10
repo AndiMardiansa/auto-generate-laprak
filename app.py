@@ -7,6 +7,7 @@ import re
 import threading
 import time
 import uuid
+from datetime import date, timedelta
 from functools import wraps
 
 from flask import (
@@ -652,6 +653,18 @@ def api_admin_stats():
         by_module = conn.execute(
             "SELECT module_key, module_name, COUNT(*) AS count FROM reports GROUP BY module_key, module_name ORDER BY count DESC"
         ).fetchall()
+        daily_rows = conn.execute(
+            """
+            SELECT substr(created_at, 1, 10) AS day, COUNT(*) AS count
+            FROM reports
+            WHERE substr(created_at, 1, 10) >= date('now', 'localtime', '-13 days')
+            GROUP BY day
+            ORDER BY day ASC
+            """
+        ).fetchall()
+        by_class = conn.execute(
+            "SELECT class_name, COUNT(*) AS count FROM reports GROUP BY class_name ORDER BY count DESC LIMIT 8"
+        ).fetchall()
         recent_users = conn.execute(
             "SELECT id, full_name, username, created_at FROM users ORDER BY id DESC LIMIT 15"
         ).fetchall()
@@ -666,11 +679,25 @@ def api_admin_stats():
             """
         ).fetchall()
 
+    daily_map = {r["day"]: r["count"] for r in daily_rows}
+    today = date.today()
+    daily_reports = []
+    for offset in range(13, -1, -1):
+        d = today - timedelta(days=offset)
+        iso = d.isoformat()
+        daily_reports.append({
+            "date": iso,
+            "label": d.strftime("%d/%m"),
+            "count": int(daily_map.get(iso, 0)),
+        })
+
     return jsonify(
         {
             "totalUsers": total_users,
             "totalReports": total_reports,
             "byModule": [dict(r) for r in by_module],
+            "dailyReports": daily_reports,
+            "byClass": [dict(r) for r in by_class],
             "recentUsers": [dict(r) for r in recent_users],
             "recentReports": [dict(r) for r in recent_reports],
         }
