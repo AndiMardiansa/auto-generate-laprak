@@ -377,6 +377,11 @@ def _add_figure_block(
             left_indent_cm=left_indent_cm,
         )
 
+    spacer = doc.add_paragraph()
+    spacer.paragraph_format.space_before = Pt(0)
+    spacer.paragraph_format.space_after = Pt(0)
+    spacer.paragraph_format.line_spacing = 1.15
+
 
 def _set_cell_borders(cell):
     """Apply clean 1pt border around a code frame cell."""
@@ -456,6 +461,11 @@ def _add_code_block(
             align=WD_ALIGN_PARAGRAPH.JUSTIFY,
             left_indent_cm=left_indent_cm,
         )
+
+    spacer = doc.add_paragraph()
+    spacer.paragraph_format.space_before = Pt(0)
+    spacer.paragraph_format.space_after = Pt(0)
+    spacer.paragraph_format.line_spacing = 1.15
 
 
 def _format_cover_date(raw_date: str) -> str:
