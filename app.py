@@ -50,6 +50,10 @@ app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 60 * 60 * 24 * 7  # 7 days static cach
 @app.after_request
 def compress_response(response):
     """Gzip text/JSON/CSS/JS responses when supported by the client."""
+    if getattr(response, "is_streamed", False):
+        # Jangan sentuh response streaming (mis. progress NDJSON):
+        # get_data() akan menunggu seluruh isi selesai dan mematikan streaming.
+        return response
     if (
         response.direct_passthrough
         or response.status_code < 200
@@ -410,7 +414,11 @@ def api_ai_generate():
                 if item.get("type") in ("result", "error"):
                     break
 
-        return Response(stream_with_context(generate_ndjson()), mimetype="application/x-ndjson")
+        resp = Response(stream_with_context(generate_ndjson()), mimetype="application/x-ndjson")
+        # Jangan biarkan nginx menahan potongan kecil stream sampai respons selesai.
+        resp.headers["X-Accel-Buffering"] = "no"
+        resp.headers["Cache-Control"] = "no-cache"
+        return resp
 
     try:
         result = generate_report_ai_content(payload)

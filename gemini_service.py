@@ -2,6 +2,7 @@ import json
 import os
 import re
 import socket
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -78,9 +79,14 @@ def generate_report_ai_content(
     progress_cb: Optional[Callable[[int, str], None]] = None,
 ) -> Dict[str, Any]:
     """Call Gemini API (multimodal) to generate Alat & Bahan, Langkah Kerja, captions, analysis, and review."""
+    _progress_state = {"pct": 0}
+
     def _emit(pct: int, msg: str):
+        # Progres tidak boleh mundur (mis. model kedua emit 45% lagi setelah heartbeat merayap ke 60%).
+        if pct > _progress_state["pct"]:
+            _progress_state["pct"] = pct
         if progress_cb:
-            progress_cb(pct, msg)
+            progress_cb(_progress_state["pct"], msg)
 
     _emit(20, "Memeriksa konfigurasi & gambar…")
     api_key = (payload.get("apiKey") or "").strip() or _load_env_key()
@@ -229,6 +235,19 @@ Format JSON persis:
     idx = 0
     discovered = False
 
+    # Selama menunggu respons Gemini (satu panggilan bisa sampai 120 detik),
+    # gerakkan progres perlahan 46% -> 80% supaya bar tidak diam di 45%.
+    _hb_stop = threading.Event()
+
+    def _heartbeat():
+        for _ in range(96):
+            if _hb_stop.wait(2.5):
+                break
+            if _progress_state["pct"] < 80:
+                _emit(_progress_state["pct"] + 1, "Menganalisis dengan AI…")
+
+    threading.Thread(target=_heartbeat, daemon=True).start()
+
     while idx < len(candidate_models):
         model = candidate_models[idx]
         idx += 1
@@ -316,6 +335,7 @@ Format JSON persis:
                 continue
 
     if resp_data is None:
+        _hb_stop.set()
         raise last_err or RuntimeError("Gagal menghubungi Gemini API.")
 
     candidates = resp_data.get("candidates") or []
@@ -327,6 +347,7 @@ Format JSON persis:
         for p in (candidates[0].get("content") or {}).get("parts", [])
         if p.get("text")
     ]
+    _hb_stop.set()
     _emit(85, "Menyusun hasil analisis & struktur…")
     raw_json = _strip_json_fences("\n".join(text_parts))
     parsed = json.loads(raw_json)
