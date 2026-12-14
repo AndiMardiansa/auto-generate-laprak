@@ -1,30 +1,54 @@
-/* ==========================================================================
-   Laprakin — Blue Academic-Tech Design System
-   Palette: Royal Blue (#2563EB) + Sky (#0EA5E9) + Slate (#0F172A)
-   Typography: Plus Jakarta Sans + JetBrains Mono
-   ========================================================================== */
+/* Hallmark stamp: LabCraft v7.1 · Remizova blue + sunny yellow ("Expressive Energy") · Manrope 800 headline + iPhone system stack · genre: playful-editorial · hero: left-aligned headline + sentence + actions · ambient animated background + marquee + bento grids + scroll reveal · v7.1: custom doc+sparkle logo mark, logo-only centered mobile pill, per-module icon colours, enriched catalog card */
+/* Critique: v6 (Remizova blue, plain white page) approved for the blue, but the user asked for a second colour to make it livelier and a less plain background/layout. v7 adds sunny yellow #FFD400 as the second accent (blue leads ~70/30; yellow fills carry black text, never yellow text on blue) plus an ambient drifting-blob background, a blue marquee strip, bento grids and scroll reveal — the "Expressive Energy" lane. Waivers: full-stylesheet tokenization is partial (pre-existing literals outside edited rules remain); middle-dot meta strings remain in wizard module cards (server-rendered copy, out of scope); the marquee strip is a brief-mandated display element with mild letter-spacing, not a label. */
 
 :root {
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-primary-soft: #eff6ff;
-  --color-primary-border: #bfdbfe;
-  --color-secondary: #3b82f6;
-  --color-accent: #0ea5e9;
-  --color-accent-hover: #0284c7;
-  --color-accent-soft: #f0f9ff;
+  /* Primitive — Remizova blue, sampled from ref-remizova.jpg (blue card #3891F9, button #3793FF) */
+  --blue-100: #e8f2fe;
+  --blue-50: #f2f7fe;
+  --blue-border: #bfd9fc;
+  --blue-500: #3891f9;
+  --blue-deep: #1d6fe0;
+  --blue-dark: #2563eb;
 
-  --bg: #f4f7fb;
+  /* Sunny yellow — v7 second accent. Yellow is for FILLS with BLACK text only;
+     never yellow text on blue. Blue still leads (~70/30). */
+  --yellow: #ffd400;
+  --yellow-deep: #e6be00;
+  --yellow-soft: #fff6bf;
+
+  /* Lime, allowed ONLY for the hero blob + the BasisData module chip */
+  --blob-lime: #c7f137;
+
+  /* Pink — v7.1, 4th module colour (Statistika chip) only */
+  --pink: #ff7bac;
+  --pink-deep: #d6336c;
+
+  /* Darkened inks of the light module colours, for icons on a white chip
+     (yellow/lime at full strength are unreadable on white). */
+  --yellow-ink: #8a6d00;
+  --basdat-ink: #4d7c0f;
+
+  /* Semantic */
+  --color-primary: var(--blue-500);
+  --color-primary-hover: var(--blue-deep);
+  --color-primary-soft: var(--blue-100);
+  --color-primary-border: var(--blue-border);
+  --color-secondary: var(--blue-500);
+  --color-accent: var(--blue-500);
+  --color-accent-hover: var(--blue-deep);
+  --color-accent-soft: var(--blue-100);
+
+  --bg: #ffffff;
   --surface: #ffffff;
-  --text: #0f172a;
-  --text-muted: #475569;
-  --border: #dbe4f0;
+  --text: #111111;
+  --text-muted: #374151;
+  --border: #e5e7eb;
   --blue: var(--color-primary);
   --blue-hover: var(--color-primary-hover);
-  --black: #0f172a;
-  --black-hover: #020617;
-  --green: #059669;
-  --green-soft: #d1fae5;
+  --black: #111111;
+  --black-hover: #000000;
+  --green: #16a34a;
+  --green-soft: #dcfce7;
   --red: #dc2626;
   --red-soft: #fee2e2;
   --amber: #d97706;
@@ -33,10 +57,11 @@
   --radius-lg: 20px;
   --radius-md: 12px;
   --radius-sm: 8px;
-  --shadow-soft: 0 12px 32px -4px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(37, 99, 235, 0.06);
-  --shadow-card: 0 4px 18px -2px rgba(15, 23, 42, 0.05);
-  --ring-focus: 0 0 0 3px rgba(37, 99, 235, 0.24);
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --shadow-soft: 0 12px 32px -4px rgba(17, 17, 17, 0.10), 0 2px 6px rgba(56, 145, 249, 0.10);
+  --shadow-card: 0 4px 18px -2px rgba(17, 17, 17, 0.06);
+  --ring-focus: 0 0 0 3px rgba(56, 145, 249, 0.45);
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Manrope", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -45,17 +70,42 @@
 }
 
 html {
+  overflow-x: clip;
   scroll-behavior: smooth;
 }
 
 body {
+  overflow-x: clip;
   margin: 0;
   font-family: var(--font-sans);
-  background-color: #f8fafc;
-  background-image: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(37, 99, 235, 0.08), transparent);
+  background-color: #ffffff;
   color: var(--text);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+/* v7: no page frame — the page is one clean white sheet, full width, and the
+   ambient blobs (fixed, z-index 0) show through it. The sheet sits above the
+   ambient layer so content stays readable. */
+.page-sheet {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+@media (max-width: 640px) {
+  .page-sheet {
+    margin: 0;
+    border-radius: 0;
+  }
+}
+
+h1, h2 {
+  font-family: var(--font-display);
 }
 
 a {
@@ -104,20 +154,25 @@ code, pre {
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: linear-gradient(135deg, var(--color-primary) 0%, #1d4ed8 100%);
-  color: #fff;
+  background: var(--color-primary);
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
   font-size: 16px;
   letter-spacing: -0.02em;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+  box-shadow: 0 4px 12px rgba(56, 145, 249, 0.28);
   flex-shrink: 0;
 }
 
+/* v7.1: the custom logo mark is an inline SVG (doc page + yellow sparkle). */
+.brand-mark svg {
+  display: block;
+}
+
 .brand-mark.blue {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  background: var(--color-primary);
 }
 
 .auth-title {
@@ -223,25 +278,25 @@ textarea.form-control {
 }
 
 .btn-blue {
-  background: linear-gradient(135deg, var(--color-primary) 0%, #1d4ed8 100%);
-  color: #fff;
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+  background: var(--color-primary);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(56, 145, 249, 0.35);
 }
 
 .btn-blue:hover {
-  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38);
-  transform: translateY(-1px);
+  background: var(--blue-deep);
+  box-shadow: 0 6px 18px rgba(56, 145, 249, 0.42);
+  transform: translateY(-1px) scale(1.02);
 }
 
 .btn-black {
-  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  background: #111111;
   color: #fff;
-  box-shadow: 0 4px 12px rgba(29, 78, 216, 0.24);
+  box-shadow: 0 4px 12px rgba(17, 17, 17, 0.30);
 }
 
 .btn-black:hover {
-  background: linear-gradient(135deg, #1e40af 0%, #1e3a8a 100%);
+  background: #000000;
   transform: translateY(-1px);
 }
 
@@ -266,17 +321,17 @@ textarea.form-control {
 .btn-outline:hover {
   background: var(--color-primary-soft);
   border-color: var(--color-primary);
-  color: var(--color-primary-hover);
+  color: #111111;
 }
 
 .btn-green {
-  background: linear-gradient(135deg, #059669 0%, #047857 100%);
-  color: #fff;
-  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.28);
+  background: var(--green);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.28);
 }
 
 .btn-green:hover {
-  background: linear-gradient(135deg, #047857 0%, #065f46 100%);
+  background: #15803d;
   transform: translateY(-1px);
 }
 
@@ -300,7 +355,7 @@ textarea.form-control {
 }
 
 .auth-links a {
-  color: var(--color-primary);
+  color: #111111;
   font-weight: 700;
 }
 
@@ -326,7 +381,7 @@ textarea.form-control {
 }
 
 .auth-footer-links a:hover {
-  color: var(--color-primary);
+  color: #111111;
   text-decoration: underline;
 }
 
@@ -347,7 +402,7 @@ textarea.form-control {
 .alert-success {
   background: var(--green-soft);
   color: var(--green);
-  border: 1px solid #a7f3d0;
+  border: 1px solid #bbf7d0;
 }
 
 .honeypot-field {
@@ -360,27 +415,32 @@ textarea.form-control {
 }
 
 /* ==========================================================================
-   Main App Navbar (Crisp Single-Line Layout)
+   Main App Navbar — Floating Pill (desktop), minimal bar (mobile)
    ========================================================================== */
 .navbar {
   position: sticky;
-  top: 0;
+  top: 16px;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(37, 99, 235, 0.12);
-  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+  background: transparent;
+  border-bottom: none;
+  box-shadow: none;
+  padding: 16px 20px 0;
 }
 
 .navbar-inner {
-  max-width: 1280px;
+  max-width: 1100px;
   margin: 0 auto;
-  padding: 10px 20px;
+  padding: 8px 10px 8px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  box-shadow: 0 10px 30px rgba(17, 17, 17, 0.10);
 }
 
 .nav-brand {
@@ -405,15 +465,20 @@ textarea.form-control {
 }
 
 .nav-links a {
-  padding: 7px 11px;
+  padding: 7px 9px;
   border-radius: 999px;
   white-space: nowrap;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .nav-links a:hover {
-  color: var(--color-primary-hover);
+  color: #111111;
   background: var(--color-primary-soft);
+}
+
+.nav-links a.is-active {
+  color: #ffffff;
+  background: var(--blue-500);
 }
 
 .nav-actions {
@@ -429,7 +494,7 @@ textarea.form-control {
   gap: 7px;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--color-primary-hover);
+  color: #111111;
   background: var(--color-primary-soft);
   padding: 4px 11px 4px 5px;
   border-radius: 999px;
@@ -441,23 +506,90 @@ textarea.form-control {
 }
 
 .user-pill-btn:hover {
-  background: #dbeafe;
+  background: var(--color-primary-soft);
   border-color: var(--color-secondary);
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.14);
+  box-shadow: 0 2px 8px rgba(56, 145, 249, 0.14);
 }
 
 .user-avatar {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
-  color: #fff;
+  background: var(--color-primary);
+  color: #ffffff;
   font-size: 11px;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+/* Avatar dropdown menu (Profil, Isi Contoh, Tutorial, Keluar). */
+.user-menu-wrap {
+  position: relative;
+}
+
+.user-menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  min-width: 208px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(17, 17, 17, 0.14);
+  padding: 6px;
+  display: none;
+  z-index: 60;
+}
+
+.user-menu.open {
+  display: block;
+  animation: stepFade 0.15s ease-out;
+}
+
+.user-menu button,
+.user-menu a {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+}
+
+.user-menu button:hover,
+.user-menu a:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-hover);
+}
+
+.user-menu .menu-logout {
+  color: var(--red);
+}
+
+.user-menu .menu-logout:hover {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+@media (max-width: 1220px) {
+  .nav-user-name {
+    display: none;
+  }
+  .user-pill {
+    padding: 4px 8px 4px 5px;
+  }
 }
 
 @media (max-width: 1060px) {
@@ -467,14 +599,14 @@ textarea.form-control {
 }
 
 /* ==========================================================================
-   Split Hero Section + Animated Laptop Mockup
+   Centered Hero + Animated Laptop Mockup
    ========================================================================== */
 .hero {
   position: relative;
   max-width: 1240px;
-  min-height: calc(100vh - 64px);
+  min-height: auto;
   margin: 0 auto;
-  padding: 36px 20px 56px;
+  padding: 56px 20px 48px;
   display: flex;
   align-items: center;
 }
@@ -482,56 +614,100 @@ textarea.form-control {
 .hero-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: 1.08fr 0.92fr;
-  gap: 36px;
+  grid-template-columns: 1.02fr 0.98fr;
+  gap: 48px;
   align-items: center;
+  text-align: left;
 }
 
 @media (max-width: 960px) {
   .hero-grid {
     grid-template-columns: 1fr;
-    text-align: center;
+    gap: 28px;
+    text-align: left;
   }
   .hero-cta,
   .stats-strip {
-    justify-content: center;
+    justify-content: flex-start;
   }
 }
 
 .hero-content {
   text-align: left;
+  max-width: none;
+  margin: 0;
 }
 
 @media (max-width: 960px) {
   .hero-content {
-    text-align: center;
+    text-align: left;
   }
 }
 
-.hero-eyebrow {
-  display: inline-block;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
-  border: 1px solid var(--color-primary-border);
-  padding: 5px 12px;
-  border-radius: 6px;
-  margin-bottom: 16px;
-}
-
 .hero h1 {
-  font-size: clamp(30px, 4.2vw, 46px);
+  font-family: var(--font-display);
+  font-size: clamp(40px, 4.8vw, 60px);
   font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.12;
-  margin: 0 0 14px;
-  color: #0f172a;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin: 0 0 16px;
+  color: #111111;
+  overflow-wrap: break-word;
 }
 
-.text-accent-blue {
-  color: var(--color-primary);
+/* Blue pill with a white sparkle, inline in the headline (Remizova). */
+.headline-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--blue-500);
+  border-radius: 999px;
+  padding: 0.06em 0.5em;
+  vertical-align: -0.06em;
+  line-height: 1;
+}
+.headline-pill svg {
+  width: 0.52em;
+  height: 0.52em;
+  display: block;
+}
+
+/* Small badge pill, top-right of the hero (pin's "RE Production / 2024.09"). */
+.hero-badge {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--blue-100);
+  border: 1px solid var(--blue-border);
+  color: var(--blue-deep);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 6px 12px;
+  border-radius: 999px;
+  z-index: 1;
+}
+@media (max-width: 960px) {
+  .hero-badge {
+    display: none;
+  }
+}
+
+.text-accent {
+  color: var(--blue-deep);
+}
+
+/* Blue marker highlight, for the closing headline (Remizova). */
+.marker-hl {
+  background: #d6e8fd;
+  color: var(--blue-deep);
+  border-radius: 8px;
+  padding: 0 8px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .hero p {
@@ -544,15 +720,62 @@ textarea.form-control {
 
 @media (max-width: 960px) {
   .hero p {
-    margin: 0 auto 24px;
+    margin: 0 0 24px;
   }
 }
 
 .hero-cta {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 26px;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 22px;
+}
+
+/* Primary CTA (Remizova): small outlined pill + separate blue circle arrow. */
+.btn.btn-join {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: #ffffff;
+  color: #111111;
+  border: 1.5px solid #111111;
+  border-radius: 999px;
+  padding: 11px 22px;
+  font-weight: 800;
+  font-size: 14.5px;
+  box-shadow: none;
+}
+.btn.btn-join:hover {
+  background: #f2f7fe;
+  transform: translateY(-1px) scale(1.02);
+}
+.btn-circle-arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: #111111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 6px 16px -4px rgba(255, 212, 0, 0.55);
+  transition: background-color 0.18s ease, transform 0.15s ease;
+}
+.btn-circle-arrow:hover {
+  background: var(--yellow-deep);
+  transform: translateY(-1px) scale(1.02);
+}
+
+.hero-meta {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  margin: 0 0 26px;
+  text-align: left;
 }
 
 .hero-metrics {
@@ -595,11 +818,189 @@ textarea.form-control {
   }
 }
 
-/* MacBook Pro M5 Showcase (Silver Anodized Aluminum + 3D Cursor Tilt) */
+/* Hero feature cards — v7 bento: Gemini AI spans 2 columns, the other two are
+   1 column each. Uniform 24px radius, hover lift. */
+.hero-features {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 6px 0 0;
+  max-width: none;
+  text-align: left;
+}
+
+.hero-feature {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 14px;
+  box-shadow: 0 4px 16px -4px rgba(17, 17, 17, 0.06);
+  text-align: left;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.hero-feature:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-primary-border);
+  box-shadow: var(--shadow-soft);
+}
+
+.hero-feature:first-child {
+  grid-column: span 2;
+}
+
+.hero-feature-icon {
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--color-primary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(56, 145, 249, 0.3);
+}
+
+/* Small coloured pill tags under feature titles (Remizova "Курсы" cards). */
+.hero-feature-tag {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-top: 7px;
+}
+.hero-feature-tag.tag-blue { background: var(--blue-500); color: #ffffff; }
+.hero-feature-tag.tag-yellow { background: var(--yellow); color: #111111; }
+.hero-feature-tag.tag-black { background: #111111; color: #ffffff; }
+.hero-feature-tag.tag-soft { background: var(--blue-100); color: var(--blue-deep); }
+/* The generic `.hero-feature > div span` rule below sets spans to block; the tag
+   must stay a small inline pill, so this higher-specificity rule wins. */
+.hero-feature .hero-feature-tag { display: inline-block; }
+
+.hero-feature strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.3;
+  margin-bottom: 2px;
+}
+
+.hero-feature > div span {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 960px) {
+  .hero-features {
+    grid-template-columns: 1fr;
+    max-width: 460px;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .hero-feature:first-child {
+    grid-column: auto;
+  }
+}
+
+/* Hero visual (Remizova): rounded white card, big organic lime blob behind it,
+   speech-bubble card + tiny blue blob character overlapping the edges. */
 .hero-visual {
+  position: relative;
   display: flex;
   justify-content: center;
   perspective: 1100px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0;
+}
+.hero-blob {
+  position: absolute;
+  top: -6%;
+  right: -4%;
+  width: 78%;
+  height: 88%;
+  background: var(--blob-lime);
+  border-radius: 58% 42% 55% 45% / 48% 55% 45% 52%;
+  transform: rotate(-10deg);
+  z-index: 0;
+  pointer-events: none;
+}
+.hero-visual-card {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  box-shadow: 0 18px 40px -12px rgba(17, 17, 17, 0.16);
+  padding: 14px 14px 6px;
+  transform: rotate(1.5deg);
+}
+.hero-bubble {
+  position: absolute;
+  left: -16px;
+  bottom: 22px;
+  z-index: 2;
+  max-width: 235px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 12px 28px rgba(17, 17, 17, 0.14);
+  padding: 11px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text);
+  transform: rotate(-2deg);
+}
+.hero-bubble::after {
+  content: "";
+  position: absolute;
+  left: 26px;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transform: rotate(45deg);
+}
+.hero-blob-char {
+  position: absolute;
+  right: -8px;
+  bottom: -16px;
+  z-index: 2;
+  width: 66px;
+  height: auto;
+  filter: drop-shadow(0 8px 14px rgba(56, 145, 249, 0.35));
+  transform: rotate(4deg);
+}
+@media (max-width: 960px) {
+  .hero-visual {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .hero-bubble {
+    left: 4px;
+    bottom: 10px;
+    max-width: 200px;
+    font-size: 11.5px;
+  }
+  .hero-blob-char {
+    width: 54px;
+    right: 0;
+  }
 }
 
 .mbp-stage {
@@ -622,12 +1023,12 @@ textarea.form-control {
 .mbp-lid {
   width: 86%;
   margin: 0 auto;
-  background: linear-gradient(180deg, #0f172a 0%, #09090b 100%);
+  background: linear-gradient(180deg, #111111 0%, #09090b 100%);
   border-radius: 14px 14px 4px 4px;
   padding: 4px 4px 3px;
   border: 2px solid #cbd5e1;
   box-shadow:
-    0 18px 36px -12px rgba(15, 23, 42, 0.2),
+    0 18px 36px -12px rgba(17, 17, 17, 0.2),
     0 0 0 1px #94a3b8,
     inset 0 1px 0 rgba(255, 255, 255, 0.55);
   position: relative;
@@ -645,7 +1046,7 @@ textarea.form-control {
 }
 
 .mbp-screen {
-  background: linear-gradient(160deg, #eff6ff 0%, #dbeafe 100%);
+  background: var(--color-primary-soft);
   border-radius: 10px 10px 4px 4px;
   overflow: hidden;
   border: 1px solid #09090b;
@@ -662,7 +1063,7 @@ textarea.form-control {
   justify-content: space-between;
   padding: 0 10px;
   font-size: 8.5px;
-  color: #0f172a;
+  color: #111111;
 }
 
 .macos-menu-left,
@@ -722,8 +1123,8 @@ textarea.form-control {
   margin: 3px 4px 4px;
   background: #f8fafc;
   border-radius: 6px;
-  border: 1px solid rgba(15, 23, 42, 0.12);
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.1);
+  border: 1px solid rgba(17, 17, 17, 0.12);
+  box-shadow: 0 6px 16px rgba(17, 17, 17, 0.1);
   overflow: hidden;
 }
 
@@ -764,7 +1165,7 @@ textarea.form-control {
 
 .mbp-speaker-grille {
   border-radius: 3px;
-  background-image: radial-gradient(rgba(15, 23, 42, 0.42) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(17, 17, 17, 0.42) 1px, transparent 1px);
   background-size: 3px 3px;
   opacity: 0.85;
 }
@@ -832,8 +1233,8 @@ textarea.form-control {
     border-color: #3f3f46;
   }
   88%, 94% {
-    background: #2563eb;
-    border-color: #60a5fa;
+    background: #3891f9;
+    border-color: #7fb8fb;
   }
 }
 
@@ -844,7 +1245,7 @@ textarea.form-control {
   background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
   border: 1px solid #94a3b8;
   border-radius: 6px;
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 1px 2px rgba(17, 17, 17, 0.08);
 }
 
 .mbp-front-lip {
@@ -855,7 +1256,7 @@ textarea.form-control {
   border-radius: 0 0 12px 12px;
   display: flex;
   justify-content: center;
-  box-shadow: 0 14px 26px -6px rgba(15, 23, 42, 0.2);
+  box-shadow: 0 14px 26px -6px rgba(17, 17, 17, 0.2);
   position: relative;
   z-index: 1;
 }
@@ -890,7 +1291,7 @@ textarea.form-control {
 }
 
 .mock-dots span:nth-child(1) { background: #ef4444; }
-.mock-dots span:nth-child(2) { background: #f59e0b; }
+.mock-dots span:nth-child(2) { background: #3891f9; }
 .mock-dots span:nth-child(3) { background: #10b981; }
 
 .mock-url {
@@ -905,8 +1306,8 @@ textarea.form-control {
 .mock-ai-pill {
   font-size: 9px;
   font-weight: 800;
-  color: #1d4ed8;
-  background: #dbeafe;
+  color: #7fb8fb;
+  background: #e8f2fe;
   padding: 2px 7px;
   border-radius: 999px;
 }
@@ -939,23 +1340,23 @@ textarea.form-control {
 }
 
 .mock-step.done {
-  background: #10b981;
+  background: #3891f9;
 }
 
 .mock-step.active {
-  background: #2563eb;
+  background: #7fb8fb;
 }
 
 .mock-card-title {
   font-size: 10.5px;
   font-weight: 800;
-  color: #0f172a;
+  color: #111111;
   margin-bottom: 8px;
 }
 
 .mock-code-box {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background: #111111;
+  border: 1px solid #bfd9fc;
   border-radius: 6px;
   padding: 8px;
   display: grid;
@@ -967,18 +1368,17 @@ textarea.form-control {
   display: block;
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #2563eb, #60a5fa, #2563eb);
-  background-size: 200% 100%;
-  animation: shimmerLine 2.2s linear infinite;
+  background: var(--blue-500);
+  animation: typingPulse 1.6s ease-in-out infinite;
 }
 
 .typing-line.l1 { width: 92%; }
 .typing-line.l2 { width: 76%; animation-delay: 0.3s; }
 .typing-line.l3 { width: 84%; animation-delay: 0.6s; }
 
-@keyframes shimmerLine {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+@keyframes typingPulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
 }
 
 .mock-progress-wrap {
@@ -992,7 +1392,7 @@ textarea.form-control {
   height: 100%;
   width: 68%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #2563eb, #0ea5e9);
+  background: var(--color-primary);
   animation: progressSweep 3.2s ease-in-out infinite alternate;
 }
 
@@ -1009,7 +1409,7 @@ textarea.form-control {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+  box-shadow: 0 4px 10px rgba(17, 17, 17, 0.05);
 }
 
 .mock-a4-head {
@@ -1035,8 +1435,8 @@ textarea.form-control {
 .mock-a4-img {
   height: 36px;
   border-radius: 4px;
-  background: linear-gradient(135deg, #dbeafe 0%, #e0f2fe 100%);
-  border: 1px dashed #93c5fd;
+  background: var(--color-primary-soft);
+  border: 1px dashed #bfd9fc;
   margin: 2px 0;
 }
 
@@ -1047,7 +1447,7 @@ textarea.form-control {
   border-radius: 0 0 12px 12px;
   display: flex;
   justify-content: center;
-  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 12px 24px rgba(17, 17, 17, 0.16);
 }
 
 .laptop-notch {
@@ -1083,7 +1483,7 @@ textarea.form-control {
   margin: 0 auto;
   padding: 64px 20px 88px;
   border-top: 1px solid var(--border);
-  scroll-margin-top: 68px;
+  scroll-margin-top: 100px;
 }
 
 .workspace-grid {
@@ -1199,7 +1599,7 @@ textarea.form-control {
   align-items: center;
   justify-content: center;
   color: var(--text-muted);
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
 .step-badge-num {
@@ -1221,21 +1621,21 @@ textarea.form-control {
 
 .step-item:hover .step-num {
   border-color: var(--color-primary);
-  color: var(--color-primary);
+  color: var(--blue-deep);
   transform: translateY(-2px);
 }
 
 .step-item.active .step-num {
-  background: linear-gradient(135deg, var(--color-primary) 0%, #1d4ed8 100%);
-  color: #fff;
+  background: var(--color-primary);
+  color: #ffffff;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18);
+  box-shadow: 0 0 0 4px rgba(56, 145, 249, 0.18);
 }
 
 .step-item.active .step-badge-num {
   background: var(--color-accent);
   border-color: #fff;
-  color: #fff;
+  color: #ffffff;
 }
 
 .step-item.done .step-num {
@@ -1245,9 +1645,9 @@ textarea.form-control {
 }
 
 .step-item.done .step-badge-num {
-  background: #047857;
+  background: #111111;
   border-color: #fff;
-  color: #fff;
+  color: var(--blue-500);
 }
 
 .step-label {
@@ -1257,7 +1657,73 @@ textarea.form-control {
 }
 
 .step-item.active .step-label {
-  color: var(--color-primary-hover);
+  color: var(--blue-deep);
+}
+
+/* ==========================================================================
+   Wizard stepper sebagai side rail vertikal (desktop)
+   ========================================================================== */
+@media (min-width: 961px) {
+  .wizard-card {
+    display: grid;
+    grid-template-columns: 208px minmax(0, 1fr);
+    column-gap: 28px;
+  }
+  .wizard-top-bar {
+    grid-column: 1 / -1;
+  }
+  .stepper {
+    grid-column: 1;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 0;
+    padding-top: 0;
+    align-self: start;
+    position: sticky;
+    top: 84px;
+  }
+  .stepper::before {
+    top: 14px;
+    bottom: 14px;
+    left: 29px;
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+  .step-item {
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 12px;
+  }
+  .step-item:hover {
+    background: var(--color-primary-soft);
+  }
+  .step-item.active {
+    background: var(--color-primary-soft);
+  }
+  .step-num {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+  }
+  .step-label {
+    font-size: 13px;
+    text-align: left;
+    line-height: 1.35;
+  }
+  .wizard-step {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+  }
+  .wizard-nav {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Module Radio Cards */
@@ -1276,7 +1742,7 @@ textarea.form-control {
 
 .module-card {
   position: relative;
-  border: 2px solid var(--border);
+  border: 1.5px solid var(--border);
   border-radius: var(--radius-md);
   padding: 15px 16px;
   cursor: pointer;
@@ -1285,15 +1751,15 @@ textarea.form-control {
 }
 
 .module-card:hover {
-  border-color: var(--color-secondary);
+  border-color: var(--color-primary);
   transform: translateY(-2px);
   box-shadow: var(--shadow-card);
 }
 
 .module-card.selected {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.12);
+  border-color: var(--blue-500);
+  background: var(--blue-500);
+  box-shadow: 0 8px 22px rgba(56, 145, 249, 0.35);
 }
 
 .module-card.selected::after {
@@ -1304,8 +1770,8 @@ textarea.form-control {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--yellow);
+  color: #111111;
   font-size: 11px;
   font-weight: 800;
   display: flex;
@@ -1317,6 +1783,24 @@ textarea.form-control {
   position: absolute;
   opacity: 0;
 }
+
+/* Module icons: soft blue chip; the selected card gets a white chip with a blue icon. */
+.module-card .module-icon { background: var(--blue-100); color: var(--blue-deep); }
+.module-card.selected .module-card-title { color: #ffffff; }
+.module-card.selected .module-card-meta { color: rgba(255, 255, 255, 0.85); }
+.module-card.selected .module-icon { background: #ffffff; color: var(--blue-500); }
+
+/* v7.1: per-module icon colours (wizard) — each module gets its own chip
+   colour so the wizard feels more alive. Selected card: white chip with the
+   module-colour icon (darkened ink for the light colours, for legibility). */
+.module-card[data-module="kdjk"] .module-icon { background: var(--blue-500); color: #ffffff; }
+.module-card[data-module="sdata"] .module-icon { background: var(--yellow); color: #111111; }
+.module-card[data-module="basdat"] .module-icon { background: var(--blob-lime); color: #111111; }
+.module-card[data-module="statistika"] .module-icon { background: var(--pink); color: #ffffff; }
+.module-card.selected[data-module="kdjk"] .module-icon { background: #ffffff; color: var(--blue-500); }
+.module-card.selected[data-module="sdata"] .module-icon { background: #ffffff; color: var(--yellow-ink); }
+.module-card.selected[data-module="basdat"] .module-icon { background: #ffffff; color: var(--basdat-ink); }
+.module-card.selected[data-module="statistika"] .module-icon { background: #ffffff; color: var(--pink-deep); }
 
 .module-card-head {
   display: flex;
@@ -1345,10 +1829,10 @@ textarea.form-control {
   margin-bottom: 14px;
 }
 
-.icon-blue { background: #dbeafe; color: #1d4ed8; }
-.icon-indigo { background: #e0e7ff; color: #4338ca; }
-.icon-sky { background: #e0f2fe; color: #0369a1; }
-.icon-amber { background: #fef3c7; color: #b45309; }
+.icon-blue { background: var(--blue-100); color: var(--blue-deep); }
+.icon-indigo { background: var(--blue-100); color: var(--blue-deep); }
+.icon-sky { background: var(--blue-100); color: var(--blue-deep); }
+.icon-amber { background: var(--blue-100); color: var(--blue-deep); }
 
 .module-card-title {
   font-weight: 800;
@@ -1430,20 +1914,20 @@ textarea.form-control {
 
 /* Dropzone & Photo Blocks */
 .dropzone {
-  border: 2px dashed #93c5fd;
+  border: 2px dashed #bfd9fc;
   border-radius: var(--radius-md);
   padding: 26px 16px;
   text-align: center;
   background: var(--color-primary-soft);
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
   margin-bottom: 16px;
 }
 
 .dropzone:hover,
 .dropzone.dragover {
   border-color: var(--color-primary);
-  background: #dbeafe;
+  background: #e8f2fe;
 }
 
 .dropzone-icon {
@@ -1453,11 +1937,11 @@ textarea.form-control {
   border-radius: 14px;
   background: #ffffff;
   border: 1px solid var(--color-primary-border);
-  color: var(--color-primary);
+  color: var(--blue-deep);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 4px 12px rgba(56, 145, 249, 0.12);
   transition: transform 0.2s ease;
 }
 
@@ -1484,7 +1968,7 @@ textarea.form-control {
   padding: 14px;
   margin-bottom: 12px;
   background: #fff;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 2px 8px rgba(17, 17, 17, 0.03);
 }
 
 .block-item-header {
@@ -1519,9 +2003,9 @@ textarea.form-control {
   margin-bottom: 18px;
   padding: 16px;
   border-radius: var(--radius-md);
-  background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
+  background: var(--color-primary-soft);
   border: 1.5px solid var(--color-primary-border);
-  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+  box-shadow: 0 4px 14px rgba(56, 145, 249, 0.08);
 }
 
 .ai-assistant-head {
@@ -1535,8 +2019,8 @@ textarea.form-control {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-accent) 100%);
-  color: #fff;
+  background: var(--color-primary);
+  color: #111111;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1569,7 +2053,7 @@ textarea.form-control {
 .meter-fill {
   height: 100%;
   width: 0%;
-  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  background: var(--color-primary);
   transition: width 0.25s ease;
 }
 
@@ -1594,9 +2078,9 @@ textarea.form-control {
 }
 
 .checklist li.ok {
-  border-color: #a7f3d0;
-  background: #ecfdf5;
-  color: #065f46;
+  border-color: #bbf7d0;
+  background: #dcfce7;
+  color: #166534;
 }
 
 .checklist li.warn {
@@ -1671,7 +2155,7 @@ textarea.form-control {
   height: 8px;
   border-radius: 50%;
   background: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.22);
+  box-shadow: 0 0 0 3px rgba(56, 145, 249, 0.22);
   animation: pulseDot 2s infinite;
 }
 
@@ -1687,7 +2171,7 @@ textarea.form-control {
   font-size: 12px;
   line-height: 1.5;
   text-align: justify;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06), inset 0 0 0 1px #f1f5f9;
+  box-shadow: 0 8px 24px rgba(17, 17, 17, 0.06), inset 0 0 0 1px #f1f5f9;
 }
 
 .a4-cover-title {
@@ -1714,7 +2198,7 @@ textarea.form-control {
   margin: 0 auto;
   padding: 64px 20px;
   border-top: 1px solid var(--border);
-  scroll-margin-top: 68px;
+  scroll-margin-top: 100px;
 }
 
 .section-title {
@@ -1782,18 +2266,135 @@ textarea.form-control {
   line-height: 1.55;
 }
 
-.card-code-pill {
-  display: block;
+/* ==========================================================================
+   Katalog Modul — big bright blue card (Remizova "Направления обучения")
+   ========================================================================== */
+.catalog-blue-card {
+  position: relative;
+  background-color: var(--blue-500);
+  /* v7.1: subtle white dot pattern so the blue field reads less flat. */
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  border-radius: 28px;
+  padding: 40px 36px 46px;
+}
+/* v7.1: yellow sticker badge overlapping the card's top-right edge. */
+.catalog-sticker {
+  position: absolute;
+  top: -16px;
+  right: 28px;
+  transform: rotate(-3deg);
+  background: var(--yellow);
+  color: #111111;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(17, 17, 17, 0.22);
+  z-index: 2;
+  white-space: nowrap;
+}
+/* v7.1: small yellow pill with the module count, next to the heading. */
+.catalog-count-pill {
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 10px;
+  background: var(--yellow);
+  color: #111111;
+  font-size: 12px;
+  font-weight: 800;
+  font-family: var(--font-sans);
+  letter-spacing: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+/* v7.1: decorative sparkles scattered on the blue field (gutters + padding
+   strips only, never over card text; they sit behind the white cards). */
+.cat-spark {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  animation: cat-twinkle 3.2s ease-in-out infinite;
+}
+.cat-spark svg { display: block; }
+.cat-spark.s1 { top: 34px; right: 210px; animation-delay: 0s; }
+.cat-spark.s2 { top: 52%; left: 12px; animation-delay: 0.8s; }
+.cat-spark.s3 { bottom: 16px; left: 44px; animation-delay: 1.6s; }
+.cat-spark.s4 { bottom: 14px; right: 60px; animation-delay: 0.4s; }
+.cat-spark.s5 { top: 44%; right: 10px; animation-delay: 2.2s; }
+@keyframes cat-twinkle {
+  0%, 100% { opacity: 0.55; transform: scale(1) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.15) rotate(12deg); }
+}
+/* v7.1: per-module icon colours inside the catalog cards (same as wizard). */
+.catalog-blue-card .info-card[data-module="kdjk"] .card-icon-badge { background: var(--blue-500); color: #ffffff; }
+.catalog-blue-card .info-card[data-module="sdata"] .card-icon-badge { background: var(--yellow); color: #111111; }
+.catalog-blue-card .info-card[data-module="basdat"] .card-icon-badge { background: var(--blob-lime); color: #111111; }
+.catalog-blue-card .info-card[data-module="statistika"] .card-icon-badge { background: var(--pink); color: #ffffff; }
+.catalog-blue-card .section-title {
+  color: #ffffff;
+  text-align: left;
+}
+.catalog-blue-card .section-sub {
+  color: rgba(255, 255, 255, 0.88);
+  text-align: left;
+}
+.catalog-blue-card .info-card {
+  position: relative;
+  background: #ffffff;
+  border: none;
+  border-radius: 20px;
+  padding: 26px 22px 22px;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(17, 17, 17, 0.14);
+}
+.catalog-blue-card .cards-grid-4 .info-card:nth-child(odd) { transform: rotate(-1deg); }
+.catalog-blue-card .cards-grid-4 .info-card:nth-child(even) { transform: rotate(1deg); }
+.catalog-blue-card .info-card:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: 0 16px 34px rgba(17, 17, 17, 0.18);
+}
+.catalog-blue-card .info-card .card-icon-badge {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+.catalog-blue-card .info-card h3 {
+  font-size: 17px;
+}
+/* Paperclip pinned at the card's top edge (Remizova motif). */
+.info-clip {
+  position: absolute;
+  top: -13px;
+  right: 20px;
+  width: 26px;
+  height: 26px;
+  color: #94a3b8;
+  transform: rotate(12deg);
+  pointer-events: none;
+}
+/* Small black pill with the meeting count, pinned at the card bottom. */
+.info-meet-pill {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
   margin-top: auto;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: var(--color-primary-soft);
-  border: 1px solid var(--color-primary-border);
-  color: var(--color-primary-hover);
-  font-size: 11px;
-  font-weight: 700;
-  word-break: break-all;
-  margin-top: 14px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+@media (max-width: 640px) {
+  .catalog-blue-card { padding: 28px 20px 32px; border-radius: 22px; }
+  .catalog-blue-card .cards-grid-4 .info-card:nth-child(n) { transform: none; }
+  /* v7.1: on narrow screens the gutters shrink, so only the bottom-strip
+     sparkles stay — the top/gutter ones could touch card text. */
+  .cat-spark.s1, .cat-spark.s2, .cat-spark.s5 { display: none; }
+  .catalog-sticker { right: 16px; font-size: 12px; padding: 7px 13px; }
 }
 
 /* FAQ Accordion */
@@ -1832,7 +2433,7 @@ textarea.form-control {
 /* Success Card */
 .success-card {
   border: 2px solid var(--green);
-  background: #ecfdf5;
+  background: #dcfce7;
   border-radius: var(--radius-lg);
   padding: 22px;
   margin-top: 20px;
@@ -1840,14 +2441,14 @@ textarea.form-control {
 
 .success-card h3 {
   margin: 0 0 8px;
-  color: #065f46;
+  color: #166534;
 }
 
 /* Modals & Overlays */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.58);
+  background: rgba(17, 17, 17, 0.58);
   backdrop-filter: blur(6px);
   display: none;
   align-items: center;
@@ -1874,7 +2475,7 @@ textarea.form-control {
 .spinner {
   width: 42px;
   height: 42px;
-  border: 4px solid #dbeafe;
+  border: 4px solid #bfd9fc;
   border-top-color: var(--color-primary);
   border-radius: 50%;
   margin: 0 auto 14px;
@@ -2035,20 +2636,20 @@ tbody tr:hover {
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
 .page-btn:hover:not(:disabled) {
   border-color: var(--color-primary);
-  color: var(--color-primary);
+  color: #111111;
   background: var(--color-primary-soft);
 }
 
 .page-btn.active {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: #fff;
-  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+  color: #111111;
+  box-shadow: 0 3px 10px rgba(56, 145, 249, 0.28);
 }
 
 .page-btn:disabled {
@@ -2062,14 +2663,17 @@ tbody tr:hover {
   font-weight: 700;
 }
 
-/* Scroll Reveal */
-.reveal {
+/* Scroll Reveal (v7): hidden ONLY when JS is on (html.js); without JS
+   everything stays visible. The inline script adds "in-view" via
+   IntersectionObserver. Note: the in-view selector must out-specify the
+   html.js hiding rule (0,2,1), hence html.js here too. */
+html.js .reveal {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.55s ease-out, transform 0.55s ease-out;
+  transform: translateY(16px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
 }
 
-.reveal.is-visible {
+html.js .reveal.in-view {
   opacity: 1;
   transform: translateY(0);
 }
@@ -2081,19 +2685,39 @@ tbody tr:hover {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* v7 motion is off entirely: blobs, ticker, dots and word stagger freeze,
+     and the headline words stay visible. */
+  .ambient .blob,
+  .ticker-track,
+  .ai-dot,
+  .cat-spark {
+    animation: none !important;
+  }
+  .hero h1 .hw {
+    animation: none !important;
+    opacity: 1 !important;
+  }
 }
 
 
 /* 2x2 Architectural Spec Grid (Standar Format Baku 2026) */
-.specs-grid-2 {
+/* v7 bento: one wide card (spans 2), the rest 1×1, plus a decorative yellow
+   sticker tile that fills the last cell. Uniform 24px radius, hover lift. */
+.specs-bento {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
 }
 
 @media (max-width: 720px) {
-  .specs-grid-2 {
+  .specs-bento {
     grid-template-columns: 1fr;
+  }
+  .spec-card.spec-wide {
+    grid-column: auto;
+  }
+  .spec-deco {
+    display: none;
   }
 }
 
@@ -2103,22 +2727,53 @@ tbody tr:hover {
   gap: 16px;
   background: #ffffff;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 24px;
   padding: 20px 22px;
   box-shadow: var(--shadow-card);
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .spec-card:hover {
   border-color: var(--color-primary-border);
   box-shadow: var(--shadow-soft);
+  transform: translateY(-4px);
+}
+
+.spec-card.spec-wide {
+  grid-column: span 2;
+}
+
+/* Decorative yellow sticker tile (no content, fills the bento's last cell). */
+.spec-deco {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--yellow);
+  border-radius: 24px;
+  padding: 20px 22px;
+  min-height: 120px;
+}
+
+.spec-deco-mark {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  color: #111111;
+}
+
+.spec-deco-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #111111;
 }
 
 .spec-index {
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 800;
-  color: var(--color-primary);
+  color: var(--blue-deep);
   background: var(--color-primary-soft);
   border: 1px solid var(--color-primary-border);
   padding: 5px 9px;
@@ -2164,7 +2819,7 @@ tbody tr:hover {
   width: 100%;
   height: auto;
   display: block;
-  filter: drop-shadow(0 18px 32px rgba(15, 23, 42, 0.1));
+  filter: drop-shadow(0 18px 32px rgba(17, 17, 17, 0.1));
 }
 
 .coder-head {
@@ -2274,7 +2929,7 @@ tbody tr:hover {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #38bdf8;
+  background: #3891f9;
 }
 
 .live-code-pre {
@@ -2283,7 +2938,7 @@ tbody tr:hover {
   font-family: var(--font-mono);
   font-size: 7.5px;
   line-height: 1.5;
-  color: #7dd3fc;
+  color: #7fb8fb;
   white-space: pre-wrap;
 }
 
@@ -2292,7 +2947,7 @@ tbody tr:hover {
   font-family: var(--font-mono);
   font-size: 8px;
   font-weight: 800;
-  color: #38bdf8;
+  color: #3891f9;
   animation: blinkCaret 0.8s steps(2, start) infinite;
 }
 
@@ -2301,10 +2956,10 @@ tbody tr:hover {
 }
 
 @keyframes rgbShift {
-  0% { fill: #38bdf8; }
-  33% { fill: #2563eb; }
-  66% { fill: #818cf8; }
-  100% { fill: #38bdf8; }
+  0% { fill: #7fb8fb; }
+  33% { fill: #3891f9; }
+  66% { fill: #3891f9; }
+  100% { fill: #7fb8fb; }
 }
 
 
@@ -2338,8 +2993,8 @@ tbody tr:hover {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 800;
-  color: var(--color-primary);
-  background: #dbeafe;
+  color: var(--blue-deep);
+  background: #e8f2fe;
   padding: 2px 7px;
   border-radius: 6px;
 }
@@ -2368,6 +3023,52 @@ tbody tr:hover {
   box-shadow: var(--shadow-soft);
 }
 
+/* Pengembang — soft blue tint card (Remizova). */
+.pengembang-card {
+  border: 1px solid var(--blue-border);
+  border-radius: 28px;
+  background: #eaf2fe;
+  padding: 40px 36px;
+  box-shadow: 0 16px 36px rgba(56, 145, 249, 0.12);
+}
+.pengembang-head {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.pengembang-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--blue-deep);
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+.pengembang-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.4vw, 36px);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  margin: 0 0 10px;
+  color: #111111;
+}
+.pengembang-card .marker-hl {
+  background: var(--yellow);
+  color: #111111;
+}
+.pengembang-sub {
+  color: var(--text-muted);
+  font-size: 14.5px;
+  line-height: 1.65;
+  margin: 0 auto;
+  max-width: 520px;
+}
+@media (max-width: 640px) {
+  .pengembang-card {
+    padding: 28px 20px;
+    border-radius: 22px;
+  }
+}
+
 .dev-photo-wrap {
   width: 220px;
   aspect-ratio: 9 / 14;
@@ -2375,7 +3076,7 @@ tbody tr:hover {
   border-radius: 16px;
   overflow: hidden;
   border: 2px solid var(--color-primary-border);
-  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 10px 24px rgba(56, 145, 249, 0.12);
   background: #f1f5f9;
   cursor: zoom-in;
 }
@@ -2394,9 +3095,9 @@ tbody tr:hover {
   display: inline-block;
   font-size: 11.5px;
   font-weight: 800;
-  letter-spacing: 0.03em;
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
+  letter-spacing: 0;
+  color: var(--blue-deep);
+  background: #ffffff;
   border: 1px solid var(--color-primary-border);
   padding: 4px 10px;
   border-radius: 6px;
@@ -2439,7 +3140,7 @@ tbody tr:hover {
 .nav-toggle-btn:hover {
   background: var(--color-primary-soft);
   border-color: var(--color-primary-border);
-  color: var(--color-primary);
+  color: #111111;
 }
 
 .nav-toggle-btn .icon-close {
@@ -2463,11 +3164,14 @@ tbody tr:hover {
 
 .mobile-nav-drawer {
   display: none;
-  border-top: 1px solid var(--border);
+  margin: 10px 0 0;
+  border: 1px solid var(--border);
+  border-radius: 20px;
   background: rgba(255, 255, 255, 0.98);
   backdrop-filter: blur(16px);
-  padding: 14px 20px 18px;
-  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08);
+  -webkit-backdrop-filter: blur(16px);
+  padding: 14px 16px 16px;
+  box-shadow: 0 16px 32px rgba(17, 17, 17, 0.10);
 }
 
 .mobile-nav-drawer.open {
@@ -2505,6 +3209,11 @@ tbody tr:hover {
   gap: 8px;
 }
 
+/* Bottom tab bar: hanya tampil di mobile (≤960px), lihat media query di bawah. */
+.tab-bar {
+  display: none;
+}
+
 @media (max-width: 1060px) {
   .nav-toggle-btn {
     display: inline-flex;
@@ -2525,11 +3234,96 @@ tbody tr:hover {
     min-height: auto;
     padding: 32px 20px 44px;
   }
+
+  /* v7.1: mobile top nav is logo-only — a compact floating pill, centered,
+     with just the logo mark + wordmark. No links, no hamburger: mobile
+     navigation lives in the bottom tab bar. */
+  .navbar {
+    top: 12px;
+    padding: 0 16px;
+  }
+  .navbar-inner {
+    max-width: max-content;
+    margin: 0 auto;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(17, 17, 17, 0.10);
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: 8px 22px;
+    justify-content: center;
+  }
+  .nav-toggle-btn {
+    display: none !important;
+  }
+  .nav-actions .user-menu-wrap {
+    display: none;
+  }
+  .mobile-nav-drawer {
+    margin: 10px 14px 0;
+  }
+
+  /* Bottom tab bar (mobile). */
+  .tab-bar {
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    z-index: 70;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(17, 17, 17, 0.14);
+    padding: 6px;
+  }
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 7px 2px 6px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text-muted);
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 0.15s ease, background-color 0.15s ease;
+  }
+  .tab-item svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .tab-item.is-active {
+    color: #ffffff;
+    background: var(--blue-500);
+  }
+
+  /* Ruang di bawah konten supaya tab bar tidak menutupi footer/tombol. */
+  body {
+    padding-bottom: 104px;
+  }
+  /* Tombol WA naik ke atas tab bar supaya tetap terlihat. */
+  .wa-float {
+    bottom: 96px;
+    right: 14px;
+  }
 }
 
 @media (max-width: 640px) {
   .navbar-inner {
-    padding: 10px 14px;
+    padding: 8px 20px;
     gap: 10px;
   }
   .nav-tablet-up {
@@ -2577,7 +3371,7 @@ tbody tr:hover {
   }
   .wa-float {
     right: 14px;
-    bottom: 14px;
+    bottom: 96px;
     padding: 10px 14px;
     font-size: 12px;
   }
@@ -2589,7 +3383,7 @@ tbody tr:hover {
    ========================================================================== */
 .ai-assistant-card.is-loading {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14), 0 10px 24px rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 3px rgba(56, 145, 249, 0.14), 0 10px 24px rgba(56, 145, 249, 0.12);
 }
 
 .ai-assistant-card.is-loading .ai-sparkle-badge {
@@ -2632,7 +3426,7 @@ tbody tr:hover {
   font-family: var(--font-mono);
   font-size: 11.5px;
   font-weight: 800;
-  color: var(--color-primary);
+  color: var(--blue-deep);
 }
 
 .ai-pulse-orb {
@@ -2640,7 +3434,7 @@ tbody tr:hover {
   height: 8px;
   border-radius: 50%;
   background: var(--color-primary);
-  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
+  box-shadow: 0 0 0 4px rgba(56, 145, 249, 0.2);
   animation: pulseDot 1.2s infinite;
   flex-shrink: 0;
 }
@@ -2648,7 +3442,7 @@ tbody tr:hover {
 .ai-progress-track {
   height: 6px;
   width: 100%;
-  background: #dbeafe;
+  background: #e8f2fe;
   border-radius: 999px;
   overflow: hidden;
   position: relative;
@@ -2658,7 +3452,7 @@ tbody tr:hover {
   height: 100%;
   width: 0%;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-accent) 100%);
+  background: var(--color-primary);
   transition: width 0.35s ease;
 }
 
@@ -2667,7 +3461,7 @@ tbody tr:hover {
    Enhanced Floating WhatsApp & Per-User Gemini API Status Pill
    ========================================================================== */
 .wa-float {
-  background: linear-gradient(135deg, #22c55e 0%, #15803d 100%);
+  background: #22c55e;
   padding: 9px 16px 9px 10px;
   gap: 10px;
   border: 1px solid rgba(255, 255, 255, 0.25);
@@ -2675,7 +3469,7 @@ tbody tr:hover {
 }
 
 .wa-float:hover {
-  background: linear-gradient(135deg, #16a34a 0%, #166534 100%);
+  background: #16a34a;
   box-shadow: 0 14px 32px rgba(21, 128, 61, 0.45);
 }
 
@@ -2735,13 +3529,13 @@ tbody tr:hover {
 }
 
 .ai-key-status-pill.has-key {
-  background: #ecfdf5;
-  color: #065f46;
-  border-color: #a7f3d0;
+  background: #dcfce7;
+  color: #166534;
+  border-color: #bfd9fc;
 }
 
 .ai-key-status-pill.no-key {
-  background: #fff7ed;
+  background: #111111;
   color: #c2410c;
   border-color: #fed7aa;
 }
@@ -2756,7 +3550,7 @@ tbody tr:hover {
   overflow: hidden;
   background: #ffffff;
   margin-bottom: 14px;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 6px 18px rgba(17, 17, 17, 0.06);
 }
 
 .vscode-titlebar {
@@ -2811,8 +3605,8 @@ tbody tr:hover {
   font-size: 10px;
   font-weight: 700;
   color: #9da5b4;
-  background: rgba(82, 139, 255, 0.12);
-  border: 1px solid rgba(82, 139, 255, 0.28);
+  background: rgba(139, 92, 246, 0.12);
+  border: 1px solid rgba(139, 92, 246, 0.28);
   padding: 2px 8px;
   border-radius: 999px;
 }
@@ -2923,7 +3717,7 @@ tbody tr:hover {
 }
 
 .vscode-textarea::selection {
-  background: rgba(82, 139, 255, 0.28);
+  background: rgba(139, 92, 246, 0.28);
   color: transparent;
   -webkit-text-fill-color: transparent;
 }
@@ -3151,4 +3945,160 @@ tbody tr:hover {
   .admin-table-wrap td {
     padding: 9px 10px;
   }
+}
+
+/* ==========================================================================
+   v7 — "Expressive Energy": ambient background, marquee ticker, headline word
+   stagger, AI typing dots. Blue #3891F9 leads; sunny yellow #FFD400 accents
+   (black text on yellow, always). Lime uses only the --blob-lime token: the
+   hero blob and the ambient lime blob.
+   ========================================================================== */
+
+/* Ambient background: 3 large soft blurred blobs fixed behind the content,
+   slowly drifting. The .page-sheet sits above them (z-index 1) and is
+   transparent, so the blobs show through the page's open areas. */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient .blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+}
+
+.ambient .blob-blue {
+  width: 520px;
+  height: 520px;
+  background: rgba(56, 145, 249, 0.12);
+  top: -140px;
+  left: -110px;
+  animation: driftA 55s ease-in-out infinite alternate;
+}
+
+.ambient .blob-yellow {
+  width: 430px;
+  height: 430px;
+  background: rgba(255, 212, 0, 0.12);
+  top: 36%;
+  right: -150px;
+  animation: driftB 48s ease-in-out infinite alternate;
+}
+
+.ambient .blob-lime {
+  width: 380px;
+  height: 380px;
+  background: var(--blob-lime);
+  opacity: 0.10;
+  bottom: -140px;
+  left: 28%;
+  animation: driftC 60s ease-in-out infinite alternate;
+}
+
+@keyframes driftA {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(60px, 40px) scale(1.08); }
+}
+
+@keyframes driftB {
+  from { transform: translate(0, 0) scale(1.05); }
+  to { transform: translate(-50px, -35px) scale(0.96); }
+}
+
+@keyframes driftC {
+  from { transform: translate(0, 0) scale(1); }
+  to { transform: translate(45px, -30px) scale(1.1); }
+}
+
+/* Subtle dot grid in the hero area only, above the blobs, below the content. */
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(56, 145, 249, 0.13) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hero-grid {
+  position: relative;
+  z-index: 1;
+}
+
+/* Marquee ticker strip: solid blue, white bold text, one line tall. */
+.ticker-strip {
+  position: relative;
+  z-index: 1;
+  background: var(--blue-500);
+  color: #ffffff;
+  overflow-x: clip;
+  padding: 12px 0;
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: tickerScroll 30s linear infinite;
+}
+
+.ticker-chunk {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  padding-right: 0.5em;
+}
+
+@keyframes tickerScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Hero headline words fade/slide in staggered on load (same text as before). */
+.hero h1 .hw {
+  display: inline-block;
+  opacity: 0;
+  animation: fadeSlideUp 0.5s ease-out both;
+  animation-delay: var(--d, 0s);
+}
+
+.hero h1 .headline-pill.hw {
+  display: inline-flex;
+}
+
+/* "AI sedang menulis…" mock typing line inside the wide Gemini card. */
+.hero-feature .ai-typing {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--blue-deep);
+}
+
+.hero-feature .ai-dots {
+  display: inline;
+}
+
+.hero-feature .ai-dot {
+  display: inline-block;
+  animation: aiDotBlink 1.2s ease-in-out infinite;
+}
+
+.hero-feature .ai-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.hero-feature .ai-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes aiDotBlink {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
 }
