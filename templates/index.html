@@ -293,6 +293,12 @@
             </g>
           </svg>
         </div>
+        <!-- v8: 3D depth chips — HTML stickers floating at different translateZ
+             depths over the coder scene (see .hero-chip in style.css). -->
+        <div class="hero-chip chip-docx" style="--z:48px;--px:10px;--py:8px" aria-hidden="true"><span class="hero-chip-pill chip-yellow">.DOCX</span></div>
+        <div class="hero-chip chip-ai" style="--z:36px;--px:8px;--py:6px" aria-hidden="true"><span class="hero-chip-pill chip-blue">✦ AI</span></div>
+        <div class="hero-chip chip-code" style="--z:40px;--px:8px;--py:6px" aria-hidden="true"><span class="hero-chip-pill chip-white">{ }</span></div>
+        <div class="hero-chip chip-gemini" style="--z:28px;--px:6px;--py:5px" aria-hidden="true"><span class="hero-chip-pill chip-white">✦ Gemini</span></div>
         <svg class="hero-blob-char" viewBox="0 0 80 78" aria-hidden="true">
           <path d="M40 8 C60 8 72 22 72 40 C72 58 60 70 40 70 C20 70 8 58 8 40 C8 22 20 8 40 8 Z" fill="#3891F9"/>
           <path d="M40 8 Q41 1 47 0" stroke="#3891F9" stroke-width="3" fill="none" stroke-linecap="round"/>
@@ -1210,53 +1216,48 @@
 
     (function () {
       const stage = document.querySelector(".coder-stage");
+      const card = document.querySelector(".hero-visual-card");
       const visual = document.querySelector(".hero-visual");
       const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (stage && visual && !reduced) {
-        let isDragging = false;
-        let dragStartX = 0;
-        let dragStartY = 0;
-        let baseRotX = 0;
-        let baseRotY = 0;
-
+      /* v8: 3D tilt card — the whole hero card tilts toward the cursor
+         (max ~8deg), eased with a lerp loop so it glides instead of
+         snapping; the floating chips parallax by depth via --mx/--my and
+         the floor shadow shifts the opposite way. Fine pointers only —
+         touch and reduced-motion stay static. */
+      const finePointer = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+      if (card && visual && !reduced && finePointer) {
+        let tRX = 0, tRY = 0, cRX = 0, cRY = 0;
+        let tMX = 0, tMY = 0, cMX = 0, cMY = 0;
+        let rafId = null;
+        const applyTilt = () => {
+          cRX += (tRX - cRX) * 0.12;
+          cRY += (tRY - cRY) * 0.12;
+          cMX += (tMX - cMX) * 0.12;
+          cMY += (tMY - cMY) * 0.12;
+          card.style.transform = `rotate(1.5deg) rotateX(${cRX.toFixed(2)}deg) rotateY(${cRY.toFixed(2)}deg)`;
+          visual.style.setProperty("--mx", cMX.toFixed(3));
+          visual.style.setProperty("--my", cMY.toFixed(3));
+          if (Math.abs(tRX - cRX) > 0.01 || Math.abs(tRY - cRY) > 0.01 ||
+              Math.abs(tMX - cMX) > 0.001 || Math.abs(tMY - cMY) > 0.001) {
+            rafId = requestAnimationFrame(applyTilt);
+          } else {
+            rafId = null;
+          }
+        };
+        const kick = () => { if (!rafId) rafId = requestAnimationFrame(applyTilt); };
         visual.addEventListener("mousemove", (e) => {
-          if (isDragging) return;
           const rect = visual.getBoundingClientRect();
           const nx = (e.clientX - rect.left) / rect.width - 0.5;
           const ny = (e.clientY - rect.top) / rect.height - 0.5;
-          const rx = (-ny * 14).toFixed(2);
-          const ry = (nx * 18).toFixed(2);
-          stage.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(6px)`;
+          tRY = Math.max(-8, Math.min(8, nx * 16));
+          tRX = Math.max(-8, Math.min(8, -ny * 16));
+          tMX = Math.max(-1, Math.min(1, nx * 2));
+          tMY = Math.max(-1, Math.min(1, ny * 2));
+          kick();
         });
-
         visual.addEventListener("mouseleave", () => {
-          if (isDragging) return;
-          stage.style.transform = "rotateX(0deg) rotateY(0deg) translateZ(0px)";
-        });
-
-        stage.addEventListener("mousedown", (e) => {
-          isDragging = true;
-          dragStartX = e.clientX;
-          dragStartY = e.clientY;
-          stage.classList.add("is-dragging");
-        });
-
-        window.addEventListener("mousemove", (e) => {
-          if (!isDragging) return;
-          const dx = e.clientX - dragStartX;
-          const dy = e.clientY - dragStartY;
-          const ry = Math.max(-28, Math.min(28, baseRotY + dx * 0.16)).toFixed(2);
-          const rx = Math.max(-20, Math.min(20, baseRotX - dy * 0.14)).toFixed(2);
-          stage.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(10px)`;
-        });
-
-        window.addEventListener("mouseup", () => {
-          if (!isDragging) return;
-          isDragging = false;
-          stage.classList.remove("is-dragging");
-          baseRotX = 0;
-          baseRotY = 0;
-          stage.style.transform = "rotateX(0deg) rotateY(0deg) translateZ(0px)";
+          tRX = 0; tRY = 0; tMX = 0; tMY = 0;
+          kick();
         });
       }
 

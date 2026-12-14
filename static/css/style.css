@@ -989,7 +989,75 @@ textarea.form-control {
   border-radius: 24px;
   box-shadow: 0 18px 40px -12px rgba(17, 17, 17, 0.16);
   padding: 14px 14px 6px;
+  /* v8: 3D tilt card — the card itself is the tilting plane, so its children
+     (scene + chips) live in its preserve-3d space at different depths. */
+  transform-style: preserve-3d;
+  will-change: transform;
   transform: rotate(1.5deg);
+}
+/* v8: floor shadow under the card — stays flat on the "floor" while the card
+   tilts above it, and shifts subtly opposite the cursor (via --mx/--my,
+   lerped by the tilt loop). Desktop only: on mobile the bubble sits in flow
+   below the card, so the shadow is hidden there (see the 960px query). */
+.hero-visual::after {
+  content: "";
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: calc(100% + 2px);
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.22), rgba(56, 145, 249, 0.08) 55%, transparent 75%);
+  filter: blur(5px);
+  pointer-events: none;
+  transform: translate3d(calc(var(--mx, 0) * -12px), calc(var(--my, 0) * -4px), 0);
+}
+/* v8: 3D depth chips — HTML stickers floating at different translateZ depths
+   over the coder scene. The wrapper carries the depth + mouse parallax
+   (depth-proportional, via --mx/--my); the pill inside carries the idle
+   float animation, so the two transforms never fight. All chips stay inside
+   the card bounds; none covers the coder's face, the monitor code, or the
+   .DOCX button. Decorative only (aria-hidden, pointer-events: none). */
+.hero-chip {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  transform: translateZ(var(--z, 36px)) translate3d(calc(var(--mx, 0) * var(--px, 8px)), calc(var(--my, 0) * var(--py, 6px)), 0);
+  will-change: transform;
+}
+.hero-chip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 12px 26px rgba(17, 17, 17, 0.2), 0 2px 6px rgba(17, 17, 17, 0.12);
+  animation: chipFloat 4.2s ease-in-out infinite;
+}
+.chip-yellow { background: #ffd400; color: #111111; border: 1.5px solid #111111; }
+.chip-blue { background: #3891f9; color: #ffffff; border: 1.5px solid #1d6fe0; }
+.chip-white { background: #ffffff; color: #111111; border: 1.5px solid #bfd9fc; }
+.chip-docx { top: 16px; right: 24px; }
+.chip-ai { left: 20px; top: 44%; }
+.chip-ai .hero-chip-pill { animation-duration: 5s; animation-delay: 0.7s; }
+.chip-code { right: 22px; bottom: 70px; }
+.chip-code .hero-chip-pill { animation-duration: 4.6s; animation-delay: 1.4s; }
+.chip-gemini { left: 20px; bottom: 16px; }
+.chip-gemini .hero-chip-pill { animation-duration: 5.4s; animation-delay: 2.1s; }
+@keyframes chipFloat {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-6px) rotate(1deg); }
+}
+@media (max-width: 560px) {
+  .hero-chip-pill { font-size: 11px; padding: 6px 10px; }
+  .chip-docx { top: 10px; right: 14px; }
+  .chip-ai { left: 12px; }
+  .chip-code { right: 14px; bottom: 52px; }
+  .chip-gemini { left: 12px; bottom: 10px; }
 }
 /* v7.5: the bubble moved UNDER the blob character at the card's bottom-right,
    as if the blob is saying it. It hangs below the card (top: 100% + 20px clears
@@ -1046,6 +1114,12 @@ textarea.form-control {
     margin: 0 auto;
     flex-direction: column;
     align-items: center;
+  }
+  /* v8: the floor shadow is desktop-only — on mobile the bubble sits in
+     flow below the card, so a shadow anchored to .hero-visual would land
+     under the bubble instead of the card. */
+  .hero-visual::after {
+    display: none;
   }
   /* v7.5: same arrangement in flow below the card — right-aligned under the
      blob (its right edge lines up with the card's right edge = the blob's
@@ -2910,13 +2984,7 @@ html.js .reveal.in-view {
   transform-style: preserve-3d;
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
-  cursor: grab;
   user-select: none;
-}
-
-.coder-stage.is-dragging {
-  cursor: grabbing;
-  transition: none;
 }
 
 .coder-scene-svg {
