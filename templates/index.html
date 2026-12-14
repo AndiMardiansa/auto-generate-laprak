@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=38) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=40) }}" />
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body data-has-gemini-key="{{ '1' if user.gemini_api_key else '0' }}" data-modules="{{ modules | tojson | forceescape }}">
@@ -198,13 +198,13 @@
 
             <!-- Right Live A4 Preview Pane -->
             <rect x="318" y="56" width="102" height="150" rx="6" fill="#FFFFFF" />
-            <rect x="342" y="68" width="54" height="5" rx="2.5" fill="#0F172A" />
-            <rect x="350" y="77" width="38" height="3.5" rx="1.75" fill="#94A3B8" />
-            <rect x="330" y="88" width="78" height="38" rx="4" fill="#E8F2FE" stroke="#BFD9FC" stroke-width="1" />
-            <path d="M346 114 L360 100 L372 110 L382 102 L394 114 Z" fill="#1D6FE0" />
-            <rect x="330" y="134" width="78" height="4" rx="2" fill="#CBD5E1" />
-            <rect x="330" y="142" width="64" height="4" rx="2" fill="#CBD5E1" />
-            <rect x="330" y="150" width="72" height="4" rx="2" fill="#CBD5E1" />
+            <rect class="pv pl-title" x="342" y="68" width="54" height="5" rx="2.5" fill="#0F172A" />
+            <rect class="pv pl-sub" x="350" y="77" width="38" height="3.5" rx="1.75" fill="#94A3B8" />
+            <rect class="pv pl-img" x="330" y="88" width="78" height="38" rx="4" fill="#E8F2FE" stroke="#BFD9FC" stroke-width="1" />
+            <path class="pv pl-img" d="M346 114 L360 100 L372 110 L382 102 L394 114 Z" fill="#1D6FE0" />
+            <rect class="pv pl-b1" x="330" y="134" width="78" height="4" rx="2" fill="#CBD5E1" />
+            <rect class="pv pl-b2" x="330" y="142" width="64" height="4" rx="2" fill="#CBD5E1" />
+            <rect class="pv pl-b3" x="330" y="150" width="72" height="4" rx="2" fill="#CBD5E1" />
             <rect id="liveDocxBtn" x="336" y="168" width="66" height="22" rx="6" fill="#3891F9" />
             <text id="liveDocxText" x="369" y="182" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, "SF Pro Display", sans-serif" font-size="8" font-weight="800">.DOCX ✓</text>
 
@@ -282,18 +282,18 @@
             </g>
           </svg>
         </div>
-        </div>
-        <div class="hero-bubble">Laporan rapi, sesuai template LabTIF — tanpa ribet.</div>
         <svg class="hero-blob-char" viewBox="0 0 80 78" aria-hidden="true">
           <path d="M40 8 C60 8 72 22 72 40 C72 58 60 70 40 70 C20 70 8 58 8 40 C8 22 20 8 40 8 Z" fill="#3891F9"/>
           <path d="M40 8 Q41 1 47 0" stroke="#3891F9" stroke-width="3" fill="none" stroke-linecap="round"/>
           <circle cx="48" cy="2" r="3.5" fill="#3891F9"/>
-          <ellipse cx="29" cy="36" rx="6.5" ry="8" fill="#ffffff"/>
-          <ellipse cx="51" cy="36" rx="6.5" ry="8" fill="#ffffff"/>
-          <circle cx="30.5" cy="38" r="3" fill="#111111"/>
-          <circle cx="52.5" cy="38" r="3" fill="#111111"/>
+          <ellipse class="blob-eye-w" cx="29" cy="36" rx="6.5" ry="8" fill="#ffffff"/>
+          <ellipse class="blob-eye-w" cx="51" cy="36" rx="6.5" ry="8" fill="#ffffff"/>
+          <circle class="blob-pupil" cx="30.5" cy="38" r="3" fill="#111111"/>
+          <circle class="blob-pupil" cx="52.5" cy="38" r="3" fill="#111111"/>
           <path d="M32 52 Q40 58 48 52" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
         </svg>
+        </div>
+        <div class="hero-bubble">Laporan rapi, sesuai template LabTIF — tanpa ribet.</div>
       </div>
     </div>
   </header>
@@ -1264,25 +1264,53 @@
           'doc.export("laprak.docx")',
           'print("Done! Ready PDF")'
         ].join("\n");
-        let idx = 0;
-        let pauseTicks = 0;
-        setInterval(() => {
-          if (idx <= snippet.length) {
-            codeOut.textContent = snippet.slice(0, idx);
-            idx++;
-            if (idx > snippet.length && docxBtn) {
-              docxBtn.setAttribute("fill", "#3891F9");
+        /* v7.4: the A4 preview fills in step by step as the code is typed —
+           title → subtitle → image → body lines — and when typing finishes the
+           .DOCX button lights up. Then the loop resets and starts again,
+           mirroring a real laprak run end to end. */
+        const previewSteps = [
+          { nodes: document.querySelectorAll(".pl-title"), at: 0.15 },
+          { nodes: document.querySelectorAll(".pl-sub"), at: 0.32 },
+          { nodes: document.querySelectorAll(".pl-img"), at: 0.48 },
+          { nodes: document.querySelectorAll(".pl-b1"), at: 0.62 },
+          { nodes: document.querySelectorAll(".pl-b2"), at: 0.74 },
+          { nodes: document.querySelectorAll(".pl-b3"), at: 0.85 }
+        ];
+        const setPreview = (progress) => {
+          previewSteps.forEach((s) => {
+            s.nodes.forEach((n) => n.classList.toggle("on", progress >= s.at));
+          });
+        };
+        if (reduced) {
+          /* Reduced motion: show the final state statically — full code, full
+             preview, .DOCX lit — with no loop and no pulsing. */
+          codeOut.textContent = snippet;
+          setPreview(1);
+          if (docxBtn) docxBtn.classList.add("docx-ready");
+        } else {
+          if (stage) stage.classList.add("preview-armed");
+          let idx = 0;
+          let pauseTicks = 0;
+          setInterval(() => {
+            if (idx <= snippet.length) {
+              codeOut.textContent = snippet.slice(0, idx);
+              setPreview(idx / snippet.length);
+              idx++;
+              if (idx > snippet.length && docxBtn) {
+                docxBtn.classList.add("docx-ready");
+              }
+            } else {
+              pauseTicks++;
+              if (pauseTicks > 26) {
+                idx = 0;
+                pauseTicks = 0;
+                codeOut.textContent = "";
+                setPreview(0);
+                if (docxBtn) docxBtn.classList.remove("docx-ready");
+              }
             }
-          } else {
-            pauseTicks++;
-            if (pauseTicks > 26) {
-              idx = 0;
-              pauseTicks = 0;
-              codeOut.textContent = "";
-              if (docxBtn) docxBtn.setAttribute("fill", "#3891F9");
-            }
-          }
-        }, 65);
+          }, 65);
+        }
       }
 
       const devWrap = document.querySelector(".dev-photo-wrap");

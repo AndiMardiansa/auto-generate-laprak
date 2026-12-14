@@ -930,7 +930,11 @@ textarea.form-control {
   perspective: 1100px;
   width: 100%;
   max-width: 560px;
-  margin: 0;
+  /* v7.5: 40px clearance budget below the card — the bubble now hangs ~78px
+     below the card (blob overhang + gap + bubble height), so the extra margin
+     keeps it clear of the wizard section below. Reset to 0 on mobile, where
+     the bubble is in flow and needs no budget. */
+  margin: 0 0 40px;
 }
 .hero-blob {
   position: absolute;
@@ -955,12 +959,19 @@ textarea.form-control {
   padding: 14px 14px 6px;
   transform: rotate(1.5deg);
 }
+/* v7.5: the bubble moved UNDER the blob character at the card's bottom-right,
+   as if the blob is saying it. It hangs below the card (top: 100% + 20px clears
+   the blob's 16px overhang), right edge aligned with the blob's right edge
+   (right: -8px), tail flipped UP toward the blob's mouth (tail centre ~26px
+   left of the card's right edge = the blob's mouth). Straightened from the old
+   -2deg tilt: a speech balloon reads cleaner straight under the blob, and the
+   tail stays aligned with its mouth. The coder scene is never covered. */
 .hero-bubble {
   position: absolute;
-  left: -16px;
-  bottom: 22px;
+  right: -8px;
+  top: calc(100% + 20px);
   z-index: 2;
-  max-width: 235px;
+  max-width: 210px;
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -970,18 +981,21 @@ textarea.form-control {
   font-weight: 700;
   line-height: 1.45;
   color: var(--text);
-  transform: rotate(-2deg);
 }
 .hero-bubble::after {
   content: "";
   position: absolute;
-  left: 26px;
-  bottom: -7px;
+  /* tail centre lands on the blob's mouth: the blob's 4deg rotation inflates
+     its bounding box, so its face centre sits 33px + 6px from the bubble's
+     right edge (bubble right = blob right), not 12px as the layout math
+     first suggested. */
+  right: 33px;
+  top: -7px;
   width: 12px;
   height: 12px;
   background: #ffffff;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
   transform: rotate(45deg);
 }
 .hero-blob-char {
@@ -998,17 +1012,61 @@ textarea.form-control {
   .hero-visual {
     max-width: 520px;
     margin: 0 auto;
+    flex-direction: column;
+    align-items: center;
   }
+  /* v7.5: same arrangement in flow below the card — right-aligned under the
+     blob (its right edge lines up with the card's right edge = the blob's
+     right edge on mobile), tail pointing up to the blob's mouth (tail centre
+     27px from the bubble's right edge = the 54px blob's centre). position:
+     relative keeps it in flow AND anchors the ::after tail to the bubble.
+     The 24px top margin clears the blob's 16px overhang below the card. */
   .hero-bubble {
-    left: 4px;
-    bottom: 10px;
-    max-width: 200px;
+    position: relative;
+    align-self: flex-end;
+    margin: 24px 0 0;
+    max-width: 230px;
     font-size: 11.5px;
+  }
+  .hero-bubble::after {
+    display: block;
+    /* same 33px as desktop: the 54px blob's rotated bbox centre sits 33px +
+       6px from the bubble's right edge. */
+    right: 33px;
   }
   .hero-blob-char {
     width: 54px;
     right: 0;
   }
+}
+
+/* v7.4: the little blue blob character is alive — pupils drift left/right
+   (looking around, ~5.5s cycle) and the eyes blink every ~4.4s. Same treatment
+   for the hero char and the auth-panel char (both share .blob-pupil/.blob-eye-w). */
+.hero-blob-char .blob-pupil,
+.auth-panel-char .blob-pupil {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blobLook 5.5s ease-in-out infinite;
+}
+
+@keyframes blobLook {
+  0%, 18% { transform: translateX(0); }
+  32%, 55% { transform: translateX(3.5px); }
+  68%, 88% { transform: translateX(-3.5px); }
+  100% { transform: translateX(0); }
+}
+
+.hero-blob-char .blob-eye-w,
+.auth-panel-char .blob-eye-w {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blobBlink 4.4s ease-in-out infinite;
+}
+
+@keyframes blobBlink {
+  0%, 91%, 100% { transform: scaleY(1); }
+  94%, 97% { transform: scaleY(0.1); }
 }
 
 .mbp-stage {
@@ -2963,6 +3021,33 @@ html.js .reveal.in-view {
   font-weight: 800;
   color: #3891f9;
   animation: blinkCaret 0.8s steps(2, start) infinite;
+}
+
+/* v7.4: A4 preview fills in step by step as the code is typed (JS toggles .on
+   per progress threshold). Hidden only once JS arms the scene (.preview-armed),
+   so without JS the full preview still shows. When typing finishes, the .DOCX
+   button lights up with a glow pulse until the loop resets. */
+.coder-stage.preview-armed .pv {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.coder-stage.preview-armed .pv.on {
+  opacity: 1;
+}
+
+#liveDocxBtn {
+  transition: filter 0.3s ease;
+}
+
+#liveDocxBtn.docx-ready {
+  filter: drop-shadow(0 0 5px rgba(56, 145, 249, 0.95)) drop-shadow(0 0 12px rgba(56, 145, 249, 0.55));
+  animation: docxPulse 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes docxPulse {
+  from { filter: drop-shadow(0 0 4px rgba(56, 145, 249, 0.8)) drop-shadow(0 0 8px rgba(56, 145, 249, 0.4)); }
+  to { filter: drop-shadow(0 0 8px rgba(56, 145, 249, 1)) drop-shadow(0 0 18px rgba(56, 145, 249, 0.7)); }
 }
 
 .rgb-bar {
