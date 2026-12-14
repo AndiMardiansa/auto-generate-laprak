@@ -506,6 +506,44 @@ textarea.form-control {
   flex-shrink: 0;
 }
 
+/* Hero CTAs moved into the navbar (compact, desktop/tablet only). */
+.nav-cta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-cta .btn.btn-join {
+  min-height: 34px;
+  padding: 8px 16px;
+  font-size: 13px;
+}
+.nav-cta .btn-circle-arrow {
+  width: 34px;
+  height: 34px;
+}
+.nav-cta .btn-circle-arrow svg {
+  width: 15px;
+  height: 15px;
+}
+.nav-cta .btn-outline {
+  min-height: 34px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+}
+@media (max-width: 1280px) {
+  /* Not enough room for the secondary CTA next to the nav links. */
+  .nav-cta .btn-outline {
+    display: none;
+  }
+}
+@media (max-width: 960px) {
+  /* Mobile top nav stays logo-only; the hero keeps its own CTA row and
+     the bottom tab bar links to the wizard. */
+  .nav-cta {
+    display: none;
+  }
+}
+
 .user-pill {
   display: inline-flex;
   align-items: center;
@@ -690,30 +728,6 @@ textarea.form-control {
   display: block;
 }
 
-/* Small badge pill, top-right of the hero (pin's "RE Production / 2024.09"). */
-.hero-badge {
-  position: absolute;
-  top: 20px;
-  right: 24px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--blue-100);
-  border: 1px solid var(--blue-border);
-  color: var(--blue-deep);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  padding: 6px 12px;
-  border-radius: 999px;
-  z-index: 1;
-}
-@media (max-width: 960px) {
-  .hero-badge {
-    display: none;
-  }
-}
-
 .text-accent {
   color: var(--blue-deep);
 }
@@ -749,6 +763,14 @@ textarea.form-control {
   align-items: center;
   justify-content: flex-start;
   margin-bottom: 22px;
+}
+
+@media (min-width: 961px) {
+  /* Desktop/tablet: the CTAs live in the navbar, the hero row is
+     mobile-only. */
+  .hero-cta {
+    display: none;
+  }
 }
 
 /* Primary CTA (Remizova): small outlined pill + separate blue circle arrow. */

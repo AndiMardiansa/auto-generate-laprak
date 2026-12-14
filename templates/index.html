@@ -38,6 +38,18 @@
         <a href="#pengembang">Pengembang</a>
       </div>
       <div class="nav-actions">
+        <div class="nav-cta">
+          <a href="#wizard" class="btn btn-join">
+            <span>Mulai Susun Laporan</span>
+          </a>
+          <a href="#wizard" class="btn-circle-arrow" aria-label="Mulai susun laporan">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>
+          </a>
+          <button type="button" class="btn btn-outline" onclick="fillExampleData()">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>Coba Isi Contoh</span>
+          </button>
+        </div>
         <div class="user-menu-wrap">
           <button type="button" class="user-pill user-pill-btn" id="userMenuBtn" onclick="toggleUserMenu(event)" aria-haspopup="true" aria-expanded="false" title="Menu Akun">
             <span class="user-avatar" aria-hidden="true">{{ (user.full_name or user.username)[0]|upper }}</span>
@@ -118,7 +130,6 @@
 
   <!-- Split Hero + Open 3D Laptop Showcase -->
   <header id="top" class="hero">
-    <span class="hero-badge">LabTIF UAD • 2026</span>
     <div class="hero-grid">
       <div class="hero-content">
         <h1><span class="hw" style="--d:0.05s">Laporan</span> <span class="hw" style="--d:0.12s">praktikum</span> <span class="hw" style="--d:0.19s">jadi</span> <span class="headline-pill hw" style="--d:0.26s"><svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 2 L14.8 9.2 L22 12 L14.8 14.8 L12 22 L9.2 14.8 L2 12 L9.2 9.2 Z"/></svg></span> <span class="hw" style="--d:0.33s">dibantu</span> <span class="hw" style="--d:0.40s">AI.</span></h1>
