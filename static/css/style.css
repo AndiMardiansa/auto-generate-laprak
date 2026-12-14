@@ -423,7 +423,8 @@ textarea.form-control {
 }
 
 /* ==========================================================================
-   Main App Navbar — Floating Pill (desktop), minimal bar (mobile)
+   Main App Navbar — Floating Pill · Liquid Glass (desktop),
+   minimal bar (mobile)
    ========================================================================== */
 .navbar {
   position: sticky;
@@ -436,19 +437,28 @@ textarea.form-control {
 }
 
 .navbar-inner {
-  max-width: 1100px;
+  /* Same width as the hero (1240px) so the pill's edges line up with the
+     content below it. */
+  max-width: 1240px;
   margin: 0 auto;
   padding: 8px 10px 8px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border);
+  /* Liquid Glass: translucent white with a cool sheen, strong blur +
+     saturation so the ambient blobs show through, bright specular top
+     edge and a soft blue-tinted float shadow. */
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.72), rgba(232, 242, 255, 0.45));
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: 999px;
-  box-shadow: 0 10px 30px rgba(17, 17, 17, 0.10);
+  box-shadow:
+    0 12px 32px rgba(56, 145, 249, 0.14),
+    0 2px 8px rgba(17, 17, 17, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35);
 }
 
 .nav-brand {
