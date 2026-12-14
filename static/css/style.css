@@ -1129,6 +1129,13 @@ textarea.form-control {
      The 24px top margin clears the blob's 16px overhang below the card. */
   .hero-bubble {
     position: relative;
+    /* v8.1: reset the desktop absolute offsets — the base rule sets
+       top: calc(100% + 20px) and right: -8px, and those still apply here.
+       Chromium treats the % top as auto (containing-block height is auto),
+       but WebKit/iOS Safari applies it to the relatively-positioned bubble
+       and shoves it ~360px down onto the wizard. Reset both. */
+    top: auto;
+    right: auto;
     align-self: flex-end;
     margin: 24px 0 0;
     max-width: 230px;
