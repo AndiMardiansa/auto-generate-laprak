@@ -6,23 +6,60 @@
   <title>{% block title %}LabCraft — LabTIF UAD{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=38) }}" />
 </head>
 <body>
+  <!-- v7.2 ambient background: same drifting blobs as the homepage -->
+  <div class="ambient" aria-hidden="true">
+    <span class="blob blob-blue"></span>
+    <span class="blob blob-yellow"></span>
+    <span class="blob blob-lime"></span>
+  </div>
+
   <div class="auth-page">
-    <div class="auth-card">
-      <div class="auth-brand">
-        <span class="brand-mark blue" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
-        </span>
-        <div>
-          <div style="font-weight: 800; font-size: 16px; line-height: 1.1;">LabCraft</div>
-          <div style="font-size: 11px; color: var(--text-muted);">LabTIF Universitas Ahmad Dahlan</div>
+    <div class="auth-split">
+      <aside class="auth-brand-panel">
+        <div class="auth-panel-sticker" aria-hidden="true">Laporan rapi, tanpa ribet ✦</div>
+        <div class="auth-panel-brand">
+          <svg width="40" height="40" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 4h13l6 6v18H5V4Z" fill="#ffffff"/><path d="M18 4l6 6h-6V4Z" fill="#bfd9fc"/><rect x="9" y="14" width="11" height="2.2" rx="1.1" fill="#3891f9"/><rect x="9" y="18.6" width="11" height="2.2" rx="1.1" fill="#bfd9fc"/><rect x="9" y="23.2" width="6.5" height="2.2" rx="1.1" fill="#bfd9fc"/><path d="M25.5 1.8c.5 2.4 1.5 3.4 3.9 3.9-2.4.5-3.4 1.5-3.9 3.9-.5-2.4-1.5-3.4-3.9-3.9 2.4-.5 3.4-1.5 3.9-3.9Z" fill="#ffd400"/></svg>
+          <span>LabCraft</span>
+        </div>
+        <h2 class="auth-panel-title">Laporan praktikum jadi, <span class="hl-yellow">dibantu AI.</span></h2>
+        <p class="auth-panel-sub">Template resmi LabTIF UAD — foto dan kode dianalisis Gemini AI, kamu tinggal review hasilnya.</p>
+        <ul class="auth-panel-benefits">
+          <li>
+            <span class="b-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg></span>
+            Dibantu Gemini AI
+          </li>
+          <li>
+            <span class="b-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></span>
+            Template resmi LabTIF
+          </li>
+          <li>
+            <span class="b-ico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></span>
+            Auto-Save Lokal
+          </li>
+        </ul>
+        <div class="auth-panel-meta">4 modul praktikum • 51 pertemuan • LabTIF UAD</div>
+        <span class="auth-panel-blob" aria-hidden="true"></span>
+        <svg class="auth-panel-char" viewBox="0 0 80 78" aria-hidden="true">
+          <path d="M40 8 C60 8 72 22 72 40 C72 58 60 70 40 70 C20 70 8 58 8 40 C8 22 20 8 40 8 Z" fill="#3891F9"/>
+          <path d="M40 8 Q41 1 47 0" stroke="#3891F9" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="48" cy="2" r="3.5" fill="#3891F9"/>
+          <ellipse cx="29" cy="36" rx="6.5" ry="8" fill="#ffffff"/>
+          <ellipse cx="51" cy="36" rx="6.5" ry="8" fill="#ffffff"/>
+          <circle cx="30.5" cy="38" r="3" fill="#111111"/>
+          <circle cx="52.5" cy="38" r="3" fill="#111111"/>
+          <path d="M32 52 Q40 58 48 52" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>
+      </aside>
+      <div class="auth-form">
+        <div class="auth-card">
+          {% block content %}{% endblock %}
         </div>
       </div>
-      {% block content %}{% endblock %}
     </div>
 
     <footer class="auth-footer">

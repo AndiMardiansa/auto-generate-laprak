@@ -1,4 +1,4 @@
-/* Hallmark stamp: LabCraft v7.1 · Remizova blue + sunny yellow ("Expressive Energy") · Manrope 800 headline + iPhone system stack · genre: playful-editorial · hero: left-aligned headline + sentence + actions · ambient animated background + marquee + bento grids + scroll reveal · v7.1: custom doc+sparkle logo mark, logo-only centered mobile pill, per-module icon colours, enriched catalog card */
+/* Hallmark stamp: LabCraft v7.2 · Remizova blue + sunny yellow ("Expressive Energy") · Manrope 800 headline + iPhone system stack · genre: playful-editorial · hero: left-aligned headline + sentence + actions · ambient animated background + marquee + bento grids + scroll reveal · v7.1: custom doc+sparkle logo mark, logo-only centered mobile pill, per-module icon colours, enriched catalog card · v7.2: auth pages split layout (blue brand panel + white form) in the same language */
 /* Critique: v6 (Remizova blue, plain white page) approved for the blue, but the user asked for a second colour to make it livelier and a less plain background/layout. v7 adds sunny yellow #FFD400 as the second accent (blue leads ~70/30; yellow fills carry black text, never yellow text on blue) plus an ambient drifting-blob background, a blue marquee strip, bento grids and scroll reveal — the "Expressive Energy" lane. Waivers: full-stylesheet tokenization is partial (pre-existing literals outside edited rules remain); middle-dot meta strings remain in wizard module cards (server-rendered copy, out of scope); the marquee strip is a brief-mandated display element with mild letter-spacing, not a label. */
 
 :root {
@@ -352,6 +352,14 @@ textarea.form-control {
   align-items: center;
   margin-top: 16px;
   font-size: 13px;
+}
+
+/* v7.3: signup footer "Sudah punya akun? Sign in" is ONE inline group,
+   centred with a small gap — space-between pushed the link to the far
+   edge of the card. Login keeps space-between (it has two separate links). */
+.auth-links.auth-links-center {
+  justify-content: center;
+  gap: 6px;
 }
 
 .auth-links a {
@@ -2525,20 +2533,22 @@ textarea.form-control {
 .toast.success { background: var(--green); }
 
 /* Floating WhatsApp Button */
+/* v7.3: round icon-only button, 56px — no text. The old pill with
+   "Bantuan Admin / Chat WhatsApp" text was too big and covered content. */
 .wa-float {
   position: fixed;
   right: 22px;
   bottom: 22px;
   z-index: 60;
+  width: 56px;
+  height: 56px;
+  padding: 0;
   background: #16a34a;
   color: #fff;
-  border-radius: 999px;
-  padding: 12px 18px;
-  display: inline-flex;
+  border-radius: 50%;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  font-size: 13px;
+  justify-content: center;
   box-shadow: 0 8px 24px rgba(22, 163, 74, 0.35);
   transition: transform 0.18s ease, background-color 0.18s ease;
 }
@@ -2709,18 +2719,6 @@ html.js .reveal.in-view {
   gap: 16px;
 }
 
-@media (max-width: 720px) {
-  .specs-bento {
-    grid-template-columns: 1fr;
-  }
-  .spec-card.spec-wide {
-    grid-column: auto;
-  }
-  .spec-deco {
-    display: none;
-  }
-}
-
 .spec-card {
   display: flex;
   align-items: flex-start;
@@ -2767,6 +2765,22 @@ html.js .reveal.in-view {
   font-size: 12px;
   font-weight: 800;
   color: #111111;
+}
+
+/* v7.3 mobile fix: this override MUST sit after the base rules above —
+   it used to live before `.spec-card.spec-wide { grid-column: span 2; }`
+   and `.spec-deco { display: flex; }`, which have equal specificity and
+   (being later in the file) silently re-applied the 2-column layout on
+   phones, cutting the cards off at the right edge. Single column ≤720px:
+   every card — wide card 01 and the yellow sticker tile included — spans
+   1 column, full width. */
+@media (max-width: 720px) {
+  .specs-bento {
+    grid-template-columns: 1fr;
+  }
+  .spec-card.spec-wide {
+    grid-column: auto;
+  }
 }
 
 .spec-index {
@@ -3372,8 +3386,6 @@ html.js .reveal.in-view {
   .wa-float {
     right: 14px;
     bottom: 96px;
-    padding: 10px 14px;
-    font-size: 12px;
   }
 }
 
@@ -3462,8 +3474,6 @@ html.js .reveal.in-view {
    ========================================================================== */
 .wa-float {
   background: #22c55e;
-  padding: 9px 16px 9px 10px;
-  gap: 10px;
   border: 1px solid rgba(255, 255, 255, 0.25);
   box-shadow: 0 10px 28px rgba(21, 128, 61, 0.36);
 }
@@ -3471,46 +3481,6 @@ html.js .reveal.in-view {
 .wa-float:hover {
   background: #16a34a;
   box-shadow: 0 14px 32px rgba(21, 128, 61, 0.45);
-}
-
-.wa-icon-circle {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.18);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.wa-text-group {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.15;
-  text-align: left;
-}
-
-.wa-title {
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.wa-sub {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11px;
-  font-weight: 600;
-  opacity: 0.92;
-}
-
-.wa-online-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #bbf7d0;
-  box-shadow: 0 0 0 2px rgba(187, 247, 208, 0.35);
 }
 
 .ai-key-status-pill {
@@ -4101,4 +4071,270 @@ html.js .reveal.in-view {
 @keyframes aiDotBlink {
   0%, 100% { opacity: 0.25; }
   50% { opacity: 1; }
+}
+
+/* ==========================================================================
+   v7.2 — Auth pages in the v7.1 "Expressive Energy" language: desktop split
+   (blue brand panel + white form column), ambient blobs + dot grid, Manrope
+   display headings, new doc+sparkle logo. All rules are scoped to
+   .auth-split / .auth-page so the admin PIN gate (.auth-card outside the
+   split) keeps its old card look. Blue #3891F9 leads; sunny yellow #FFD400
+   accents (black text on yellow, always). Lime uses only the --blob-lime
+   token (ambient blob + panel blob).
+   ========================================================================== */
+
+/* Auth page sits above the ambient layer; dot grid behind the split card. */
+.auth-page {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(56, 145, 249, 0.10) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+  pointer-events: none;
+}
+
+.auth-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Split shell: one rounded frame, blue panel left, white form right. */
+.auth-split {
+  display: flex;
+  width: 100%;
+  max-width: 960px;
+  min-height: 620px;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+}
+
+/* --- Brand panel (blue) --- */
+.auth-brand-panel {
+  flex: 0 0 42%;
+  position: relative;
+  overflow: hidden;
+  background: var(--blue-500);
+  color: #ffffff;
+  padding: 36px 34px 32px;
+  display: flex;
+  flex-direction: column;
+}
+
+.auth-panel-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.auth-panel-brand svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+.auth-panel-title {
+  font-family: var(--font-display);
+  font-size: 33px;
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  margin: 30px 0 12px;
+}
+
+.auth-panel-title .hl-yellow {
+  display: inline-block;
+  background: var(--yellow);
+  color: #111111;
+  padding: 0 9px;
+  border-radius: 9px;
+  transform: rotate(-1.5deg);
+}
+
+.auth-panel-sub {
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.92);
+  margin: 0 0 24px;
+}
+
+.auth-panel-benefits {
+  list-style: none;
+  margin: 0 0 26px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-panel-benefits li {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.auth-panel-benefits .b-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.18);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.auth-panel-meta {
+  margin-top: auto;
+  max-width: 170px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.auth-panel-sticker {
+  position: absolute;
+  top: 22px;
+  right: 14px;
+  z-index: 2;
+  background: var(--yellow);
+  color: #111111;
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 8px 16px 8px 14px;
+  border-radius: 999px;
+  transform: rotate(3deg);
+  box-shadow: 0 8px 18px rgba(17, 17, 17, 0.20);
+  white-space: nowrap;
+}
+
+.auth-panel-blob {
+  position: absolute;
+  right: -80px;
+  bottom: -110px;
+  width: 250px;
+  height: 250px;
+  background: var(--blob-lime);
+  border-radius: 58% 42% 55% 45% / 48% 55% 45% 52%;
+  transform: rotate(-10deg);
+  pointer-events: none;
+}
+
+.auth-panel-char {
+  position: absolute;
+  right: 20px;
+  bottom: 16px;
+  z-index: 2;
+  width: 58px;
+  height: auto;
+  filter: drop-shadow(0 8px 14px rgba(17, 17, 17, 0.25));
+  transform: rotate(4deg);
+}
+
+/* --- Form column (white) --- */
+.auth-form {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 40px 40px 36px;
+  background: #ffffff;
+}
+
+/* Scoped reset: inside the split the old .auth-card becomes a plain
+   max-width wrapper (the admin PIN gate outside the split is untouched). */
+.auth-split .auth-card {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 0;
+}
+
+.auth-split .auth-title {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.auth-split .auth-card .form-control {
+  padding: 12px 14px;
+  border-radius: 12px;
+  min-height: 48px;
+}
+
+.auth-split .auth-card .btn-block {
+  border-radius: 999px;
+  min-height: 48px;
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+.auth-split .auth-card .alert {
+  border-radius: 12px;
+}
+
+.auth-split .auth-links a {
+  color: var(--blue-500);
+}
+
+.auth-split .auth-links a:hover {
+  color: var(--blue-deep);
+}
+
+/* Mobile: stacked — compact blue brand band on top, form card below. */
+@media (max-width: 960px) {
+  .auth-page {
+    padding: 16px 14px;
+    justify-content: flex-start;
+  }
+
+  .auth-split {
+    flex-direction: column;
+    max-width: 480px;
+    min-height: 0;
+  }
+
+  .auth-brand-panel {
+    flex: none;
+    padding: 26px 24px 24px;
+  }
+
+  .auth-panel-title {
+    font-size: 23px;
+    margin: 18px 0 8px;
+  }
+
+  .auth-panel-sub {
+    margin-bottom: 0;
+    font-size: 13.5px;
+  }
+
+  .auth-panel-benefits,
+  .auth-panel-meta,
+  .auth-panel-blob,
+  .auth-panel-char,
+  .auth-panel-sticker {
+    display: none;
+  }
+
+  .auth-form {
+    padding: 30px 22px 28px;
+  }
 }
