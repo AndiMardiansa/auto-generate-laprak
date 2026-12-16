@@ -809,6 +809,12 @@ textarea.form-control {
   transform: translateY(-1px) scale(1.02);
 }
 
+/* Merged CTA arrow (mobile): lives inside the hero join pill; hidden by
+   default, shown only at ≤960px where the separate circle is hidden. */
+.hero-cta .btn-join-arrow {
+  display: none;
+}
+
 .hero-meta {
   font-size: 12.5px;
   font-weight: 700;
@@ -3443,7 +3449,8 @@ html.js .reveal.in-view {
 
   /* v7.1: mobile top nav is logo-only — a compact floating pill, centered,
      with just the logo mark + wordmark. No links, no hamburger: mobile
-     navigation lives in the bottom tab bar. */
+     navigation lives in the bottom tab bar.
+     v8.4: the pill is smaller and liquid glass like the bottom tab bar. */
   .navbar {
     top: 12px;
     padding: 0 16px;
@@ -3452,13 +3459,58 @@ html.js .reveal.in-view {
     max-width: max-content;
     margin: 0 auto;
     border-radius: 999px;
-    border: 1px solid var(--border);
-    box-shadow: 0 10px 30px rgba(17, 17, 17, 0.10);
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    padding: 8px 22px;
+    /* Liquid glass like the bottom tab bar: translucent white, strong
+       blur + saturation, bright specular top edge, soft float shadow. */
+    background: linear-gradient(120deg, rgba(255, 255, 255, 0.75), rgba(232, 242, 255, 0.5));
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+      0 10px 28px rgba(17, 17, 17, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+    padding: 5px 14px;
     justify-content: center;
+    gap: 8px;
+  }
+  .navbar-inner .nav-brand {
+    font-size: 15px;
+    gap: 7px;
+  }
+  .navbar-inner .brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .navbar-inner .brand-mark svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Mobile hero CTA (v8.4): the join pill and the yellow circle arrow do
+     the same thing (#wizard), so they merge into one pill with the arrow
+     inside; the separate circle button is hidden. Desktop keeps both. */
+  .hero-cta .btn-circle-arrow {
+    display: none;
+  }
+  .hero-cta .btn-join {
+    padding: 11px 12px 11px 20px;
+  }
+  .hero-cta .btn-join-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: #111111;
+    box-shadow: 0 4px 10px -2px rgba(255, 212, 0, 0.5);
+  }
+  .hero-cta .btn-join-arrow svg {
+    width: 14px;
+    height: 14px;
   }
   .nav-toggle-btn {
     display: none !important;
@@ -3555,8 +3607,8 @@ html.js .reveal.in-view {
 
 @media (max-width: 640px) {
   .navbar-inner {
-    padding: 8px 20px;
-    gap: 10px;
+    padding: 5px 14px;
+    gap: 8px;
   }
   .nav-tablet-up {
     display: none;
