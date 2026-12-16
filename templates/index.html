@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=42) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=43) }}" />
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body data-has-gemini-key="{{ '1' if user.gemini_api_key else '0' }}" data-modules="{{ modules | tojson | forceescape }}">
@@ -133,7 +133,7 @@
   <header id="top" class="hero">
     <div class="hero-grid">
       <div class="hero-content">
-        <h1><span class="hw" style="--d:0.05s">Laporan</span> <span class="hw" style="--d:0.12s">praktikum,</span> <span class="hw" style="--d:0.19s; color: var(--blue-500)">beres</span> <span class="hw" style="--d:0.26s">tanpa</span> <span class="hw" style="--d:0.33s">drama.</span></h1>
+        <h1><span class="hw" style="--d:0.05s">Laporan</span> <span class="hw" style="--d:0.12s">praktikum,</span> <span class="hw" style="--d:0.19s; color: #ffd400">beres</span> <span class="hw" style="--d:0.26s">tanpa</span> <span class="hw" style="--d:0.33s">drama.</span></h1>
         <p class="anim-stagger-3">
           Isi data percobaanmu, LabCraft yang menyusun laporannya — rapi, lengkap, siap kumpul.
         </p>
@@ -149,7 +149,11 @@
             <span>Coba Isi Contoh</span>
           </button>
         </div>
-        <p class="hero-meta anim-stagger-5">4 Mata praktikum · 51 pertemuan · 1 klik jadi .docx</p>
+        <div class="hero-stats anim-stagger-5">
+          <span class="hero-stat"><strong>4</strong> Mata praktikum</span>
+          <span class="hero-stat"><strong>51</strong> pertemuan</span>
+          <span class="hero-stat"><strong>1 klik</strong> jadi .docx</span>
+        </div>
         <div class="hero-features anim-stagger-5">
           <div class="hero-feature">
             <span class="hero-feature-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg></span>
