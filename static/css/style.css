@@ -428,11 +428,7 @@ textarea.form-control {
    ========================================================================== */
 .navbar {
   position: sticky;
-  /* Safe area (iPhone): with viewport-fit=cover the layout viewport
-     reaches the physical top, so the sticky offset must clear the status
-     bar. The first line is the fallback for browsers without env(). */
   top: 16px;
-  top: calc(16px + env(safe-area-inset-top, 0px));
   z-index: 40;
   background: transparent;
   border-bottom: none;
@@ -3456,10 +3452,7 @@ html.js .reveal.in-view {
      navigation lives in the bottom tab bar.
      v8.4: the pill is smaller and liquid glass like the bottom tab bar. */
   .navbar {
-    /* Same safe-area rule as desktop (see .navbar): the pill keeps its
-       12px gap below the status bar instead of sliding under it. */
     top: 12px;
-    top: calc(12px + env(safe-area-inset-top, 0px));
     padding: 0 16px;
   }
   .navbar-inner {
@@ -3536,11 +3529,7 @@ html.js .reveal.in-view {
     position: fixed;
     left: 14px;
     right: 14px;
-    /* Safe area (iPhone home indicator): keep the 14px gap above the
-       home-indicator zone. First line is the fallback for browsers
-       without env(). */
     bottom: 14px;
-    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
     z-index: 70;
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -3605,16 +3594,13 @@ html.js .reveal.in-view {
     background: transparent;
   }
 
-  /* Ruang di bawah konten supaya tab bar tidak menutupi footer/tombol.
-     Grows with the home-indicator inset so the clearance stays the same. */
+  /* Ruang di bawah konten supaya tab bar tidak menutupi footer/tombol. */
   body {
     padding-bottom: 104px;
-    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
   }
   /* Tombol WA naik ke atas tab bar supaya tetap terlihat. */
   .wa-float {
     bottom: 96px;
-    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     right: 14px;
   }
 }
