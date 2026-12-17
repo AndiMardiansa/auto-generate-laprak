@@ -4056,8 +4056,28 @@ html.js .reveal.in-view {
 }
 
 .admin-main {
-  margin-top: 36px;
+  margin-top: 12px;
   padding-bottom: 48px;
+}
+
+/* Admin shares the v7.1+ page frame: no section divider, tighter top gap so
+   the PIN gate / dashboard sit close under the glass navbar pill. */
+.content-section.admin-main {
+  border-top: 0;
+  padding-top: 28px;
+}
+
+/* Dashboard headings in the current display type (Manrope 800). */
+.admin-main h1,
+.admin-main h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.admin-main h3 {
+  font-size: 17px;
+  margin: 0 0 12px;
 }
 
 .admin-stat-wide {
@@ -4232,8 +4252,12 @@ html.js .reveal.in-view {
 .ambient .blob-lime {
   width: 380px;
   height: 380px;
-  background: var(--blob-lime);
-  opacity: 0.10;
+  /* Alpha is baked into the background (not an opacity property): the blue
+     and yellow blobs already do this with rgba(). iOS Safari can drop the
+     opacity/filter softening on this fixed animated layer and render the
+     blob as a solid #c7f137 band at the bottom of auth pages — baking the
+     10% alpha in keeps it a pale wash even then. */
+  background: rgba(199, 241, 55, 0.10);
   bottom: -140px;
   left: 28%;
   animation: driftC 60s ease-in-out infinite alternate;
@@ -4606,5 +4630,16 @@ html.js .reveal.in-view {
 
   .auth-form {
     padding: 30px 22px 28px;
+  }
+}
+
+/* Mobile auth/admin: hide the lime blob entirely. Even with the alpha baked
+   in, a failed blur on iOS Safari would leave a hard-edged pale disc at
+   the bottom of the login/signup/admin pages; the blue + yellow blobs keep
+   the ambient feel, and the pages are white below the card anyway. */
+@media (max-width: 960px) {
+  .auth-body .ambient .blob-lime,
+  .admin-body .ambient .blob-lime {
+    display: none;
   }
 }

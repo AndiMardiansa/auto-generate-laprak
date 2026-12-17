@@ -8,10 +8,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=26) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=45) }}" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
 </head>
-<body data-unlocked="{{ '1' if unlocked else '0' }}">
+<body class="admin-body" data-unlocked="{{ '1' if unlocked else '0' }}">
+  <!-- Ambient background: same drifting blobs as the homepage + auth pages -->
+  <div class="ambient" aria-hidden="true">
+    <span class="blob blob-blue"></span>
+    <span class="blob blob-yellow"></span>
+    <span class="blob blob-lime"></span>
+  </div>
   <nav class="navbar">
     <div class="navbar-inner admin-nav-inner">
       <a href="{{ url_for('index') }}" class="nav-brand">
@@ -363,8 +369,8 @@
       if (dailyCtx) {
         if (_adminCharts.daily) _adminCharts.daily.destroy();
         const grad = dailyCtx.createLinearGradient(0, 0, 0, 230);
-        grad.addColorStop(0, "rgba(37, 99, 235, 0.28)");
-        grad.addColorStop(1, "rgba(37, 99, 235, 0.01)");
+        grad.addColorStop(0, "rgba(56, 145, 249, 0.28)");
+        grad.addColorStop(1, "rgba(56, 145, 249, 0.01)");
         _adminCharts.daily = new Chart(dailyCtx, {
           type: "line",
           data: {
@@ -372,14 +378,14 @@
             datasets: [{
               label: "Laporan Dibuat",
               data: daily.map(d => d.count),
-              borderColor: "#2563eb",
+              borderColor: "#3891f9",
               backgroundColor: grad,
               borderWidth: 2.5,
               fill: true,
               tension: 0.36,
               pointRadius: 3.5,
               pointHoverRadius: 6,
-              pointBackgroundColor: "#2563eb",
+              pointBackgroundColor: "#3891f9",
               pointBorderColor: "#ffffff",
               pointBorderWidth: 2,
             }],
@@ -400,7 +406,7 @@
       const modCtx = document.getElementById("chartByModule")?.getContext("2d");
       if (modCtx) {
         if (_adminCharts.mod) _adminCharts.mod.destroy();
-        const palette = ["#2563eb", "#6366f1", "#0ea5e9", "#f59e0b", "#10b981", "#ec4899"];
+        const palette = ["#3891f9", "#1d6fe0", "#0ea5e9", "#ffd400", "#10b981", "#ff7bac"];
         _adminCharts.mod = new Chart(modCtx, {
           type: "doughnut",
           data: {
@@ -435,7 +441,7 @@
             datasets: [{
               label: "Jumlah Laporan",
               data: classes.length ? classes.map(c => c.count) : [0],
-              backgroundColor: "#4f46e5",
+              backgroundColor: "#3891f9",
               borderRadius: 8,
               maxBarThickness: 42,
             }],
