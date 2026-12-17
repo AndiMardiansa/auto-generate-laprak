@@ -2,13 +2,13 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>LabCraft — Generator Laporan Praktikum Otomatis LabTIF UAD</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" /></noscript>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=43) }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=44) }}" />
   <script>document.documentElement.classList.add("js");</script>
 </head>
 <body data-has-gemini-key="{{ '1' if user.gemini_api_key else '0' }}" data-modules="{{ modules | tojson | forceescape }}">
