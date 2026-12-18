@@ -534,14 +534,14 @@ function readImageFile(file, targetArrayKey) {
 function renderImageLists() {
   renderImageCollection("pretestImagesList", "pretestImages", "Gambar 1", false);
   renderImageCollection("resultImagesList", "resultImages", "Gambar 2", true);
-  renderImageCollection("posttestImagesList", "posttestImages", "Gambar 3", false);
+  renderImageCollection("posttestImagesList", "posttestImages", "Gambar 3", false, "Contoh: Kasus 1 — Uji Normalitas");
   renderPretestQAs();
   renderCodeBlocks();
   renderPosttestCodeBlocks();
   renderPosttestQAs();
 }
 
-function renderImageCollection(containerId, key, prefix, descRequired) {
+function renderImageCollection(containerId, key, prefix, descRequired, titlePlaceholder) {
   const el = document.getElementById(containerId);
   if (!el) return;
   el.innerHTML = "";
@@ -556,7 +556,7 @@ function renderImageCollection(containerId, key, prefix, descRequired) {
       <img src="${img.dataUrl}" class="thumb-preview" alt="${prefix}.${idx + 1}" />
       <div class="form-group">
         <label class="form-label">Judul Foto</label>
-        <input class="form-control" type="text" value="${escapeHtml(img.title)}" placeholder="Contoh: Hasil Ping ke Gateway" oninput="updateImageField('${key}', ${idx}, 'title', this.value)" />
+        <input class="form-control" type="text" value="${escapeHtml(img.title)}" placeholder="${escapeHtml(titlePlaceholder || "Contoh: Hasil Ping ke Gateway")}" oninput="updateImageField('${key}', ${idx}, 'title', this.value)" />
       </div>
       <div class="form-group" style="margin-bottom: 0;">
         <label class="form-label">Keterangan Foto / Langkah Kerja ${descRequired ? '<span class="req">*</span>' : ''}</label>

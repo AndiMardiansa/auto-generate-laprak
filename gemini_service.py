@@ -74,6 +74,75 @@ def _strip_json_fences(raw_text: str) -> str:
     return cleaned.strip()
 
 
+def _image_title_list(images: List[Dict[str, Any]], label_prefix: str) -> str:
+    """One line per image: '- Gambar Post-Test 3.1: <judul>' (or '(tanpa judul)')."""
+    lines = []
+    for idx, img in enumerate(images, start=1):
+        title = (img.get("title") or "").strip() or "(tanpa judul)"
+        lines.append(f"- {label_prefix}.{idx}: {title}")
+    return "\n".join(lines) if lines else "(Tidak ada gambar)"
+
+
+def _describe_single_posttest_image(
+    api_key: str,
+    model: str,
+    module_name: str,
+    topic_title: str,
+    meeting_number: int,
+    img: Dict[str, Any],
+    figure_label: str,
+) -> str:
+    """Describe ONE post-test image in its own API call (no other image in context).
+
+    This is the fix for captions of a second case picking up the first case's
+    content: with only one image visible, the model cannot borrow details
+    from another case. Returns "" on any failure (caller keeps the main-call
+    description for that image instead).
+    """
+    title = (img.get("title") or "").strip() or "(tanpa judul)"
+    inline = _extract_inline_image(img.get("dataUrl") or "")
+    if not inline:
+        return ""
+    prompt = f"""Anda adalah asisten dosen praktikum Informatika Universitas Ahmad Dahlan (LabTIF UAD).
+Buat SATU keterangan gambar berbahasa Indonesia yang baku, rapi, dan teknis.
+
+Konteks: Mata Praktikum {module_name}, Pertemuan Ke {meeting_number}, Materi {topic_title}.
+Gambar ini: {figure_label} — judul "{title}".
+Tugas: tulis keterangan teknis (1-2 kalimat) yang HANYA membahas isi gambar ini saja — angka, variabel, dan output yang terlihat pada gambar ini. Jangan menyebut atau merujuk gambar/kasus lain.
+
+Kembalikan HANYA JSON valid tanpa markdown/penjelasan lain:
+{{"description": "..."}}"""
+    parts = [{"text": prompt}, {"text": f"[{figure_label}: {title}]"}, inline]
+    body = json.dumps(
+        {
+            "contents": [{"parts": parts}],
+            "generationConfig": {
+                "temperature": 0.3,
+                "responseMimeType": "application/json",
+            },
+        }
+    ).encode("utf-8")
+    endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    req = urllib.request.Request(
+        endpoint,
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    candidates = data.get("candidates") or []
+    if not candidates:
+        return ""
+    text = "\n".join(
+        p.get("text", "")
+        for p in (candidates[0].get("content") or {}).get("parts", [])
+        if p.get("text")
+    )
+    parsed = json.loads(_strip_json_fences(text))
+    return str(parsed.get("description") or "").strip()
+
+
 def generate_report_ai_content(
     payload: Dict[str, Any],
     progress_cb: Optional[Callable[[int, str], None]] = None,
@@ -131,6 +200,7 @@ def generate_report_ai_content(
             if post_code_summary_parts
             else "(Belum ada kode program Post-Test ditempelkan)"
         )
+        posttest_title_list = _image_title_list(posttest_images, "Gambar Post-Test 3")
         prompt_text = f"""Anda adalah asisten dosen praktikum Informatika Universitas Ahmad Dahlan (LabTIF UAD).
 Buat konten khusus bagian Post-Test berbahasa Indonesia yang baku, rapi, dan teknis.
 
@@ -142,11 +212,19 @@ Konteks Praktikum:
 - Jumlah Gambar Post-Test: {len(posttest_images)}
 - Jumlah Kode Program Post-Test: {len(posttest_code_blocks)}
 
+Daftar Gambar Post-Test (setiap gambar adalah KASUS/SOAL yang berbeda):
+{posttest_title_list}
+
 Kode Program Post-Test yang Dilampirkan:
 {post_code_summary}
 
+Aturan penting untuk keterangan gambar:
+- Setiap keterangan HANYA boleh membahas gambarnya sendiri — yang terlihat pada gambar itu (angka, variabel, output, judul kasusnya). Jangan pernah menyebut, mengulang, atau merujuk isi/nilai dari gambar lain, dan jangan menulis "seperti pada gambar/kasus sebelumnya".
+- Jika dua gambar tampak mirip (mis. dua kasus Statistika), bedakan keterangannya dari isi masing-masing gambar, bukan dari gambar yang lain.
+- Jika ada lebih dari satu kasus, Analisis Hasil Post-Test membahas tiap kasus secara terpisah sesuai urutan gambar.
+
 Tugas Anda (kembalikan HANYA JSON valid tanpa markdown/penjelasan lain):
-1. "posttestImageDescriptions": array string sepanjang {len(posttest_images)} elemen berisi keterangan teknis (1-2 kalimat) untuk setiap Gambar Post-Test sesuai urutan gambar (jangan ubah/buat judul gambar, hanya keterangannya).
+1. "posttestImageDescriptions": array string sepanjang {len(posttest_images)} elemen berisi keterangan teknis (1-2 kalimat) untuk setiap Gambar Post-Test sesuai urutan gambar (setiap elemen hanya membahas gambar pada urutan yang sama, jangan ubah/buat judul gambar, hanya keterangannya).
 2. "posttestCodeBlockDescriptions": array string sepanjang {len(posttest_code_blocks)} elemen berisi penjelasan singkat (1-2 kalimat) mengenai fungsi/alur setiap Kode Program Post-Test sesuai urutan.
 3. "posttestAnalysis": string berisi Analisis Hasil Post-Test yang menjelaskan cara kerja program/solusi Post-Test dan output-nya (1-2 paragraf).
 
@@ -163,6 +241,8 @@ Format JSON persis:
                 parts.append({"text": f"[Gambar Post-Test 3.{idx}: {(img.get('title') or '').strip()}]"})
                 parts.append(inline)
     else:
+        result_title_list = _image_title_list(result_images, "Gambar Hasil Praktikum 2")
+        posttest_title_list = _image_title_list(posttest_images, "Gambar Post-Test 3")
         prompt_text = f"""Anda adalah asisten dosen praktikum Informatika Universitas Ahmad Dahlan (LabTIF UAD).
 Buat konten laporan praktikum berbahasa Indonesia yang baku, rapi, teknis, dan memenuhi Rubrik Skor 5.
 
@@ -176,8 +256,19 @@ Konteks Praktikum:
 - Jumlah Gambar Post-Test: {len(posttest_images)}
 - Jumlah Kode Program Post-Test: {len(posttest_code_blocks)}
 
+Daftar Gambar Hasil Praktikum (setiap gambar adalah langkah/hasil yang berbeda):
+{result_title_list}
+
+Daftar Gambar Post-Test (setiap gambar adalah KASUS/SOAL yang berbeda):
+{posttest_title_list}
+
 Kode Program yang Dilampirkan:
 {code_summary}
+
+Aturan penting untuk keterangan gambar:
+- Setiap keterangan HANYA boleh membahas gambarnya sendiri — yang terlihat pada gambar itu (angka, variabel, output, judulnya). Jangan pernah menyebut, mengulang, atau merujuk isi/nilai dari gambar lain, dan jangan menulis "seperti pada gambar/kasus sebelumnya".
+- Jika dua gambar tampak mirip (mis. dua kasus Statistika), bedakan keterangannya dari isi masing-masing gambar, bukan dari gambar yang lain.
+- Jika ada lebih dari satu kasus Post-Test, Analisis Hasil Post-Test membahas tiap kasus secara terpisah sesuai urutan gambar.
 
 Tugas Anda (kembalikan HANYA JSON valid tanpa markdown/penjelasan lain):
 1. "toolsMaterials": array string berisi daftar Alat dan Bahan praktikum (mis. ["Laptop / PC", "Dev C++"] atau sesuai modul & materi).
@@ -230,6 +321,7 @@ Format JSON persis:
     ).encode("utf-8")
 
     resp_data = None
+    used_model = ""
     last_err = None
     tried = set()
     idx = 0
@@ -267,6 +359,7 @@ Format JSON persis:
             try:
                 with urllib.request.urlopen(req, timeout=120) as resp:
                     resp_data = json.loads(resp.read().decode("utf-8"))
+                    used_model = model
                     break
             except (TimeoutError, socket.timeout):
                 last_err = RuntimeError(
@@ -351,6 +444,38 @@ Format JSON persis:
     _emit(85, "Menyusun hasil analisis & struktur…")
     raw_json = _strip_json_fences("\n".join(text_parts))
     parsed = json.loads(raw_json)
+
+    # Per-image pass: kalau ada >=2 gambar Post-Test, keterangan tiap gambar
+    # dibuat ulang lewat panggilan terpisah yang hanya melihat SATU gambar,
+    # supaya keterangan kasus 2 tidak lagi tercampur isi kasus 1.
+    # Gagal di satu gambar -> pakai keterangan dari panggilan utama.
+    # (Dilewati kalau panggilan utama gagal total dan jatuh ke text-only:
+    # model itu belum terbukti bisa membaca gambar.)
+    if len(posttest_images) >= 2 and used_model:
+        _emit(90, "Memeriksa ulang keterangan tiap gambar Post-Test…")
+        main_descs = [str(x).strip() for x in (parsed.get("posttestImageDescriptions") or [])]
+        refined = list(main_descs)
+        for idx, img in enumerate(posttest_images):
+            try:
+                one = _describe_single_posttest_image(
+                    api_key,
+                    used_model,
+                    module_name,
+                    topic_title,
+                    meeting_number,
+                    img,
+                    f"Gambar Post-Test 3.{idx + 1}",
+                )
+            except Exception:
+                one = ""
+            if one:
+                if idx < len(refined):
+                    refined[idx] = one
+                else:
+                    refined.extend([""] * (idx - len(refined)))
+                    refined.append(one)
+        parsed["posttestImageDescriptions"] = refined
+
     _emit(100, "Selesai")
 
     return {
