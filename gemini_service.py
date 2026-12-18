@@ -83,6 +83,18 @@ def _image_title_list(images: List[Dict[str, Any]], label_prefix: str) -> str:
     return "\n".join(lines) if lines else "(Tidak ada gambar)"
 
 
+# Gaya bahasa mahasiswa — dipakai di semua prompt AI LabCraft supaya hasil
+# generate (keterangan gambar, analisis, ulasan) terdengar seperti ditulis
+# mahasiswa yang mengerjakan praktikumnya sendiri, bukan seperti AI/buku teks.
+_GAYA_BAHASA_MAHASISWA = """GAYA BAHASA (WAJIB — ini yang paling penting):
+- Tulis seperti mahasiswa yang mengerjakan praktikumnya sendiri dan menulis laporannya sendiri, BUKAN seperti dosen, buku teks, atau AI.
+- Bahasa Indonesia sederhana, kalimat pendek, langsung ke intinya. Pakai kata-kata biasa yang dipakai mahasiswa sehari-hari.
+- Keterangan gambar: 1-2 kalimat saja. Sebutkan apa yang terlihat di gambar (nama perangkat, angka, IP, SSID, output) dengan kata-kata biasa, tanpa dibesar-besarkan.
+- Analisis dan Ulasan: ceritakan dengan sudut pandang "saya", runtut dan jujur, hanya dari apa yang terlihat di gambar dan yang dikerjakan — jangan mengarang kendala, angka, atau hasil yang tidak ada.
+- JANGAN pakai kata dan pola kalimat ini: "komprehensif", "optimal", "mendalam", "secara keseluruhan", "temuan penting", "terintegrasi sempurna", "memperoleh pemahaman", "memberikan pemahaman mendalam", "hasil akhir dari praktikum ini adalah", "melalui praktikum ini", "pada dasarnya", "dengan demikian".
+- Jangan mulai paragraf dengan "Melalui praktikum pertemuan ini" atau "Praktikum ini memberikan"."""
+
+
 def _describe_single_posttest_image(
     api_key: str,
     model: str,
@@ -104,7 +116,9 @@ def _describe_single_posttest_image(
     if not inline:
         return ""
     prompt = f"""Anda adalah asisten dosen praktikum Informatika Universitas Ahmad Dahlan (LabTIF UAD).
-Buat SATU keterangan gambar berbahasa Indonesia yang baku, rapi, dan teknis.
+Buat SATU keterangan gambar untuk laporan praktikum.
+
+{_GAYA_BAHASA_MAHASISWA}
 
 Konteks: Mata Praktikum {module_name}, Pertemuan Ke {meeting_number}, Materi {topic_title}.
 Gambar ini: {figure_label} — judul "{title}".
@@ -202,7 +216,9 @@ def generate_report_ai_content(
         )
         posttest_title_list = _image_title_list(posttest_images, "Gambar Post-Test 3")
         prompt_text = f"""Anda adalah asisten dosen praktikum Informatika Universitas Ahmad Dahlan (LabTIF UAD).
-Buat konten khusus bagian Post-Test berbahasa Indonesia yang baku, rapi, dan teknis.
+Buat konten khusus bagian Post-Test yang memenuhi Rubrik Skor 5.
+
+{_GAYA_BAHASA_MAHASISWA}
 
 Konteks Praktikum:
 - Mata Praktikum: {module_name}
@@ -244,7 +260,9 @@ Format JSON persis:
         result_title_list = _image_title_list(result_images, "Gambar Hasil Praktikum 2")
         posttest_title_list = _image_title_list(posttest_images, "Gambar Post-Test 3")
         prompt_text = f"""Anda adalah asisten dosen praktikum Informatika Universitas Ahmad Dahlan (LabTIF UAD).
-Buat konten laporan praktikum berbahasa Indonesia yang baku, rapi, teknis, dan memenuhi Rubrik Skor 5.
+Buat konten laporan praktikum yang memenuhi Rubrik Skor 5.
+
+{_GAYA_BAHASA_MAHASISWA}
 
 Konteks Praktikum:
 - Mata Praktikum: {module_name}
@@ -272,14 +290,14 @@ Aturan penting untuk keterangan gambar:
 
 Tugas Anda (kembalikan HANYA JSON valid tanpa markdown/penjelasan lain):
 1. "toolsMaterials": array string berisi daftar Alat dan Bahan praktikum (mis. ["Laptop / PC", "Dev C++"] atau sesuai modul & materi).
-2. "workSteps": array string berisi 4-8 Langkah Kerja praktikum yang runtut (kalimat operasional formal, mis. "Membuat program C++ dengan ...").
+2. "workSteps": array string berisi 4-8 Langkah Kerja praktikum yang runtut (kalimat perintah sederhana seperti yang ditulis mahasiswa, mis. "Membuat program C++ dengan ...").
 3. "resultImageDescriptions": array string sepanjang {len(result_images)} elemen berisi keterangan teknis singkat (1-2 kalimat) untuk setiap Gambar Hasil Praktikum sesuai urutan gambar yang dikirim.
 4. "codeBlockDescriptions": array string sepanjang {len(code_blocks)} elemen berisi penjelasan singkat (1-2 kalimat) untuk setiap Kode Program Hasil Praktikum (Kode Program 2.x) sesuai urutan.
 5. "posttestImageDescriptions": array string sepanjang {len(posttest_images)} elemen berisi keterangan teknis singkat untuk setiap Gambar Post-Test sesuai urutan gambar yang dikirim.
 6. "posttestCodeBlockDescriptions": array string sepanjang {len(posttest_code_blocks)} elemen berisi penjelasan singkat untuk setiap Kode Program Post-Test (Kode Program 3.x) sesuai urutan.
-7. "analysisText": string berisi Analisis Hasil praktikum yang menjelaskan alur kerja program/percobaan, output yang dihasilkan, dan keterkaitannya dengan konsep materi (2-3 paragraf).
+7. "analysisText": string berisi Analisis Hasil praktikum yang menjelaskan alur kerja program/percobaan, output yang dihasilkan, dan keterkaitannya dengan konsep materi (2-3 paragraf, sudut pandang "saya", bahasa mahasiswa).
 8. "posttestAnalysis": string berisi Analisis Hasil Post-Test jika ada gambar atau kode Post-Test (atau "" jika tidak ada).
-9. "reviewText": string berisi Ulasan / Refleksi Praktikum memenuhi Rubrik Skor 5 (wajib spesifik memuat: pembelajaran yang didapat, kendala yang dihadapi, solusi yang dilakukan, hasil, serta temuan).
+9. "reviewText": string berisi Ulasan / Refleksi Praktikum memenuhi Rubrik Skor 5 (wajib spesifik memuat: pembelajaran yang didapat, kendala yang dihadapi, solusi yang dilakukan, hasil, serta temuan — ditulis sebagai cerita "saya" yang jujur dan konkret, bukan kalimat template).
 
 Format JSON persis:
 {{
