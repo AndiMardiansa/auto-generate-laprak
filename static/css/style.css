@@ -2640,6 +2640,7 @@ textarea.form-control {
   justify-content: center;
   z-index: 100;
   padding: 16px;
+  overflow-y: auto;
 }
 
 .modal-backdrop.show {
@@ -2655,6 +2656,20 @@ textarea.form-control {
   border: 1px solid var(--border);
   box-shadow: var(--shadow-soft);
   text-align: center;
+  margin: auto;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+
+/* Header modal nempel di atas saat isi modal di-scroll (penting di HP:
+   tombol Tutup selalu kelihatan walau form profil lebih tinggi dari layar) */
+.modal-head {
+  position: sticky;
+  top: -28px;
+  background: #fff;
+  z-index: 2;
+  padding-bottom: 10px;
 }
 
 .spinner {
