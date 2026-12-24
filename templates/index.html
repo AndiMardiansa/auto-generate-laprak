@@ -1,17 +1,26 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LabCraft — Generator Laporan Praktikum Otomatis LabTIF UAD</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" /></noscript>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+    rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=JetBrains+Mono:wght@500;700&display=swap"
+      rel="stylesheet" />
+  </noscript>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=46) }}" />
   <script>document.documentElement.classList.add("js");</script>
 </head>
-<body data-has-gemini-key="{{ '1' if user.gemini_api_key else '0' }}" data-modules="{{ modules | tojson | forceescape }}">
+
+<body data-has-gemini-key="{{ '1' if user.gemini_api_key else '0' }}"
+  data-modules="{{ modules | tojson | forceescape }}">
   <!-- v7 ambient background: soft drifting colour blobs fixed behind the content -->
   <div class="ambient" aria-hidden="true">
     <span class="blob blob-blue"></span>
@@ -25,7 +34,16 @@
     <div class="navbar-inner">
       <a href="#top" class="nav-brand">
         <span class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 4h13l6 6v18H5V4Z" fill="#ffffff"/><path d="M18 4l6 6h-6V4Z" fill="#bfd9fc"/><rect x="9" y="14" width="11" height="2.2" rx="1.1" fill="#3891f9"/><rect x="9" y="18.6" width="11" height="2.2" rx="1.1" fill="#bfd9fc"/><rect x="9" y="23.2" width="6.5" height="2.2" rx="1.1" fill="#bfd9fc"/><path d="M25.5 1.8c.5 2.4 1.5 3.4 3.9 3.9-2.4.5-3.4 1.5-3.9 3.9-.5-2.4-1.5-3.4-3.9-3.9 2.4-.5 3.4-1.5 3.9-3.9Z" fill="#ffd400"/></svg>
+          <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <path d="M5 4h13l6 6v18H5V4Z" fill="#ffffff" />
+            <path d="M18 4l6 6h-6V4Z" fill="#bfd9fc" />
+            <rect x="9" y="14" width="11" height="2.2" rx="1.1" fill="#3891f9" />
+            <rect x="9" y="18.6" width="11" height="2.2" rx="1.1" fill="#bfd9fc" />
+            <rect x="9" y="23.2" width="6.5" height="2.2" rx="1.1" fill="#bfd9fc" />
+            <path
+              d="M25.5 1.8c.5 2.4 1.5 3.4 3.9 3.9-2.4.5-3.4 1.5-3.9 3.9-.5-2.4-1.5-3.4-3.9-3.9 2.4-.5 3.4-1.5 3.9-3.9Z"
+              fill="#ffd400" />
+          </svg>
         </span>
         <span>LabCraft</span>
       </a>
@@ -43,41 +61,81 @@
             <span>Mulai buat laporan</span>
           </a>
           <a href="#wizard" class="btn-circle-arrow" aria-label="Mulai buat laporan">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="7" y1="17" x2="17" y2="7" />
+              <polyline points="8 7 17 7 17 16" />
+            </svg>
           </a>
           <button type="button" class="btn btn-outline" onclick="fillExampleData()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+            </svg>
             <span>Coba Isi Contoh</span>
           </button>
         </div>
         <div class="user-menu-wrap">
-          <button type="button" class="user-pill user-pill-btn" id="userMenuBtn" onclick="toggleUserMenu(event)" aria-haspopup="true" aria-expanded="false" title="Menu Akun">
+          <button type="button" class="user-pill user-pill-btn" id="userMenuBtn" onclick="toggleUserMenu(event)"
+            aria-haspopup="true" aria-expanded="false" title="Menu Akun">
             <span class="user-avatar" aria-hidden="true">{{ (user.full_name or user.username)[0]|upper }}</span>
             <span id="navUserName" class="nav-user-name">{{ user.full_name }}</span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
           </button>
           <div class="user-menu" id="userMenu" role="menu">
             <button type="button" onclick="openProfileModal(); closeUserMenu();">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
               <span>Profil Akun</span>
             </button>
             <button type="button" onclick="fillExampleData(); closeUserMenu();">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v14"/><path d="m17 8-5-5-5 5"/><path d="M5 21h14"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v14" />
+                <path d="m17 8-5-5-5 5" />
+                <path d="M5 21h14" />
+              </svg>
               <span>Isi Contoh</span>
             </button>
             <button type="button" onclick="openTutorial(); closeUserMenu();">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
               <span>Tutorial</span>
             </button>
             <a href="{{ url_for('logout') }}" class="menu-logout">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
               <span>Keluar</span>
             </a>
           </div>
         </div>
-        <button type="button" class="nav-toggle-btn" id="navToggleBtn" onclick="toggleMobileNav()" aria-label="Buka menu navigasi" aria-expanded="false">
-          <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-          <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <button type="button" class="nav-toggle-btn" id="navToggleBtn" onclick="toggleMobileNav()"
+          aria-label="Buka menu navigasi" aria-expanded="false">
+          <svg class="icon-menu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+          <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
         </button>
       </div>
     </div>
@@ -93,9 +151,12 @@
         <a href="#pengembang" onclick="closeMobileNav()">Tim Pengembang</a>
       </div>
       <div class="mobile-nav-actions">
-        <button type="button" class="btn btn-outline btn-sm" onclick="fillExampleData(); closeMobileNav();">Isi Contoh</button>
-        <button type="button" class="btn btn-outline btn-sm" onclick="openTutorial(); closeMobileNav();">Tutorial</button>
-        <button type="button" class="btn btn-blue btn-sm" onclick="openProfileModal(); closeMobileNav();">Profil Akun</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="fillExampleData(); closeMobileNav();">Isi
+          Contoh</button>
+        <button type="button" class="btn btn-outline btn-sm"
+          onclick="openTutorial(); closeMobileNav();">Tutorial</button>
+        <button type="button" class="btn btn-blue btn-sm" onclick="openProfileModal(); closeMobileNav();">Profil
+          Akun</button>
         <a href="{{ url_for('logout') }}" class="btn btn-logout btn-sm">Keluar</a>
       </div>
     </div>
@@ -105,23 +166,45 @@
   <nav class="tab-bar" aria-label="Navigasi utama">
     <span class="tab-bubble" aria-hidden="true"></span>
     <a href="#top" class="tab-item is-active" data-tab="top">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+        <polyline points="9 22 9 12 15 12 15 22" />
+      </svg>
       <span>Beranda</span>
     </a>
     <a href="#wizard" class="tab-item" data-tab="wizard">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path
+          d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z" />
+      </svg>
       <span>Wizard</span>
     </a>
     <a href="#katalog" class="tab-item" data-tab="katalog">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="3" width="7" height="7" rx="1.5" />
+        <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      </svg>
       <span>Katalog</span>
     </a>
     <a href="#riwayat" class="tab-item" data-tab="riwayat">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10" />
+        <polyline points="12 6 12 12 16 14" />
+      </svg>
       <span>Riwayat</span>
     </a>
     <button type="button" class="tab-item" data-tab="profil" onclick="openProfileModal()">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        <circle cx="12" cy="7" r="4" />
+      </svg>
       <span>Profil</span>
     </button>
   </nav>
@@ -129,849 +212,1134 @@
   <!-- White content sheet on the warm-cream page frame -->
   <div class="page-sheet">
 
-  <!-- Split Hero + Open 3D Laptop Showcase -->
-  <header id="top" class="hero">
-    <div class="hero-grid">
-      <div class="hero-content">
-        <h1><span class="hw" style="--d:0.05s">Laporan</span> <span class="hw" style="--d:0.12s">praktikum,</span> <span class="hw" style="--d:0.19s; color: var(--blue-500)">beres</span> <span class="hw" style="--d:0.26s">tanpa</span> <span class="hw" style="--d:0.33s">drama.</span></h1>
-        <p class="anim-stagger-3">
-          Isi data percobaanmu, LabCraft yang menyusun laporannya — rapi, lengkap, siap kumpul.
-        </p>
-        <div class="hero-cta anim-stagger-4">
-          <a href="#wizard" class="btn btn-join">
-            <span>Mulai buat laporan</span>
-            <span class="btn-join-arrow" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg></span>
-          </a>
-          <a href="#wizard" class="btn-circle-arrow" aria-label="Mulai buat laporan">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg>
-          </a>
-          <button type="button" class="btn btn-outline" onclick="fillExampleData()">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <span>Coba Isi Contoh</span>
-          </button>
-        </div>
-        <p class="hero-meta anim-stagger-5">4 Mata praktikum · 51 pertemuan · 1 klik jadi .docx</p>
-        <div class="hero-features anim-stagger-5">
-          <div class="hero-feature">
-            <span class="hero-feature-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg></span>
-            <div><strong>Dibantu Gemini AI</strong><span class="hero-feature-tag tag-yellow">AI</span><span>Foto dan kode dianalisis otomatis, kamu tinggal review hasilnya.</span><span class="ai-typing">AI sedang menulis<span class="ai-dots" aria-hidden="true"><span class="ai-dot">.</span><span class="ai-dot">.</span><span class="ai-dot">.</span></span></span></div>
+    <!-- Split Hero + Open 3D Laptop Showcase -->
+    <header id="top" class="hero">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <h1><span class="hw" style="--d:0.05s">Laporan</span> <span class="hw" style="--d:0.12s">praktikum,</span>
+            <span class="hw" style="--d:0.19s; color: var(--blue-500)">beres</span> <span class="hw"
+              style="--d:0.26s">tanpa</span> <span class="hw" style="--d:0.33s">drama.</span></h1>
+          <p class="anim-stagger-3">
+            Isi data percobaanmu, LabCraft yang menyusun laporannya — rapi, lengkap, siap kumpul.
+          </p>
+          <div class="hero-cta anim-stagger-4">
+            <a href="#wizard" class="btn btn-join">
+              <span>Mulai buat laporan</span>
+              <span class="btn-join-arrow" aria-hidden="true"><svg width="17" height="17" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="7" y1="17" x2="17" y2="7" />
+                  <polyline points="8 7 17 7 17 16" />
+                </svg></span>
+            </a>
+            <a href="#wizard" class="btn-circle-arrow" aria-label="Mulai buat laporan">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="7" y1="17" x2="17" y2="7" />
+                <polyline points="8 7 17 7 17 16" />
+              </svg>
+            </a>
+            <button type="button" class="btn btn-outline" onclick="fillExampleData()">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+              </svg>
+              <span>Coba Isi Contoh</span>
+            </button>
           </div>
-          <div class="hero-feature">
-            <span class="hero-feature-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg></span>
-            <div><strong>Template Modul LabTIF</strong><span class="hero-feature-tag tag-black">Template</span><span>Cover, bab, dan rubrik sudah mengikuti modul tiap praktikum.</span></div>
-          </div>
-          <div class="hero-feature">
-            <span class="hero-feature-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></span>
-            <div><strong>Auto-Save Lokal</strong><span class="hero-feature-tag tag-soft">Otomatis</span><span>Draft tersimpan otomatis di browser, aman walau tertutup.</span></div>
+          <p class="hero-meta anim-stagger-5">4 Mata praktikum · 51 pertemuan · 1 klik jadi .docx</p>
+          <div class="hero-features anim-stagger-5">
+            <div class="hero-feature">
+              <span class="hero-feature-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                </svg></span>
+              <div><strong>Dibantu Gemini AI</strong><span class="hero-feature-tag tag-yellow">AI</span><span>Foto dan
+                  kode dianalisis otomatis, kamu tinggal review hasilnya.</span><span class="ai-typing">AI sedang
+                  menulis<span class="ai-dots" aria-hidden="true"><span class="ai-dot">.</span><span
+                      class="ai-dot">.</span><span class="ai-dot">.</span></span></span></div>
+            </div>
+            <div class="hero-feature">
+              <span class="hero-feature-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                  <path d="m2 17 10 5 10-5" />
+                  <path d="m2 12 10 5 10-5" />
+                </svg></span>
+              <div><strong>Template Modul LabTIF</strong><span
+                  class="hero-feature-tag tag-black">Template</span><span>Cover, bab, dan rubrik sudah mengikuti modul
+                  tiap praktikum.</span></div>
+            </div>
+            <div class="hero-feature">
+              <span class="hero-feature-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                  <polyline points="17 21 17 13 7 13 7 21" />
+                  <polyline points="7 3 7 8 15 8" />
+                </svg></span>
+              <div><strong>Auto-Save Lokal</strong><span class="hero-feature-tag tag-soft">Otomatis</span><span>Draft
+                  tersimpan otomatis di browser, aman walau tertutup.</span></div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Studio Monitor, Gaming Chair & Coder Facing Monitor (Back View) -->
-      <div class="hero-visual anim-stagger-3" aria-hidden="true">
-        <span class="hero-blob" aria-hidden="true"></span>
-        <div class="hero-visual-card">
-        <div class="coder-stage">
-          <svg class="coder-scene-svg" viewBox="0 0 540 400" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <!-- Floor Shadow -->
-            <ellipse cx="270" cy="376" rx="220" ry="12" fill="#CBD5E1" opacity="0.55" />
+        <!-- Studio Monitor, Gaming Chair & Coder Facing Monitor (Back View) -->
+        <div class="hero-visual anim-stagger-3" aria-hidden="true">
+          <span class="hero-blob" aria-hidden="true"></span>
+          <div class="hero-visual-card">
+            <div class="coder-stage">
+              <svg class="coder-scene-svg" viewBox="0 0 540 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Floor Shadow -->
+                <ellipse cx="270" cy="376" rx="220" ry="12" fill="#CBD5E1" opacity="0.55" />
 
-            <!-- Desk -->
-            <rect x="65" y="258" width="410" height="11" rx="5" fill="#CBD5E1" />
-            <rect x="65" y="258" width="410" height="4" rx="2" fill="#E2E8F0" />
-            <rect x="86" y="269" width="10" height="98" rx="3" fill="#94A3B8" />
-            <rect x="444" y="269" width="10" height="98" rx="3" fill="#94A3B8" />
+                <!-- Desk -->
+                <rect x="65" y="258" width="410" height="11" rx="5" fill="#CBD5E1" />
+                <rect x="65" y="258" width="410" height="4" rx="2" fill="#E2E8F0" />
+                <rect x="86" y="269" width="10" height="98" rx="3" fill="#94A3B8" />
+                <rect x="444" y="269" width="10" height="98" rx="3" fill="#94A3B8" />
 
-            <!-- Monitor Stand -->
-            <path d="M254 218 L244 258 L296 258 L286 218 Z" fill="#94A3B8" />
-            <rect x="224" y="252" width="92" height="6" rx="3" fill="#64748B" />
+                <!-- Monitor Stand -->
+                <path d="M254 218 L244 258 L296 258 L286 218 Z" fill="#94A3B8" />
+                <rect x="224" y="252" width="92" height="6" rx="3" fill="#64748B" />
 
-            <!-- Studio Monitor Bezel (Centered Above Coder) -->
-            <rect x="102" y="18" width="336" height="204" rx="14" fill="#0F172A" stroke="#334155" stroke-width="3" />
-            <rect x="112" y="28" width="316" height="184" rx="8" fill="#0B1120" />
+                <!-- Studio Monitor Bezel (Centered Above Coder) -->
+                <rect x="102" y="18" width="336" height="204" rx="14" fill="#0F172A" stroke="#334155"
+                  stroke-width="3" />
+                <rect x="112" y="28" width="316" height="184" rx="8" fill="#0B1120" />
 
-            <!-- Monitor Topbar -->
-            <rect x="112" y="28" width="316" height="22" rx="8" fill="#1E293B" />
-            <circle cx="126" cy="39" r="3.5" fill="#EF4444" />
-            <circle cx="138" cy="39" r="3.5" fill="#3891F9" />
-            <circle cx="150" cy="39" r="3.5" fill="#1D6FE0" />
-            <rect x="198" y="33" width="144" height="12" rx="6" fill="#0F172A" />
-            <text x="270" y="42" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700">labcraft.labtif.uad</text>
+                <!-- Monitor Topbar -->
+                <rect x="112" y="28" width="316" height="22" rx="8" fill="#1E293B" />
+                <circle cx="126" cy="39" r="3.5" fill="#EF4444" />
+                <circle cx="138" cy="39" r="3.5" fill="#3891F9" />
+                <circle cx="150" cy="39" r="3.5" fill="#1D6FE0" />
+                <rect x="198" y="33" width="144" height="12" rx="6" fill="#0F172A" />
+                <text x="270" y="42" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace"
+                  font-size="7.5" font-weight="700">labcraft.labtif.uad</text>
 
-            <!-- Live Coding Terminal via foreignObject -->
-            <foreignObject x="118" y="54" width="194" height="154">
-              <div xmlns="http://www.w3.org/1999/xhtml" class="live-code-screen">
-                <div class="live-code-header">
-                  <span class="live-dot"></span>
-                  <span>generator.py</span>
-                </div>
-                <pre id="liveCodeOutput" class="live-code-pre"></pre><span class="live-code-caret">|</span>
-              </div>
-            </foreignObject>
+                <!-- Live Coding Terminal via foreignObject -->
+                <foreignObject x="118" y="54" width="194" height="154">
+                  <div xmlns="http://www.w3.org/1999/xhtml" class="live-code-screen">
+                    <div class="live-code-header">
+                      <span class="live-dot"></span>
+                      <span>generator.py</span>
+                    </div>
+                    <pre id="liveCodeOutput" class="live-code-pre"></pre><span class="live-code-caret">|</span>
+                  </div>
+                </foreignObject>
 
-            <!-- Right Live A4 Preview Pane -->
-            <rect x="318" y="56" width="102" height="150" rx="6" fill="#FFFFFF" />
-            <rect class="pv pl-title" x="342" y="68" width="54" height="5" rx="2.5" fill="#0F172A" />
-            <rect class="pv pl-sub" x="350" y="77" width="38" height="3.5" rx="1.75" fill="#94A3B8" />
-            <rect class="pv pl-img" x="330" y="88" width="78" height="38" rx="4" fill="#E8F2FE" stroke="#BFD9FC" stroke-width="1" />
-            <path class="pv pl-img" d="M346 114 L360 100 L372 110 L382 102 L394 114 Z" fill="#1D6FE0" />
-            <rect class="pv pl-b1" x="330" y="134" width="78" height="4" rx="2" fill="#CBD5E1" />
-            <rect class="pv pl-b2" x="330" y="142" width="64" height="4" rx="2" fill="#CBD5E1" />
-            <rect class="pv pl-b3" x="330" y="150" width="72" height="4" rx="2" fill="#CBD5E1" />
-            <rect id="liveDocxBtn" x="336" y="168" width="66" height="22" rx="6" fill="#3891F9" />
-            <text id="liveDocxText" x="369" y="182" text-anchor="middle" fill="#FFFFFF" font-family="-apple-system, "SF Pro Display", sans-serif" font-size="8" font-weight="800">.DOCX ✓</text>
+                <!-- Right Live A4 Preview Pane -->
+                <rect x="318" y="56" width="102" height="150" rx="6" fill="#FFFFFF" />
+                <rect class="pv pl-title" x="342" y="68" width="54" height="5" rx="2.5" fill="#0F172A" />
+                <rect class="pv pl-sub" x="350" y="77" width="38" height="3.5" rx="1.75" fill="#94A3B8" />
+                <rect class="pv pl-img" x="330" y="88" width="78" height="38" rx="4" fill="#E8F2FE" stroke="#BFD9FC"
+                  stroke-width="1" />
+                <path class="pv pl-img" d="M346 114 L360 100 L372 110 L382 102 L394 114 Z" fill="#1D6FE0" />
+                <rect class="pv pl-b1" x="330" y="134" width="78" height="4" rx="2" fill="#CBD5E1" />
+                <rect class="pv pl-b2" x="330" y="142" width="64" height="4" rx="2" fill="#CBD5E1" />
+                <rect class="pv pl-b3" x="330" y="150" width="72" height="4" rx="2" fill="#CBD5E1" />
+                <rect id="liveDocxBtn" x="336" y="168" width="66" height="22" rx="6" fill="#3891F9" />
+                <text id="liveDocxText" x="369" y="182" text-anchor="middle" fill="#FFFFFF"
+                  font-family="-apple-system, " SF Pro Display", sans-serif" font-size="8" font-weight="800">.DOCX
+                  ✓</text>
 
-            <!-- Coffee Mug + Steam on Desk Right -->
-            <g class="svg-coffee">
-              <rect x="406" y="228" width="24" height="30" rx="5" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" />
-              <path d="M430 235 C438 235 438 250 430 250" stroke="#94A3B8" stroke-width="2.5" fill="none" stroke-linecap="round" />
-              <path class="steam-1" d="M414 222 C412 216 417 212 415 206" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" fill="none" />
-              <path class="steam-2" d="M422 222 C420 216 425 212 423 206" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" fill="none" />
-            </g>
+                <!-- Coffee Mug + Steam on Desk Right -->
+                <g class="svg-coffee">
+                  <rect x="406" y="228" width="24" height="30" rx="5" fill="#FFFFFF" stroke="#94A3B8"
+                    stroke-width="2" />
+                  <path d="M430 235 C438 235 438 250 430 250" stroke="#94A3B8" stroke-width="2.5" fill="none"
+                    stroke-linecap="round" />
+                  <path class="steam-1" d="M414 222 C412 216 417 212 415 206" stroke="#94A3B8" stroke-width="2"
+                    stroke-linecap="round" fill="none" />
+                  <path class="steam-2" d="M422 222 C420 216 425 212 423 206" stroke="#94A3B8" stroke-width="2"
+                    stroke-linecap="round" fill="none" />
+                </g>
 
-            <!-- RGB Mechanical Keyboard on Desk -->
-            <rect x="218" y="251" width="104" height="7" rx="3" fill="#1E293B" />
-            <rect class="rgb-bar" x="222" y="249" width="96" height="2.5" rx="1" fill="#3891F9" />
+                <!-- RGB Mechanical Keyboard on Desk -->
+                <rect x="218" y="251" width="104" height="7" rx="3" fill="#1E293B" />
+                <rect class="rgb-bar" x="222" y="249" width="96" height="2.5" rx="1" fill="#3891F9" />
 
-            <!-- Person Coding (Back View Facing Monitor) -->
-            <g class="coder-person">
-              <!-- Arms Reaching Forward to Desk Keyboard -->
-              <g class="coder-arm-back">
-                <path d="M214 258 L206 244 L232 246" stroke="#111111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                <circle cx="234" cy="247" r="6" fill="#FDBA74" />
-              </g>
-              <g class="coder-arm-front">
-                <path d="M326 258 L334 244 L308 246" stroke="#111111" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-                <circle cx="306" cy="247" r="6" fill="#FDBA74" />
-              </g>
+                <!-- Person Coding (Back View Facing Monitor) -->
+                <g class="coder-person">
+                  <!-- Arms Reaching Forward to Desk Keyboard -->
+                  <g class="coder-arm-back">
+                    <path d="M214 258 L206 244 L232 246" stroke="#111111" stroke-width="16" stroke-linecap="round"
+                      stroke-linejoin="round" fill="none" />
+                    <circle cx="234" cy="247" r="6" fill="#FDBA74" />
+                  </g>
+                  <g class="coder-arm-front">
+                    <path d="M326 258 L334 244 L308 246" stroke="#111111" stroke-width="16" stroke-linecap="round"
+                      stroke-linejoin="round" fill="none" />
+                    <circle cx="306" cy="247" r="6" fill="#FDBA74" />
+                  </g>
 
-              <!-- Hoodie Shoulders & Back -->
-              <path d="M204 268 C206 232 232 222 270 222 C308 222 334 232 336 268 L332 326 L208 326 Z" fill="#3891F9" />
-              <!-- Hoodie Hood Fold (Back View) -->
-              <path d="M242 226 C252 244 288 244 298 226 C290 218 250 218 242 226 Z" fill="#262626" />
-            </g>
+                  <!-- Hoodie Shoulders & Back -->
+                  <path d="M204 268 C206 232 232 222 270 222 C308 222 334 232 336 268 L332 326 L208 326 Z"
+                    fill="#3891F9" />
+                  <!-- Hoodie Hood Fold (Back View) -->
+                  <path d="M242 226 C252 244 288 244 298 226 C290 218 250 218 242 226 Z" fill="#262626" />
+                </g>
 
-            <!-- Gaming Chair (Rear View: Racing Backrest, Blue Bolsters, Base & Wheels) -->
-            <g class="gaming-chair">
-              <!-- 5-Star Base & Wheels -->
-              <rect x="263" y="334" width="14" height="22" rx="3" fill="#334155" />
-              <path d="M270 352 L212 368 L216 373 L270 360 L324 373 L328 368 Z" fill="#1E293B" />
-              <rect x="267" y="352" width="6" height="20" fill="#1E293B" />
-              <circle cx="214" cy="373" r="5.5" fill="#0F172A" stroke="#64748B" stroke-width="1.5" />
-              <circle cx="270" cy="374" r="5.5" fill="#0F172A" stroke="#64748B" stroke-width="1.5" />
-              <circle cx="326" cy="373" r="5.5" fill="#0F172A" stroke="#64748B" stroke-width="1.5" />
+                <!-- Gaming Chair (Rear View: Racing Backrest, Blue Bolsters, Base & Wheels) -->
+                <g class="gaming-chair">
+                  <!-- 5-Star Base & Wheels -->
+                  <rect x="263" y="334" width="14" height="22" rx="3" fill="#334155" />
+                  <path d="M270 352 L212 368 L216 373 L270 360 L324 373 L328 368 Z" fill="#1E293B" />
+                  <rect x="267" y="352" width="6" height="20" fill="#1E293B" />
+                  <circle cx="214" cy="373" r="5.5" fill="#0F172A" stroke="#64748B" stroke-width="1.5" />
+                  <circle cx="270" cy="374" r="5.5" fill="#0F172A" stroke="#64748B" stroke-width="1.5" />
+                  <circle cx="326" cy="373" r="5.5" fill="#0F172A" stroke="#64748B" stroke-width="1.5" />
 
-              <!-- Armrests -->
-              <rect x="184" y="286" width="22" height="8" rx="4" fill="#1E293B" />
-              <rect x="192" y="294" width="7" height="28" fill="#334155" />
-              <rect x="334" y="286" width="22" height="8" rx="4" fill="#1E293B" />
-              <rect x="341" y="294" width="7" height="28" fill="#334155" />
+                  <!-- Armrests -->
+                  <rect x="184" y="286" width="22" height="8" rx="4" fill="#1E293B" />
+                  <rect x="192" y="294" width="7" height="28" fill="#334155" />
+                  <rect x="334" y="286" width="22" height="8" rx="4" fill="#1E293B" />
+                  <rect x="341" y="294" width="7" height="28" fill="#334155" />
 
-              <!-- Wide Racing Backrest (Rear View) -->
-              <path d="M222 214 C222 198 242 190 270 190 C298 190 318 198 318 214 L326 324 C326 334 318 340 306 340 L234 340 C222 340 214 334 214 324 Z" fill="#0F172A" stroke="#1E293B" stroke-width="2" />
-              <!-- Blue Racing Bolsters on Backrest -->
-              <path d="M224 224 L236 224 L230 326 L218 326 Z" fill="#3891F9" />
-              <path d="M304 224 L316 224 L322 326 L310 326 Z" fill="#3891F9" />
-              <!-- Center Racing Spine Accent & Headrest Strap -->
-              <rect x="256" y="200" width="28" height="12" rx="5" fill="#1E293B" stroke="#3891F9" stroke-width="1.5" />
-              <rect x="258" y="254" width="24" height="54" rx="8" fill="#1E293B" />
-              <text x="270" y="236" text-anchor="middle" fill="#3891F9" font-family="-apple-system, "SF Pro Display", sans-serif" font-size="8" font-weight="800" letter-spacing="0.14em">LABCRAFT</text>
-            </g>
+                  <!-- Wide Racing Backrest (Rear View) -->
+                  <path
+                    d="M222 214 C222 198 242 190 270 190 C298 190 318 198 318 214 L326 324 C326 334 318 340 306 340 L234 340 C222 340 214 334 214 324 Z"
+                    fill="#0F172A" stroke="#1E293B" stroke-width="2" />
+                  <!-- Blue Racing Bolsters on Backrest -->
+                  <path d="M224 224 L236 224 L230 326 L218 326 Z" fill="#3891F9" />
+                  <path d="M304 224 L316 224 L322 326 L310 326 Z" fill="#3891F9" />
+                  <!-- Center Racing Spine Accent & Headrest Strap -->
+                  <rect x="256" y="200" width="28" height="12" rx="5" fill="#1E293B" stroke="#3891F9"
+                    stroke-width="1.5" />
+                  <rect x="258" y="254" width="24" height="54" rx="8" fill="#1E293B" />
+                  <text x="270" y="236" text-anchor="middle" fill="#3891F9" font-family="-apple-system, " SF Pro
+                    Display", sans-serif" font-size="8" font-weight="800" letter-spacing="0.14em">LABCRAFT</text>
+                </g>
 
-            <!-- Back of Head & Headphones (Visible Above Chair Backrest) -->
-            <g class="coder-head">
-              <rect x="261" y="198" width="18" height="18" rx="7" fill="#FDBA74" />
-              <circle cx="270" cy="176" r="24" fill="#0F172A" />
-              <path d="M248 176 C248 156 292 156 292 176" stroke="#1E293B" stroke-width="3" fill="none" />
-              <path d="M243 176 C243 142 297 142 297 176" stroke="#334155" stroke-width="5" fill="none" stroke-linecap="round" />
-              <rect x="237" y="166" width="11" height="20" rx="5" fill="#0F172A" stroke="#3891F9" stroke-width="1.5" />
-              <rect x="292" y="166" width="11" height="20" rx="5" fill="#0F172A" stroke="#3891F9" stroke-width="1.5" />
-            </g>
+                <!-- Back of Head & Headphones (Visible Above Chair Backrest) -->
+                <g class="coder-head">
+                  <rect x="261" y="198" width="18" height="18" rx="7" fill="#FDBA74" />
+                  <circle cx="270" cy="176" r="24" fill="#0F172A" />
+                  <path d="M248 176 C248 156 292 156 292 176" stroke="#1E293B" stroke-width="3" fill="none" />
+                  <path d="M243 176 C243 142 297 142 297 176" stroke="#334155" stroke-width="5" fill="none"
+                    stroke-linecap="round" />
+                  <rect x="237" y="166" width="11" height="20" rx="5" fill="#0F172A" stroke="#3891F9"
+                    stroke-width="1.5" />
+                  <rect x="292" y="166" width="11" height="20" rx="5" fill="#0F172A" stroke="#3891F9"
+                    stroke-width="1.5" />
+                </g>
 
-            <!-- Floating Code Badge -->
-            <g class="floating-code-badge">
-              <rect x="36" y="64" width="56" height="30" rx="10" fill="#FFFFFF" stroke="#BFD9FC" stroke-width="1.5" />
-              <text x="64" y="83" text-anchor="middle" fill="#111111" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800">&lt;/&gt;</text>
-            </g>
-          </svg>
-        </div>
-        <!-- v8: 3D depth chips — HTML stickers floating at different translateZ
+                <!-- Floating Code Badge -->
+                <g class="floating-code-badge">
+                  <rect x="36" y="64" width="56" height="30" rx="10" fill="#FFFFFF" stroke="#BFD9FC"
+                    stroke-width="1.5" />
+                  <text x="64" y="83" text-anchor="middle" fill="#111111" font-family="JetBrains Mono, monospace"
+                    font-size="11.5" font-weight="800">&lt;/&gt;</text>
+                </g>
+              </svg>
+            </div>
+            <!-- v8: 3D depth chips — HTML stickers floating at different translateZ
              depths over the coder scene (see .hero-chip in style.css). -->
-        <div class="hero-chip chip-docx" style="--z:48px;--px:10px;--py:8px" aria-hidden="true"><span class="hero-chip-pill chip-yellow">.DOCX</span></div>
-        <div class="hero-chip chip-ai" style="--z:36px;--px:8px;--py:6px" aria-hidden="true"><span class="hero-chip-pill chip-blue">✦ AI</span></div>
-        <div class="hero-chip chip-code" style="--z:40px;--px:8px;--py:6px" aria-hidden="true"><span class="hero-chip-pill chip-white">{ }</span></div>
-        <div class="hero-chip chip-gemini" style="--z:28px;--px:6px;--py:5px" aria-hidden="true"><span class="hero-chip-pill chip-white">✦ Gemini</span></div>
-        <svg class="hero-blob-char" viewBox="0 0 80 78" aria-hidden="true">
-          <path d="M40 8 C60 8 72 22 72 40 C72 58 60 70 40 70 C20 70 8 58 8 40 C8 22 20 8 40 8 Z" fill="#3891F9"/>
-          <path d="M40 8 Q41 1 47 0" stroke="#3891F9" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <circle cx="48" cy="2" r="3.5" fill="#3891F9"/>
-          <ellipse class="blob-eye-w" cx="29" cy="36" rx="6.5" ry="8" fill="#ffffff"/>
-          <ellipse class="blob-eye-w" cx="51" cy="36" rx="6.5" ry="8" fill="#ffffff"/>
-          <circle class="blob-pupil" cx="30.5" cy="38" r="3" fill="#111111"/>
-          <circle class="blob-pupil" cx="52.5" cy="38" r="3" fill="#111111"/>
-          <path d="M32 52 Q40 58 48 52" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>
-        </svg>
+            <div class="hero-chip chip-docx" style="--z:48px;--px:10px;--py:8px" aria-hidden="true"><span
+                class="hero-chip-pill chip-yellow">.DOCX</span></div>
+            <div class="hero-chip chip-ai" style="--z:36px;--px:8px;--py:6px" aria-hidden="true"><span
+                class="hero-chip-pill chip-blue">✦ AI</span></div>
+            <div class="hero-chip chip-code" style="--z:40px;--px:8px;--py:6px" aria-hidden="true"><span
+                class="hero-chip-pill chip-white">{ }</span></div>
+            <div class="hero-chip chip-gemini" style="--z:28px;--px:6px;--py:5px" aria-hidden="true"><span
+                class="hero-chip-pill chip-white">✦ Gemini</span></div>
+            <svg class="hero-blob-char" viewBox="0 0 80 78" aria-hidden="true">
+              <path d="M40 8 C60 8 72 22 72 40 C72 58 60 70 40 70 C20 70 8 58 8 40 C8 22 20 8 40 8 Z" fill="#3891F9" />
+              <path d="M40 8 Q41 1 47 0" stroke="#3891F9" stroke-width="3" fill="none" stroke-linecap="round" />
+              <circle cx="48" cy="2" r="3.5" fill="#3891F9" />
+              <ellipse class="blob-eye-w" cx="29" cy="36" rx="6.5" ry="8" fill="#ffffff" />
+              <ellipse class="blob-eye-w" cx="51" cy="36" rx="6.5" ry="8" fill="#ffffff" />
+              <circle class="blob-pupil" cx="30.5" cy="38" r="3" fill="#111111" />
+              <circle class="blob-pupil" cx="52.5" cy="38" r="3" fill="#111111" />
+              <path d="M32 52 Q40 58 48 52" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="hero-bubble">Laporan rapi, sesuai template LabTIF — tanpa ribet.</div>
         </div>
-        <div class="hero-bubble">Laporan rapi, sesuai template LabTIF — tanpa ribet.</div>
       </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- Wizard + Live A4 Preview -->
-  <section id="wizard" class="workspace-section reveal">
-    <div id="workspaceGrid" class="workspace-grid">
-      <div class="wizard-card">
-        <div class="wizard-top-bar">
-          <div>
-            <h2 style="margin: 0; font-size: 20px; font-weight: 800;">Wizard Penyusunan Laporan</h2>
-            <div class="autosave-badge" id="autosaveStatus">
-              <span class="autosave-dot" aria-hidden="true"></span>
-              Auto-Save Lokal aktif
-            </div>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="resetDraft()">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-            <span>Reset Draft</span>
-          </button>
-        </div>
-
-        <!-- 5-Step Stepper with Step Icons -->
-        <div class="stepper" id="stepper">
-          <div class="step-item active" data-step="1" onclick="goToStep(1)">
-            <div class="step-num">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              <span class="step-badge-num">1</span>
-            </div>
-            <div class="step-label">Modul & Profil</div>
-          </div>
-          <div class="step-item" data-step="2" onclick="goToStep(2)">
-            <div class="step-num">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="m9 14 2 2 4-4"/></svg>
-              <span class="step-badge-num">2</span>
-            </div>
-            <div class="step-label">Pre-Test</div>
-          </div>
-          <div class="step-item" data-step="3" onclick="goToStep(3)">
-            <div class="step-num">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-              <span class="step-badge-num">3</span>
-            </div>
-            <div class="step-label">Langkah Praktikum</div>
-          </div>
-          <div class="step-item" data-step="4" onclick="goToStep(4)">
-            <div class="step-num">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 2 2 4-4"/></svg>
-              <span class="step-badge-num">4</span>
-            </div>
-            <div class="step-label">Post-Test</div>
-          </div>
-          <div class="step-item" data-step="5" onclick="goToStep(5)">
-            <div class="step-num">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span class="step-badge-num">5</span>
-            </div>
-            <div class="step-label">Review & Unduh</div>
-          </div>
-        </div>
-
-        <!-- STEP 1: Modul & Profil -->
-        <div class="wizard-step" id="step1">
-          <label class="form-label">Pilih Modul Praktikum <span class="req">*</span></label>
-          <div class="module-grid">
-            {% for mkey, mod in modules.items() %}
-            <label class="module-card {{ 'selected' if loop.first else '' }}" data-module="{{ mkey }}">
-              <input type="radio" name="moduleKey" value="{{ mkey }}" {{ 'checked' if loop.first else '' }} />
-              <div class="module-card-head">
-                <span class="module-icon icon-{{ mod.icon_color or 'blue' }}" aria-hidden="true">
-                  {% if mkey == 'kdjk' %}
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-                  {% elif mkey == 'sdata' %}
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                  {% elif mkey == 'basdat' %}
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-                  {% elif mkey == 'statistika' %}
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-                  {% else %}
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
-                  {% endif %}
-                </span>
-                <div class="module-card-title">{{ mod.short }}</div>
-              </div>
-              <div class="module-card-meta">{{ mod.meetings }} pertemuan • {{ mod.tools }}</div>
-            </label>
-            {% endfor %}
-          </div>
-
-          <div class="form-section-box">
-            <div class="form-section-head">
-              <span class="form-sec-num">01</span>
-              <span>Identitas Mahasiswa</span>
-            </div>
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label class="form-label" for="nim">NIM <span class="req">*</span></label>
-                <input class="form-control" id="nim" type="text" value="{{ user.nim or '' }}" placeholder="contoh: 2500018060" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="studentName">Nama Lengkap <span class="req">*</span></label>
-                <input class="form-control" id="studentName" type="text" value="{{ user.full_name }}" placeholder="Nama lengkap mahasiswa" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="meetingNumber">Pertemuan (1-16) <span class="req">*</span></label>
-                <input class="form-control" id="meetingNumber" type="number" min="1" max="16" value="1" />
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="className">Kelas <span class="req">*</span></label>
-                <select class="form-control" id="className">
-                  <option value="">-- Pilih Kelas --</option>
-                  <option value="A">A</option>
-                  <option value="B">B</option>
-                  <option value="C">C</option>
-                  <option value="D">D</option>
-                  <option value="E">E</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div class="form-section-box">
-            <div class="form-section-head">
-              <span class="form-sec-num">02</span>
-              <span>Materi &amp; Jadwal Praktikum</span>
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="topicTitle">Judul Materi <span class="req">*</span></label>
-              <input class="form-control" id="topicTitle" type="text" placeholder="contoh: Konfigurasi Dasar Router & Ping Jaringan" />
-            </div>
-
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label class="form-label" for="dayName">Hari (Senin-Jumat) <span class="req">*</span></label>
-                <select class="form-control" id="dayName">
-                  <option value="">-- Pilih Hari --</option>
-                  <option value="Senin">Senin</option>
-                  <option value="Selasa">Selasa</option>
-                  <option value="Rabu">Rabu</option>
-                  <option value="Kamis">Kamis</option>
-                  <option value="Jumat">Jumat</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="execDate">Tanggal Pelaksanaan <span class="req">*</span></label>
-                <input class="form-control" id="execDate" type="date" />
-              </div>
-            </div>
-
-            <div class="form-grid-2">
-              <div class="form-group">
-                <label class="form-label" for="execTime">Jam / Slot Pelaksanaan <span class="req">*</span></label>
-                <select class="form-control" id="execTime" disabled>
-                  <option value="">Pilih modul dan hari dulu</option>
-                </select>
-              </div>
-              <div class="form-group" id="pjGroup" style="display: none;">
-                <label class="form-label" for="pjAssistant">Nama PJ Asisten Praktikum <span class="req">*</span></label>
-                <input class="form-control" id="pjAssistant" type="text" placeholder="Wajib untuk Struktur Data & Statistika" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- STEP 2: Pre-Test -->
-        <div class="wizard-step" id="step2" style="display: none;">
-          <div class="toggle-row">
+    <!-- Wizard + Live A4 Preview -->
+    <section id="wizard" class="workspace-section reveal">
+      <div id="workspaceGrid" class="workspace-grid">
+        <div class="wizard-card">
+          <div class="wizard-top-bar">
             <div>
-              <div style="font-weight: 700; font-size: 14px;">Apakah ada Pre-Test?</div>
-              <div style="font-size: 12px; color: var(--text-muted);">Jika aktif, wajib unggah minimal 1 foto bukti Pre-Test.</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="hasPretest" checked />
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div id="pretestSection">
-            <div class="dropzone" id="pretestDropzone">
-              <div class="dropzone-icon" aria-hidden="true">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <h2 style="margin: 0; font-size: 20px; font-weight: 800;">Wizard Penyusunan Laporan</h2>
+              <div class="autosave-badge" id="autosaveStatus">
+                <span class="autosave-dot" aria-hidden="true"></span>
+                Auto-Save Lokal aktif
               </div>
-              <p>Seret & lepas foto Pre-Test di sini</p>
-              <span>Atau klik untuk pilih file, atau tekan <strong>Ctrl+V</strong> untuk tempel screenshot</span>
-              <input type="file" id="pretestFileInput" accept="image/*" multiple style="display: none;" />
             </div>
-
-            <div id="pretestImagesList"></div>
-
-            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('pretestFileInput').click()" style="margin-bottom: 18px;">
-              + Tambah Foto
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetDraft()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>Reset Draft</span>
             </button>
-
-            <hr style="border: none; border-top: 1px solid var(--border); margin: 16px 0;" />
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-              <strong style="font-size: 14px;">Blok Pertanyaan Pre-Test (Opsional)</strong>
-              <button type="button" class="btn btn-outline btn-sm" onclick="addPretestQA()">+ Tambah Soal</button>
-            </div>
-            <div id="pretestQAList"></div>
-          </div>
-        </div>
-
-        <!-- STEP 3: Hasil Praktikum -->
-        <div class="wizard-step" id="step3" style="display: none;">
-          <div class="dropzone" id="resultDropzone">
-            <div class="dropzone-icon" aria-hidden="true">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-            </div>
-            <p>Unggah Foto Hasil Praktikum (Gambar 2.1, 2.2, ...)</p>
-            <span>Drag & drop, pilih file, atau paste Ctrl+V langsung</span>
-            <input type="file" id="resultFileInput" accept="image/*" multiple style="display: none;" />
           </div>
 
-          <div id="resultImagesList"></div>
-
-          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('resultFileInput').click()" style="margin-bottom: 18px;">
-            + Tambah Foto Praktikum
-          </button>
-
-          <div class="form-group">
-            <label class="form-label">Kode Program (Opsional — Courier New 10pt, Spasi 1, Frame)</label>
-            <div id="codeBlocksList"></div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="addCodeBlock()">+ Tambah Kode Program</button>
+          <!-- 5-Step Stepper with Step Icons -->
+          <div class="stepper" id="stepper">
+            <div class="step-item active" data-step="1" onclick="goToStep(1)">
+              <div class="step-num">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                <span class="step-badge-num">1</span>
+              </div>
+              <div class="step-label">Modul & Profil</div>
+            </div>
+            <div class="step-item" data-step="2" onclick="goToStep(2)">
+              <div class="step-num">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                  <path d="m9 14 2 2 4-4" />
+                </svg>
+                <span class="step-badge-num">2</span>
+              </div>
+              <div class="step-label">Pre-Test</div>
+            </div>
+            <div class="step-item" data-step="3" onclick="goToStep(3)">
+              <div class="step-num">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path
+                    d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                </svg>
+                <span class="step-badge-num">3</span>
+              </div>
+              <div class="step-label">Langkah Praktikum</div>
+            </div>
+            <div class="step-item" data-step="4" onclick="goToStep(4)">
+              <div class="step-num">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <path d="m9 15 2 2 4-4" />
+                </svg>
+                <span class="step-badge-num">4</span>
+              </div>
+              <div class="step-label">Post-Test</div>
+            </div>
+            <div class="step-item" data-step="5" onclick="goToStep(5)">
+              <div class="step-num">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span class="step-badge-num">5</span>
+              </div>
+              <div class="step-label">Review & Unduh</div>
+            </div>
           </div>
 
-          <div class="ai-assistant-card" id="aiCardResult">
-            <div class="ai-assistant-head">
-              <span class="ai-sparkle-badge" aria-hidden="true">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-              </span>
-              <div style="font-weight: 800; font-size: 14.5px;">Asisten AI (Gemini API)</div>
+          <!-- STEP 1: Modul & Profil -->
+          <div class="wizard-step" id="step1">
+            <label class="form-label">Pilih Modul Praktikum <span class="req">*</span></label>
+            <div class="module-grid">
+              {% for mkey, mod in modules.items() %}
+              <label class="module-card {{ 'selected' if loop.first else '' }}" data-module="{{ mkey }}">
+                <input type="radio" name="moduleKey" value="{{ mkey }}" {{ 'checked' if loop.first else '' }} />
+                <div class="module-card-head">
+                  <span class="module-icon icon-{{ mod.icon_color or 'blue' }}" aria-hidden="true">
+                    {% if mkey == 'kdjk' %}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="2" width="20" height="8" rx="2" ry="2" />
+                      <rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
+                      <line x1="6" y1="6" x2="6.01" y2="6" />
+                      <line x1="6" y1="18" x2="6.01" y2="18" />
+                    </svg>
+                    {% elif mkey == 'sdata' %}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="16 18 22 12 16 6" />
+                      <polyline points="8 6 2 12 8 18" />
+                    </svg>
+                    {% elif mkey == 'basdat' %}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <ellipse cx="12" cy="5" rx="9" ry="3" />
+                      <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                      <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                    </svg>
+                    {% elif mkey == 'statistika' %}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <line x1="18" y1="20" x2="18" y2="10" />
+                      <line x1="12" y1="20" x2="12" y2="4" />
+                      <line x1="6" y1="20" x2="6" y2="14" />
+                    </svg>
+                    {% else %}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                      <path d="m2 17 10 5 10-5" />
+                      <path d="m2 12 10 5 10-5" />
+                    </svg>
+                    {% endif %}
+                  </span>
+                  <div class="module-card-title">{{ mod.short }}</div>
+                </div>
+                <div class="module-card-meta">{{ mod.meetings }} pertemuan • {{ mod.tools }}</div>
+              </label>
+              {% endfor %}
             </div>
-            <p style="font-size: 12.5px; color: var(--text-muted); margin: 0 0 12px;">
-              Otomatis buat <strong>Alat &amp; Bahan</strong>, <strong>Langkah Kerja</strong>, <strong>Keterangan Gambar</strong> (dari screenshot), <strong>Analisis Hasil</strong>, dan <strong>Ulasan Praktikum</strong>.
-            </p>
-            <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
-              <button type="button" class="btn btn-blue btn-sm" id="aiGenerateBtn" onclick="generateWithGeminiAI()">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-                <span>Generate dengan AI (Gemini)</span>
+
+            <div class="form-section-box">
+              <div class="form-section-head">
+                <span class="form-sec-num">01</span>
+                <span>Identitas Mahasiswa</span>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="nim">NIM <span class="req">*</span></label>
+                  <input class="form-control" id="nim" type="text" value="{{ user.nim or '' }}"
+                    placeholder="contoh: 2500018060" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="studentName">Nama Lengkap <span class="req">*</span></label>
+                  <input class="form-control" id="studentName" type="text" value="{{ user.full_name }}"
+                    placeholder="Nama lengkap mahasiswa" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="meetingNumber">Pertemuan (1-16) <span class="req">*</span></label>
+                  <input class="form-control" id="meetingNumber" type="number" min="1" max="16" value="1" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="className">Kelas <span class="req">*</span></label>
+                  <select class="form-control" id="className">
+                    <option value="">-- Pilih Kelas --</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                    <option value="E">E</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section-box">
+              <div class="form-section-head">
+                <span class="form-sec-num">02</span>
+                <span>Materi &amp; Jadwal Praktikum</span>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="topicTitle">Judul Materi <span class="req">*</span></label>
+                <input class="form-control" id="topicTitle" type="text"
+                  placeholder="contoh: Konfigurasi Dasar Router & Ping Jaringan" />
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="dayName">Hari (Senin-Jumat) <span class="req">*</span></label>
+                  <select class="form-control" id="dayName">
+                    <option value="">-- Pilih Hari --</option>
+                    <option value="Senin">Senin</option>
+                    <option value="Selasa">Selasa</option>
+                    <option value="Rabu">Rabu</option>
+                    <option value="Kamis">Kamis</option>
+                    <option value="Jumat">Jumat</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="execDate">Tanggal Pelaksanaan <span class="req">*</span></label>
+                  <input class="form-control" id="execDate" type="date" />
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="execTime">Jam / Slot Pelaksanaan <span class="req">*</span></label>
+                  <select class="form-control" id="execTime" disabled>
+                    <option value="">Pilih modul dan hari dulu</option>
+                  </select>
+                </div>
+                <div class="form-group" id="pjGroup" style="display: none;">
+                  <label class="form-label" for="pjAssistant">Nama PJ Asisten Praktikum <span
+                      class="req">*</span></label>
+                  <input class="form-control" id="pjAssistant" type="text"
+                    placeholder="Wajib untuk Struktur Data & Statistika" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 2: Pre-Test -->
+          <div class="wizard-step" id="step2" style="display: none;">
+            <div class="toggle-row">
+              <div>
+                <div style="font-weight: 700; font-size: 14px;">Apakah ada Pre-Test?</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Jika aktif, wajib unggah minimal 1 foto bukti
+                  Pre-Test.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="hasPretest" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div id="pretestSection">
+              <div class="dropzone" id="pretestDropzone">
+                <div class="dropzone-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <p>Seret & lepas foto Pre-Test di sini</p>
+                <span>Atau klik untuk pilih file, atau tekan <strong>Ctrl+V</strong> untuk tempel screenshot</span>
+                <input type="file" id="pretestFileInput" accept="image/*" multiple style="display: none;" />
+              </div>
+
+              <div id="pretestImagesList"></div>
+
+              <button type="button" class="btn btn-outline btn-sm"
+                onclick="document.getElementById('pretestFileInput').click()" style="margin-bottom: 18px;">
+                + Tambah Foto
               </button>
-              <button type="button" class="ai-key-status-pill {{ 'has-key' if user.gemini_api_key else 'no-key' }}" onclick="openProfileModal(true)">
-                {% if user.gemini_api_key %}
-                  ✓ API Key tersimpan • Ubah di Profil
-                {% else %}
-                  ⚠ Isi API Key di Profil dulu →
-                {% endif %}
-              </button>
-            </div>
-            <div class="ai-loading-status" id="aiLoadingResult">
-              <div class="ai-status-row">
-                <span class="ai-pulse-orb" aria-hidden="true"></span>
-                <span class="ai-status-text">Mengunggah foto…</span>
-                <span class="ai-status-percent">0%</span>
+
+              <hr style="border: none; border-top: 1px solid var(--border); margin: 16px 0;" />
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <strong style="font-size: 14px;">Blok Pertanyaan Pre-Test (Opsional)</strong>
+                <button type="button" class="btn btn-outline btn-sm" onclick="addPretestQA()">+ Tambah Soal</button>
               </div>
-              <div class="ai-progress-track"><div class="ai-progress-beam"></div></div>
+              <div id="pretestQAList"></div>
             </div>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="toolsMaterialsText">A. Alat dan Bahan (1 item per baris)</label>
-            <textarea class="form-control" id="toolsMaterialsText" rows="3" placeholder="Laptop / PC&#10;Dev C++"></textarea>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="workStepsText">B. Langkah Kerja (1 langkah per baris)</label>
-            <textarea class="form-control" id="workStepsText" rows="4" placeholder="Membuat program C++...&#10;Menjalankan program dan mengamati output..."></textarea>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="analysisText">D. Analisis Hasil Praktikum</label>
-            <textarea class="form-control" id="analysisText" rows="5" placeholder="Tuliskan analisis hasil program/percobaan atau generate otomatis dengan AI..."></textarea>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="reviewText">Ulasan / Refleksi Praktikum (Wajib Format Baku) <span class="req">*</span></label>
-            <textarea class="form-control" id="reviewText" rows="6" placeholder="Tuliskan analisis hasil percobaan, penjelasan perintah/sintaks, kendala & solusi, serta temuan spesifik praktikum..."></textarea>
-            <div class="form-hint" style="margin-top:6px; font-size:0.82rem; color:var(--text-muted,#6b7280);">
-              Tip Rubrik Skor 5: Muat pembelajaran, kendala, solusi, hasil, dan temuan spesifik — hindari ulasan generik.
-            </div>
-            <div class="meter-box">
-              <div class="meter-header">
-                <span id="wordCountLabel">0 kata</span>
-                <span id="completenessLabel">Kelengkapan: 0%</span>
-              </div>
-              <div class="meter-bar">
-                <div class="meter-fill" id="completenessFill"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- STEP 4: Post-Test -->
-        <div class="wizard-step" id="step4" style="display: none;">
-          <div class="toggle-row">
-            <div>
-              <div style="font-weight: 700; font-size: 14px;">Apakah ada Post-Test?</div>
-              <div style="font-size: 12px; color: var(--text-muted);">Dokumentasi hasil Post-Test akan diberi label Gambar 3.1, 3.2, dst.</div>
-            </div>
-            <label class="switch">
-              <input type="checkbox" id="hasPosttest" checked />
-              <span class="slider"></span>
-            </label>
-          </div>
-
-          <div id="posttestSection">
-            <div class="dropzone" id="posttestDropzone">
+          <!-- STEP 3: Hasil Praktikum -->
+          <div class="wizard-step" id="step3" style="display: none;">
+            <div class="dropzone" id="resultDropzone">
               <div class="dropzone-icon" aria-hidden="true">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
               </div>
-              <p>Unggah Foto Post-Test (Gambar 3.1, ...)</p>
-              <span>Drag & drop, pilih file, atau paste Ctrl+V</span>
-              <input type="file" id="posttestFileInput" accept="image/*" multiple style="display: none;" />
+              <p>Unggah Foto Hasil Praktikum (Gambar 2.1, 2.2, ...)</p>
+              <span>Drag & drop, pilih file, atau paste Ctrl+V langsung</span>
+              <input type="file" id="resultFileInput" accept="image/*" multiple style="display: none;" />
             </div>
-            <div id="posttestImagesList"></div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('posttestFileInput').click()" style="margin-bottom: 18px;">
-              + Tambah Foto Post-Test
+
+            <div id="resultImagesList"></div>
+
+            <button type="button" class="btn btn-outline btn-sm"
+              onclick="document.getElementById('resultFileInput').click()" style="margin-bottom: 18px;">
+              + Tambah Foto Praktikum
             </button>
 
             <div class="form-group">
-              <label class="form-label">Kode Program Post-Test (Opsional — Courier New 10pt, Spasi 1, Frame)</label>
-              <div id="posttestCodeBlocksList"></div>
-              <button type="button" class="btn btn-outline btn-sm" onclick="addPosttestCodeBlock()">+ Tambah Kode Program Post-Test</button>
+              <label class="form-label">Kode Program (Opsional — Courier New 10pt, Spasi 1, Frame)</label>
+              <div id="codeBlocksList"></div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="addCodeBlock()">+ Tambah Kode
+                Program</button>
             </div>
 
-            <div class="ai-assistant-card" id="aiCardPosttest">
+            <div class="ai-assistant-card" id="aiCardResult">
               <div class="ai-assistant-head">
                 <span class="ai-sparkle-badge" aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path
+                      d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                  </svg>
                 </span>
-                <div style="font-weight: 800; font-size: 14.5px;">Asisten AI Post-Test</div>
+                <div style="font-weight: 800; font-size: 14.5px;">Asisten AI (Gemini API)</div>
               </div>
               <p style="font-size: 12.5px; color: var(--text-muted); margin: 0 0 12px;">
-                Otomatis buat <strong>Keterangan Gambar Post-Test</strong> (tanpa mengubah judul), <strong>Keterangan Kode Program</strong>, dan <strong>Analisis Hasil Post-Test</strong>.
+                Otomatis buat <strong>Alat &amp; Bahan</strong>, <strong>Langkah Kerja</strong>, <strong>Keterangan
+                  Gambar</strong> (dari screenshot), <strong>Analisis Hasil</strong>, dan <strong>Ulasan
+                  Praktikum</strong>.
               </p>
-              <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
-                <button type="button" class="btn btn-blue btn-sm" id="aiPosttestBtn" onclick="generatePosttestWithGeminiAI()">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-                  <span>Generate Post-Test dengan AI</span>
+              <div
+                style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+                <button type="button" class="btn btn-blue btn-sm" id="aiGenerateBtn" onclick="generateWithGeminiAI()">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path
+                      d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                  </svg>
+                  <span>Generate dengan AI (Gemini)</span>
                 </button>
-                <button type="button" class="ai-key-status-pill {{ 'has-key' if user.gemini_api_key else 'no-key' }}" onclick="openProfileModal(true)">
+                <button type="button" class="ai-key-status-pill {{ 'has-key' if user.gemini_api_key else 'no-key' }}"
+                  onclick="openProfileModal(true)">
                   {% if user.gemini_api_key %}
-                    ✓ API Key tersimpan • Ubah di Profil
+                  ✓ API Key tersimpan • Ubah di Profil
                   {% else %}
-                    ⚠ Isi API Key di Profil dulu →
+                  ⚠ Isi API Key di Profil dulu →
                   {% endif %}
                 </button>
               </div>
-              <div class="ai-loading-status" id="aiLoadingPosttest">
+              <div class="ai-loading-status" id="aiLoadingResult">
                 <div class="ai-status-row">
                   <span class="ai-pulse-orb" aria-hidden="true"></span>
                   <span class="ai-status-text">Mengunggah foto…</span>
                   <span class="ai-status-percent">0%</span>
                 </div>
-                <div class="ai-progress-track"><div class="ai-progress-beam"></div></div>
+                <div class="ai-progress-track">
+                  <div class="ai-progress-beam"></div>
+                </div>
               </div>
             </div>
 
             <div class="form-group">
-              <label class="form-label">Blok Pertanyaan Post-Test (Opsional)</label>
-              <div id="posttestQAList"></div>
-              <button type="button" class="btn btn-outline btn-sm" onclick="addPosttestQA()">+ Tambah Soal Post-Test</button>
+              <label class="form-label" for="toolsMaterialsText">A. Alat dan Bahan (1 item per baris)</label>
+              <textarea class="form-control" id="toolsMaterialsText" rows="3"
+                placeholder="Laptop / PC&#10;Dev C++"></textarea>
             </div>
 
             <div class="form-group">
-              <label class="form-label" for="posttestAnalysisText">Analisis Hasil Post-Test (Opsional)</label>
-              <textarea class="form-control" id="posttestAnalysisText" rows="4" placeholder="Tuliskan analisis hasil Post-Test atau generate otomatis dengan AI..."></textarea>
+              <label class="form-label" for="workStepsText">B. Langkah Kerja (1 langkah per baris)</label>
+              <textarea class="form-control" id="workStepsText" rows="4"
+                placeholder="Membuat program C++...&#10;Menjalankan program dan mengamati output..."></textarea>
             </div>
+
+            <div class="form-group">
+              <label class="form-label" for="analysisText">D. Analisis Hasil Praktikum</label>
+              <textarea class="form-control" id="analysisText" rows="5"
+                placeholder="Tuliskan analisis hasil program/percobaan atau generate otomatis dengan AI..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reviewText">Ulasan / Refleksi Praktikum (Wajib Format Baku) <span
+                  class="req">*</span></label>
+              <textarea class="form-control" id="reviewText" rows="6"
+                placeholder="Tuliskan analisis hasil percobaan, penjelasan perintah/sintaks, kendala & solusi, serta temuan spesifik praktikum..."></textarea>
+              <div class="form-hint" style="margin-top:6px; font-size:0.82rem; color:var(--text-muted,#6b7280);">
+                Tip Rubrik Skor 5: Muat pembelajaran, kendala, solusi, hasil, dan temuan spesifik — hindari ulasan
+                generik.
+              </div>
+              <div class="meter-box">
+                <div class="meter-header">
+                  <span id="wordCountLabel">0 kata</span>
+                  <span id="completenessLabel">Kelengkapan: 0%</span>
+                </div>
+                <div class="meter-bar">
+                  <div class="meter-fill" id="completenessFill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 4: Post-Test -->
+          <div class="wizard-step" id="step4" style="display: none;">
+            <div class="toggle-row">
+              <div>
+                <div style="font-weight: 700; font-size: 14px;">Apakah ada Post-Test?</div>
+                <div style="font-size: 12px; color: var(--text-muted);">Dokumentasi hasil Post-Test akan diberi label
+                  Gambar 3.1, 3.2, dst.</div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="hasPosttest" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div id="posttestSection">
+              <div class="dropzone" id="posttestDropzone">
+                <div class="dropzone-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <p>Unggah Foto Post-Test (Gambar 3.1, ...)</p>
+                <span>Drag & drop, pilih file, atau paste Ctrl+V</span>
+                <input type="file" id="posttestFileInput" accept="image/*" multiple style="display: none;" />
+              </div>
+              <div id="posttestImagesList"></div>
+              <button type="button" class="btn btn-outline btn-sm"
+                onclick="document.getElementById('posttestFileInput').click()" style="margin-bottom: 18px;">
+                + Tambah Foto Post-Test
+              </button>
+
+              <div class="form-group">
+                <label class="form-label">Kode Program Post-Test (Opsional — Courier New 10pt, Spasi 1, Frame)</label>
+                <div id="posttestCodeBlocksList"></div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="addPosttestCodeBlock()">+ Tambah Kode
+                  Program Post-Test</button>
+              </div>
+
+              <div class="ai-assistant-card" id="aiCardPosttest">
+                <div class="ai-assistant-head">
+                  <span class="ai-sparkle-badge" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path
+                        d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                    </svg>
+                  </span>
+                  <div style="font-weight: 800; font-size: 14.5px;">Asisten AI Post-Test</div>
+                </div>
+                <p style="font-size: 12.5px; color: var(--text-muted); margin: 0 0 12px;">
+                  Otomatis buat <strong>Keterangan Gambar Post-Test</strong> (tanpa mengubah judul), <strong>Keterangan
+                    Kode Program</strong>, dan <strong>Analisis Hasil Post-Test</strong>.
+                </p>
+                <div
+                  style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+                  <button type="button" class="btn btn-blue btn-sm" id="aiPosttestBtn"
+                    onclick="generatePosttestWithGeminiAI()">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path
+                        d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
+                    </svg>
+                    <span>Generate Post-Test dengan AI</span>
+                  </button>
+                  <button type="button" class="ai-key-status-pill {{ 'has-key' if user.gemini_api_key else 'no-key' }}"
+                    onclick="openProfileModal(true)">
+                    {% if user.gemini_api_key %}
+                    ✓ API Key tersimpan • Ubah di Profil
+                    {% else %}
+                    ⚠ Isi API Key di Profil dulu →
+                    {% endif %}
+                  </button>
+                </div>
+                <div class="ai-loading-status" id="aiLoadingPosttest">
+                  <div class="ai-status-row">
+                    <span class="ai-pulse-orb" aria-hidden="true"></span>
+                    <span class="ai-status-text">Mengunggah foto…</span>
+                    <span class="ai-status-percent">0%</span>
+                  </div>
+                  <div class="ai-progress-track">
+                    <div class="ai-progress-beam"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">Blok Pertanyaan Post-Test (Opsional)</label>
+                <div id="posttestQAList"></div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="addPosttestQA()">+ Tambah Soal
+                  Post-Test</button>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="posttestAnalysisText">Analisis Hasil Post-Test (Opsional)</label>
+                <textarea class="form-control" id="posttestAnalysisText" rows="4"
+                  placeholder="Tuliskan analisis hasil Post-Test atau generate otomatis dengan AI..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- STEP 5: Review & Unduh -->
+          <div class="wizard-step" id="step5" style="display: none;">
+            <h3 style="margin: 0 0 12px; font-size: 16px; font-weight: 800;">Ringkasan Kelengkapan</h3>
+            <ul class="checklist" id="reviewChecklist"></ul>
+
+            <div class="filename-preview-box">
+              <div style="font-size: 12px; font-weight: 700; color: var(--color-primary-hover);">Pratinjau Nama File
+                Resmi</div>
+              <code id="officialFilenamePreview">-</code>
+            </div>
+
+            <div class="chips-row">
+              <span class="chip">Margin 3-3-3-3 cm</span>
+              <span class="chip">Calibri 11pt</span>
+              <span class="chip">4 Modul Aktif</span>
+              <span class="chip">Auto-Save Lokal</span>
+            </div>
+
+            <button type="button" class="btn btn-blue btn-block" id="generateBtn" onclick="generateDocx()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Generate Laporan Resmi (.DOCX)</span>
+            </button>
+
+            <div id="successCard" class="success-card" style="display: none;">
+              <h3>Laporan Berhasil Dibuat!</h3>
+              <p style="margin: 0 0 12px; font-size: 14px;">
+                File <strong id="generatedFilenameText"></strong> siap diunduh.
+              </p>
+              <a id="downloadDocxLink" href="#" class="btn btn-green" style="margin-bottom: 12px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="7 10 12 15 17 10" />
+                  <line x1="12" y1="15" x2="12" y2="3" />
+                </svg>
+                <span>Unduh File .DOCX</span>
+              </a>
+              <div
+                style="font-size: 13px; color: #065f46; background: #fff; padding: 12px; border-radius: 8px; border: 1px solid #a7f3d0;">
+                <strong>Panduan Pengumpulan:</strong>
+                <ol style="margin: 6px 0 0; padding-left: 18px;">
+                  <li>Buka file <code>.docx</code> di Microsoft Word / LibreOffice untuk pengecekan akhir.</li>
+                  <li>Simpan / Export ke format <strong>PDF</strong> (<em>Save As → PDF</em>).</li>
+                  <li>Kumpulkan file PDF melalui portal praktikum resmi LabTIF UAD sebelum tenggat.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <!-- Wizard Navigation -->
+          <div class="wizard-nav">
+            <button type="button" class="btn btn-outline" id="prevBtn" onclick="prevStep()"
+              style="visibility: hidden;">← Sebelumnya</button>
+            <span style="font-size: 13px; color: var(--text-muted); font-weight: 700;" id="stepCounter">Langkah 1 dari
+              5</span>
+            <button type="button" class="btn btn-blue" id="nextBtn" onclick="nextStep()">Lanjut →</button>
           </div>
         </div>
 
-        <!-- STEP 5: Review & Unduh -->
-        <div class="wizard-step" id="step5" style="display: none;">
-          <h3 style="margin: 0 0 12px; font-size: 16px; font-weight: 800;">Ringkasan Kelengkapan</h3>
-          <ul class="checklist" id="reviewChecklist"></ul>
-
-          <div class="filename-preview-box">
-            <div style="font-size: 12px; font-weight: 700; color: var(--color-primary-hover);">Pratinjau Nama File Resmi</div>
-            <code id="officialFilenamePreview">-</code>
+        <!-- Live A4 Preview -->
+        <aside class="preview-panel" id="previewPanel">
+          <div class="preview-header">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span class="live-sync-dot" aria-hidden="true"></span>
+              <strong style="font-size: 14px;">Pratinjau A4 Langsung</strong>
+            </div>
+            <span class="chip" style="padding: 3px 9px; font-size: 11px;">Calibri 11pt • 1.5</span>
           </div>
+          <div class="a4-sheet" id="a4PreviewSheet"></div>
+        </aside>
+      </div>
+    </section>
 
-          <div class="chips-row">
-            <span class="chip">Margin 3-3-3-3 cm</span>
-            <span class="chip">Calibri 11pt</span>
-            <span class="chip">4 Modul Aktif</span>
-            <span class="chip">Auto-Save Lokal</span>
+    <!-- v7 marquee ticker strip -->
+    <div class="ticker-strip" role="presentation">
+      <div class="ticker-track">
+        <span class="ticker-chunk">LAPORAN RAPI &#10022; AI GEMINI &#10022; TEMPLATE LABTIF &#10022; 4 MODUL &#10022; 51
+          PERTEMUAN &#10022;&nbsp;</span>
+        <span class="ticker-chunk" aria-hidden="true">LAPORAN RAPI &#10022; AI GEMINI &#10022; TEMPLATE LABTIF &#10022;
+          4 MODUL &#10022; 51 PERTEMUAN &#10022;&nbsp;</span>
+      </div>
+    </div>
+
+    <!-- Katalog Modul -->
+    <section id="katalog" class="content-section reveal">
+      <div class="catalog-blue-card">
+        <span class="catalog-sticker" aria-hidden="true">Pilih modulmu &#10022;</span>
+        <span class="cat-spark s1" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffd400">
+            <path d="M12 2c1 5 5 9 10 10-5 1-9 5-10 10-1-5-5-9-10-10 5-1 9-5 10-10Z" />
+          </svg></span>
+        <span class="cat-spark s2" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="#ffffff">
+            <path d="M12 2c1 5 5 9 10 10-5 1-9 5-10 10-1-5-5-9-10-10 5-1 9-5 10-10Z" />
+          </svg></span>
+        <span class="cat-spark s3" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="#ffd400">
+            <path d="M12 2c1 5 5 9 10 10-5 1-9 5-10 10-1-5-5-9-10-10 5-1 9-5 10-10Z" />
+          </svg></span>
+        <span class="cat-spark s4" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff">
+            <path d="M12 2c1 5 5 9 10 10-5 1-9 5-10 10-1-5-5-9-10-10 5-1 9-5 10-10Z" />
+          </svg></span>
+        <span class="cat-spark s5" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="#ffd400">
+            <path d="M12 2c1 5 5 9 10 10-5 1-9 5-10 10-1-5-5-9-10-10 5-1 9-5 10-10Z" />
+          </svg></span>
+        <h2 class="section-title">Katalog Modul <span class="catalog-count-pill">{{ modules | length }} modul</span>
+        </h2>
+        <p class="section-sub">Aturan penamaan file dan standar struktur disesuaikan otomatis per modul.</p>
+        {% set use_marquee = (modules | length) > 4 %}
+        <div class="{{ 'catalog-marquee' if use_marquee else '' }}">
+          <div class="{{ 'catalog-track' if use_marquee else 'cards-grid-4' }}">
+            {% for mkey, mod in modules.items() %}
+            <div class="info-card" data-module="{{ mkey }}" role="button" tabindex="0"
+              onclick="document.querySelector('.module-card[data-module=\'{{ mkey }}\'] input[type=radio]').click(); document.getElementById('wizard').scrollIntoView({behavior:'smooth'});"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+              <span class="info-clip" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="m21 12.5-8.5 8.5a5.5 5.5 0 0 1-7.78-7.78l8.5-8.5a3.67 3.67 0 0 1 5.19 5.19l-8.5 8.5a1.83 1.83 0 0 1-2.59-2.59l7.78-7.78" />
+                </svg></span>
+              <div class="card-icon-badge icon-{{ mod.icon_color or 'blue' }}" aria-hidden="true">
+                {% if mkey == 'kdjk' %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="2" width="20" height="8" rx="2" ry="2" />
+                  <rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
+                  <line x1="6" y1="6" x2="6.01" y2="6" />
+                  <line x1="6" y1="18" x2="6.01" y2="18" />
+                </svg>
+                {% elif mkey == 'sdata' %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+                {% elif mkey == 'basdat' %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <ellipse cx="12" cy="5" rx="9" ry="3" />
+                  <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                  <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                </svg>
+                {% elif mkey == 'statistika' %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10" />
+                  <line x1="12" y1="20" x2="12" y2="4" />
+                  <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
+                {% else %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                  <path d="m2 17 10 5 10-5" />
+                  <path d="m2 12 10 5 10-5" />
+                </svg>
+                {% endif %}
+              </div>
+              <h3>{{ mod.short }}</h3>
+              <p>{{ mod.meetings }} Pertemuan • {{ mod.tools }}{% if mod.needs_pj %} • Wajib PJ{% endif %}</p>
+              <span class="info-meet-pill">{{ mod.meetings }} pertemuan</span>
+            </div>
+            {% endfor %}
+            {% if use_marquee %}
+            {% for mkey, mod in modules.items() %}
+            <div class="info-card" data-module="{{ mkey }}" aria-hidden="true"
+              onclick="document.querySelector('.module-card[data-module=\'{{ mkey }}\'] input[type=radio]').click(); document.getElementById('wizard').scrollIntoView({behavior:'smooth'});"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
+              <span class="info-clip" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path
+                    d="m21 12.5-8.5 8.5a5.5 5.5 0 0 1-7.78-7.78l8.5-8.5a3.67 3.67 0 0 1 5.19 5.19l-8.5 8.5a1.83 1.83 0 0 1-2.59-2.59l7.78-7.78" />
+                </svg></span>
+              <div class="card-icon-badge icon-{{ mod.icon_color or 'blue' }}">
+                {% if mkey == 'kdjk' %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="2" width="20" height="8" rx="2" ry="2" />
+                  <rect x="2" y="14" width="20" height="8" rx="2" ry="2" />
+                  <line x1="6" y1="6" x2="6.01" y2="6" />
+                  <line x1="6" y1="18" x2="6.01" y2="18" />
+                </svg>
+                {% elif mkey == 'sdata' %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+                {% elif mkey == 'basdat' %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <ellipse cx="12" cy="5" rx="9" ry="3" />
+                  <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                  <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                </svg>
+                {% elif mkey == 'statistika' %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="20" x2="18" y2="10" />
+                  <line x1="12" y1="20" x2="12" y2="4" />
+                  <line x1="6" y1="20" x2="6" y2="14" />
+                </svg>
+                {% else %}
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
+                  <path d="m2 17 10 5 10-5" />
+                  <path d="m2 12 10 5 10-5" />
+                </svg>
+                {% endif %}
+              </div>
+              <h3>{{ mod.short }}</h3>
+              <p>{{ mod.meetings }} Pertemuan • {{ mod.tools }}{% if mod.needs_pj %} • Wajib PJ{% endif %}</p>
+              <span class="info-meet-pill">{{ mod.meetings }} pertemuan</span>
+            </div>
+            {% endfor %}
+            {% endif %}
           </div>
+        </div>
+      </div>
+    </section>
 
-          <button type="button" class="btn btn-blue btn-block" id="generateBtn" onclick="generateDocx()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>Generate Laporan Resmi (.DOCX)</span>
-          </button>
+    <!-- Standar Format (2x2 Architectural Spec Grid) -->
+    <section id="standar" class="content-section reveal">
+      <h2 class="section-title">Standar Format Baku 2026</h2>
+      <p class="section-sub">Setiap dokumen .docx memenuhi ketentuan tata tulis LabTIF Universitas Ahmad Dahlan.</p>
+      <div class="specs-bento">
+        <div class="spec-card spec-wide">
+          <span class="spec-index">01</span>
+          <div>
+            <h3>Kertas &amp; Margin</h3>
+            <p>A4 Portrait dengan margin 3 cm pada sisi atas, bawah, kiri, dan kanan secara presisi.</p>
+          </div>
+        </div>
+        <div class="spec-card">
+          <span class="spec-index">02</span>
+          <div>
+            <h3>Tipografi &amp; Spasi</h3>
+            <p>Calibri 11pt (spasi 1.5, justified), Courier New 10pt berframe untuk kode, dan istilah asing otomatis
+              miring.</p>
+          </div>
+        </div>
+        <div class="spec-card">
+          <span class="spec-index">03</span>
+          <div>
+            <h3>Struktur Baku &amp; Rubrik</h3>
+            <p>Cover resmi UAD 2026, Pre Test, Hasil Praktikum, Ulasan/Refleksi, Post Test, serta caption Capital Each
+              Words.</p>
+          </div>
+        </div>
+        <div class="spec-card">
+          <span class="spec-index">04</span>
+          <div>
+            <h3>Kompresi &amp; Penomoran Gambar</h3>
+            <p>Gambar diberi nomor otomatis (Gambar 2.1, 3.1, ...) dengan prefix <code>Ket :</code> dan dikompresi agar
+              ukuran file ringan.</p>
+          </div>
+        </div>
+        <div class="spec-card spec-deco" aria-hidden="true">
+          <span class="spec-deco-mark">&#10022;</span>
+          <span class="spec-deco-label">Format Baku 2026</span>
+        </div>
+      </div>
+    </section>
 
-          <div id="successCard" class="success-card" style="display: none;">
-            <h3>Laporan Berhasil Dibuat!</h3>
-            <p style="margin: 0 0 12px; font-size: 14px;">
-              File <strong id="generatedFilenameText"></strong> siap diunduh.
+    <!-- Riwayat Laporan with Pagination -->
+    <section id="riwayat" class="content-section reveal">
+      <h2 class="section-title">Riwayat Laporan Anda</h2>
+      <p class="section-sub">Laporan yang pernah Anda generate tersimpan dan dapat diunduh ulang kapan saja.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Modul</th>
+              <th>Pertemuan</th>
+              <th>Judul Materi</th>
+              <th>Nama File</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--text-muted);">Memuat riwayat...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="historyPagination" class="pagination-bar"></div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="content-section reveal">
+      <h2 class="section-title">Pertanyaan Umum (FAQ)</h2>
+      <p class="section-sub">Jawaban cepat seputar penggunaan LabCraft.</p>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Apakah file .docx bisa langsung dikumpulkan ke link pengumpulan laporan?</summary>
+          <p>Sebaiknya periksa terlebih dahulu hasil .docx di Word, lalu simpan sebagai PDF sesuai ketentuan portal
+            praktikum asisten masing-masing.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Bagaimana jika halaman tertutup sebelum selesai?</summary>
+          <p>LabCraft menyimpan draft secara otomatis di local storage perangkat Anda, sehingga isian Anda akan
+            dipulihkan saat halaman dibuka kembali.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Kenapa modul Struktur Data dan Statistika meminta Nama PJ Asisten?</summary>
+          <p>Sesuai aturan penamaan file kedua modul tersebut, nama PJ Asisten serta jadwal slot disematkan langsung ke
+            dalam nama file resmi.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Apakah saya harus mengisi Gemini API Key secara manual?</summary>
+          <p>Jika server sudah dikonfigurasi dengan <code>GEMINI_API_KEY</code>, kolom API Key boleh dikosongkan dan
+            tombol Generate AI tetap bisa langsung digunakan.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Apakah screenshot bisa langsung di-paste tanpa disimpan dulu?</summary>
+          <p>Bisa. Cukup ambil screenshot (PrintScreen/Snipping Tool), lalu tekan <strong>Ctrl+V</strong> di halaman
+            Step 2, Step 3, atau Step 4 untuk langsung menempelkannya.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Bagaimana cara mengganti username atau kata sandi akun?</summary>
+          <p>Klik foto profil Anda di pojok kanan atas navbar untuk membuka menu akun.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Pengembang -->
+    <section id="pengembang" class="content-section reveal">
+      <div class="pengembang-card">
+        <div class="pengembang-head">
+          <div class="pengembang-label">— Tim Pengembang —</div>
+          <h2 class="pengembang-title">Dari LabTIF, untuk <span class="marker-hl">LabTIF</span>.</h2>
+          <p class="pengembang-sub">LabCraft dibuat oleh mahasiswa Informatika UAD untuk teman-teman LabTIF.</p>
+        </div>
+        <div class="dev-card">
+          <div class="dev-photo-wrap">
+            <img src="{{ url_for('static', filename='img/developer.webp') }}" alt="Andi Mardiansa — Pengembang LabCraft"
+              class="dev-photo" width="220" height="342" loading="lazy" decoding="async" />
+          </div>
+          <div class="dev-info">
+            <div class="dev-eyebrow">Creator dan maintainer LabTIF UAD</div>
+            <h2 style="margin: 0 0 10px; font-weight: 800; font-size: 24px;">Andi Mardiansa</h2>
+            <p style="margin: 0 0 18px; color: var(--text-muted); font-size: 14.5px; line-height: 1.65;">
+              Dikembangkan untuk membantu mahasiswa Informatika dalam menyusun laporan praktikum secara cepat, rapi, dan
+              konsisten di lingkungan Laboratorium Teknik Informatika (LabTIF) Universitas Ahmad Dahlan.
             </p>
-            <a id="downloadDocxLink" href="#" class="btn btn-green" style="margin-bottom: 12px;">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Unduh File .DOCX</span>
-            </a>
-            <div style="font-size: 13px; color: #065f46; background: #fff; padding: 12px; border-radius: 8px; border: 1px solid #a7f3d0;">
-              <strong>Panduan Pengumpulan:</strong>
-              <ol style="margin: 6px 0 0; padding-left: 18px;">
-                <li>Buka file <code>.docx</code> di Microsoft Word / LibreOffice untuk pengecekan akhir.</li>
-                <li>Simpan / Export ke format <strong>PDF</strong> (<em>Save As → PDF</em>).</li>
-                <li>Kumpulkan file PDF melalui portal praktikum resmi LabTIF UAD sebelum tenggat.</li>
-              </ol>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px;">
+              <a href="https://github.com/AndiMardiansa" target="_blank" rel="noopener" class="btn btn-blue btn-sm">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" />
+                </svg>
+                <span>GitHub @AndiMardiansa</span>
+              </a>
+              <a href="https://mardiansa.my.id" target="_blank" rel="noopener" class="btn btn-blue btn-sm">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M2 12h20" />
+                  <path
+                    d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                </svg>
+                <span>Portfolio</span>
+              </a>
+            </div>
+            <div class="chips-row" style="margin-bottom: 0;">
+              <span class="chip">LabTIF UAD</span>
+              <span class="chip">Python + Flask</span>
+              <span class="chip">python-docx</span>
+              <span class="chip">Gemini AI</span>
+              <span class="chip">SQLite</span>
             </div>
           </div>
         </div>
-
-        <!-- Wizard Navigation -->
-        <div class="wizard-nav">
-          <button type="button" class="btn btn-outline" id="prevBtn" onclick="prevStep()" style="visibility: hidden;">← Sebelumnya</button>
-          <span style="font-size: 13px; color: var(--text-muted); font-weight: 700;" id="stepCounter">Langkah 1 dari 5</span>
-          <button type="button" class="btn btn-blue" id="nextBtn" onclick="nextStep()">Lanjut →</button>
-        </div>
       </div>
+    </section>
 
-      <!-- Live A4 Preview -->
-      <aside class="preview-panel" id="previewPanel">
-        <div class="preview-header">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span class="live-sync-dot" aria-hidden="true"></span>
-            <strong style="font-size: 14px;">Pratinjau A4 Langsung</strong>
-          </div>
-          <span class="chip" style="padding: 3px 9px; font-size: 11px;">Calibri 11pt • 1.5</span>
-        </div>
-        <div class="a4-sheet" id="a4PreviewSheet"></div>
-      </aside>
-    </div>
-  </section>
-
-  <!-- v7 marquee ticker strip -->
-  <div class="ticker-strip" role="presentation">
-    <div class="ticker-track">
-      <span class="ticker-chunk">LAPORAN RAPI &#10022; AI GEMINI &#10022; TEMPLATE LABTIF &#10022; 4 MODUL &#10022; 51 PERTEMUAN &#10022;&nbsp;</span>
-      <span class="ticker-chunk" aria-hidden="true">LAPORAN RAPI &#10022; AI GEMINI &#10022; TEMPLATE LABTIF &#10022; 4 MODUL &#10022; 51 PERTEMUAN &#10022;&nbsp;</span>
-    </div>
-  </div>
-
-  <!-- Katalog Modul -->
-  <section id="katalog" class="content-section reveal">
-    <div class="catalog-blue-card">
-      <span class="catalog-sticker" aria-hidden="true">Pilih modulmu &#10022;</span>
-      <span class="cat-spark s1" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="#ffd400"><path d="M12 2c1 5 5 9 10 10-5 1-9 5-10 10-1-5-5-9-10-10 5-1 9-5 10-10Z"/></svg></span>
-      <span class="cat-spark s2" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 2c1 5 5 9 10 10-5 1-9 5-10 10-1-5-5-9-10-10 5-1 9-5 10-10Z"/></svg></span>
-      <span class="cat-spark s3" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="#ffd400"><path d="M12 2c1 5 5 9 10 10-5 1-9 5-10 10-1-5-5-9-10-10 5-1 9-5 10-10Z"/></svg></span>
-      <span class="cat-spark s4" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff"><path d="M12 2c1 5 5 9 10 10-5 1-9 5-10 10-1-5-5-9-10-10 5-1 9-5 10-10Z"/></svg></span>
-      <span class="cat-spark s5" aria-hidden="true"><svg width="10" height="10" viewBox="0 0 24 24" fill="#ffd400"><path d="M12 2c1 5 5 9 10 10-5 1-9 5-10 10-1-5-5-9-10-10 5-1 9-5 10-10Z"/></svg></span>
-    <h2 class="section-title">Katalog Modul <span class="catalog-count-pill">{{ modules | length }} modul</span></h2>
-    <p class="section-sub">Aturan penamaan file dan standar struktur disesuaikan otomatis per modul.</p>
-    {% set use_marquee = (modules | length) > 4 %}
-    <div class="{{ 'catalog-marquee' if use_marquee else '' }}">
-      <div class="{{ 'catalog-track' if use_marquee else 'cards-grid-4' }}">
-        {% for mkey, mod in modules.items() %}
-        <div class="info-card" data-module="{{ mkey }}" role="button" tabindex="0" onclick="document.querySelector('.module-card[data-module=\'{{ mkey }}\'] input[type=radio]').click(); document.getElementById('wizard').scrollIntoView({behavior:'smooth'});" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
-          <span class="info-clip" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 12.5-8.5 8.5a5.5 5.5 0 0 1-7.78-7.78l8.5-8.5a3.67 3.67 0 0 1 5.19 5.19l-8.5 8.5a1.83 1.83 0 0 1-2.59-2.59l7.78-7.78"/></svg></span>
-          <div class="card-icon-badge icon-{{ mod.icon_color or 'blue' }}" aria-hidden="true">
-            {% if mkey == 'kdjk' %}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-            {% elif mkey == 'sdata' %}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            {% elif mkey == 'basdat' %}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-            {% elif mkey == 'statistika' %}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            {% else %}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
-            {% endif %}
-          </div>
-          <h3>{{ mod.short }}</h3>
-          <p>{{ mod.meetings }} Pertemuan • {{ mod.tools }}{% if mod.needs_pj %} • Wajib PJ{% endif %}</p>
-          <span class="info-meet-pill">{{ mod.meetings }} pertemuan</span>
-        </div>
-        {% endfor %}
-        {% if use_marquee %}
-        {% for mkey, mod in modules.items() %}
-        <div class="info-card" data-module="{{ mkey }}" aria-hidden="true" onclick="document.querySelector('.module-card[data-module=\'{{ mkey }}\'] input[type=radio]').click(); document.getElementById('wizard').scrollIntoView({behavior:'smooth'});" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}">
-          <span class="info-clip" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 12.5-8.5 8.5a5.5 5.5 0 0 1-7.78-7.78l8.5-8.5a3.67 3.67 0 0 1 5.19 5.19l-8.5 8.5a1.83 1.83 0 0 1-2.59-2.59l7.78-7.78"/></svg></span>
-          <div class="card-icon-badge icon-{{ mod.icon_color or 'blue' }}">
-            {% if mkey == 'kdjk' %}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
-            {% elif mkey == 'sdata' %}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-            {% elif mkey == 'basdat' %}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-            {% elif mkey == 'statistika' %}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            {% else %}
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
-            {% endif %}
-          </div>
-          <h3>{{ mod.short }}</h3>
-          <p>{{ mod.meetings }} Pertemuan • {{ mod.tools }}{% if mod.needs_pj %} • Wajib PJ{% endif %}</p>
-          <span class="info-meet-pill">{{ mod.meetings }} pertemuan</span>
-        </div>
-        {% endfor %}
-        {% endif %}
+    <footer class="site-footer">
+      <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-bottom: 8px;">
+        <a href="{{ url_for('privacy') }}">Kebijakan privasi</a>
+        <a href="{{ url_for('terms') }}">Ketentuan penggunaan</a>
+        <a href="{{ url_for('about_account') }}">Tentang LabCraft Account</a>
+        <!-- <a href="{{ url_for('admin_page') }}">Admin</a> -->
       </div>
-    </div>
-    </div>
-  </section>
-
-  <!-- Standar Format (2x2 Architectural Spec Grid) -->
-  <section id="standar" class="content-section reveal">
-    <h2 class="section-title">Standar Format Baku 2026</h2>
-    <p class="section-sub">Setiap dokumen .docx memenuhi ketentuan tata tulis LabTIF Universitas Ahmad Dahlan.</p>
-    <div class="specs-bento">
-      <div class="spec-card spec-wide">
-        <span class="spec-index">01</span>
-        <div>
-          <h3>Kertas &amp; Margin</h3>
-          <p>A4 Portrait dengan margin 3 cm pada sisi atas, bawah, kiri, dan kanan secara presisi.</p>
-        </div>
-      </div>
-      <div class="spec-card">
-        <span class="spec-index">02</span>
-        <div>
-          <h3>Tipografi &amp; Spasi</h3>
-          <p>Calibri 11pt (spasi 1.5, justified), Courier New 10pt berframe untuk kode, dan istilah asing otomatis miring.</p>
-        </div>
-      </div>
-      <div class="spec-card">
-        <span class="spec-index">03</span>
-        <div>
-          <h3>Struktur Baku &amp; Rubrik</h3>
-          <p>Cover resmi UAD 2026, Pre Test, Hasil Praktikum, Ulasan/Refleksi, Post Test, serta caption Capital Each Words.</p>
-        </div>
-      </div>
-      <div class="spec-card">
-        <span class="spec-index">04</span>
-        <div>
-          <h3>Kompresi &amp; Penomoran Gambar</h3>
-          <p>Gambar diberi nomor otomatis (Gambar 2.1, 3.1, ...) dengan prefix <code>Ket :</code> dan dikompresi agar ukuran file ringan.</p>
-        </div>
-      </div>
-      <div class="spec-card spec-deco" aria-hidden="true">
-        <span class="spec-deco-mark">&#10022;</span>
-        <span class="spec-deco-label">Format Baku 2026</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- Riwayat Laporan with Pagination -->
-  <section id="riwayat" class="content-section reveal">
-    <h2 class="section-title">Riwayat Laporan Anda</h2>
-    <p class="section-sub">Laporan yang pernah Anda generate tersimpan dan dapat diunduh ulang kapan saja.</p>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Tanggal</th>
-            <th>Modul</th>
-            <th>Pertemuan</th>
-            <th>Judul Materi</th>
-            <th>Nama File</th>
-            <th>Aksi</th>
-          </tr>
-        </thead>
-        <tbody id="historyTableBody">
-          <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Memuat riwayat...</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div id="historyPagination" class="pagination-bar"></div>
-  </section>
-
-  <!-- FAQ -->
-  <section id="faq" class="content-section reveal">
-    <h2 class="section-title">Pertanyaan Umum (FAQ)</h2>
-    <p class="section-sub">Jawaban cepat seputar penggunaan LabCraft.</p>
-    <div class="faq-list">
-      <details class="faq-item" open>
-        <summary>Apakah file .docx bisa langsung dikumpulkan ke portal?</summary>
-        <p>Sebaiknya periksa terlebih dahulu hasil .docx di Word, lalu simpan sebagai PDF sesuai ketentuan portal praktikum asisten masing-masing.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Bagaimana jika halaman tertutup sebelum selesai?</summary>
-        <p>LabCraft menyimpan draft secara otomatis di local storage perangkat Anda, sehingga isian Anda akan dipulihkan saat halaman dibuka kembali.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Kenapa modul Struktur Data dan Statistika meminta Nama PJ Asisten?</summary>
-        <p>Sesuai aturan penamaan file kedua modul tersebut, nama PJ Asisten serta jadwal slot disematkan langsung ke dalam nama file resmi.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Apakah saya harus mengisi Gemini API Key secara manual?</summary>
-        <p>Jika server sudah dikonfigurasi dengan <code>GEMINI_API_KEY</code>, kolom API Key boleh dikosongkan dan tombol Generate AI tetap bisa langsung digunakan.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Apakah screenshot bisa langsung di-paste tanpa disimpan dulu?</summary>
-        <p>Bisa. Cukup ambil screenshot (PrintScreen/Snipping Tool), lalu tekan <strong>Ctrl+V</strong> di halaman Step 2, Step 3, atau Step 4 untuk langsung menempelkannya.</p>
-      </details>
-      <details class="faq-item">
-        <summary>Bagaimana cara mengganti username atau kata sandi akun?</summary>
-        <p>Klik foto profil Anda di pojok kanan atas navbar untuk membuka menu akun.</p>
-      </details>
-    </div>
-  </section>
-
-  <!-- Pengembang -->
-  <section id="pengembang" class="content-section reveal">
-    <div class="pengembang-card">
-    <div class="pengembang-head">
-      <div class="pengembang-label">— Tim Pengembang —</div>
-      <h2 class="pengembang-title">Dari LabTIF, untuk <span class="marker-hl">LabTIF</span>.</h2>
-      <p class="pengembang-sub">LabCraft dibuat oleh mahasiswa Informatika UAD untuk teman-teman LabTIF.</p>
-    </div>
-    <div class="dev-card">
-      <div class="dev-photo-wrap">
-        <img src="{{ url_for('static', filename='img/developer.webp') }}" alt="Andi Mardiansa — Pengembang LabCraft" class="dev-photo" width="220" height="342" loading="lazy" decoding="async" />
-      </div>
-      <div class="dev-info">
-        <div class="dev-eyebrow">Creator dan maintainer LabTIF UAD</div>
-        <h2 style="margin: 0 0 10px; font-weight: 800; font-size: 24px;">Andi Mardiansa</h2>
-        <p style="margin: 0 0 18px; color: var(--text-muted); font-size: 14.5px; line-height: 1.65;">
-          Dikembangkan untuk membantu mahasiswa Informatika dalam menyusun laporan praktikum secara cepat, rapi, dan konsisten di lingkungan Laboratorium Teknik Informatika (LabTIF) Universitas Ahmad Dahlan.
-        </p>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 18px;">
-          <a href="https://github.com/AndiMardiansa" target="_blank" rel="noopener" class="btn btn-blue btn-sm">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-            <span>GitHub @AndiMardiansa</span>
-          </a>
-          <a href="https://mardiansa.my.id" target="_blank" rel="noopener" class="btn btn-blue btn-sm">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-            <span>Portfolio</span>
-          </a>
-        </div>
-        <div class="chips-row" style="margin-bottom: 0;">
-          <span class="chip">LabTIF UAD</span>
-          <span class="chip">Python + Flask</span>
-          <span class="chip">python-docx</span>
-          <span class="chip">Gemini AI</span>
-          <span class="chip">SQLite</span>
-        </div>
-      </div>
-    </div>
-    </div>
-  </section>
-
-  <footer class="site-footer">
-    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-bottom: 8px;">
-      <a href="{{ url_for('privacy') }}">Kebijakan privasi</a>
-      <a href="{{ url_for('terms') }}">Ketentuan penggunaan</a>
-      <a href="{{ url_for('about_account') }}">Tentang LabCraft Account</a>
-      <!-- <a href="{{ url_for('admin_page') }}">Admin</a> -->
-    </div>
-    <div>©2026 LabTIF Universitas Ahmad Dahlan</div>
-  </footer>
+      <div>©2026 LabTIF Universitas Ahmad Dahlan</div>
+    </footer>
 
   </div><!-- /.page-sheet -->
 
   <!-- Profile & Account Modal -->
   <div class="modal-backdrop" id="profileModal" onclick="if (event.target === this) closeProfileModal()">
     <div class="modal-box" style="text-align: left;">
-      <div class="modal-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+      <div class="modal-head"
+        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
         <div style="display: flex; align-items: center; gap: 10px;">
-          <span class="user-avatar" style="width: 34px; height: 34px; font-size: 14px;" id="profileModalAvatar">{{ (user.full_name or user.username)[0]|upper }}</span>
+          <span class="user-avatar" style="width: 34px; height: 34px; font-size: 14px;" id="profileModalAvatar">{{
+            (user.full_name or user.username)[0]|upper }}</span>
           <div>
             <h3 style="margin: 0; font-size: 16px; font-weight: 800;">Pengaturan Profil</h3>
             <div style="font-size: 12px; color: var(--text-muted);">Ubah nama, username, atau kata sandi</div>
@@ -992,20 +1360,29 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="profNim">NIM</label>
-          <input class="form-control" id="profNim" type="text" value="{{ user.nim or '' }}" placeholder="contoh: 2500018060" />
+          <input class="form-control" id="profNim" type="text" value="{{ user.nim or '' }}"
+            placeholder="contoh: 2500018060" />
         </div>
       </div>
       <div class="form-group">
         <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
           <label class="form-label" for="profGeminiKey" style="margin-bottom: 0;">Gemini API Key</label>
-          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="font-size: 12px; font-weight: 700; color: var(--color-primary);">
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener"
+            style="font-size: 12px; font-weight: 700; color: var(--color-primary);">
             Dapatkan API Key Gemini ↗
           </a>
         </div>
         <div class="input-wrap">
-          <input class="form-control" id="profGeminiKey" name="gemini_api_key_field" type="password" autocomplete="new-password" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" value="{{ user.gemini_api_key or '' }}" placeholder="AIza... (tersimpan per akun Anda)" style="padding-right: 42px;" />
-          <button type="button" class="password-toggle" onclick="toggleProfGeminiKey(this)" aria-label="Tampilkan atau sembunyikan API Key">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          <input class="form-control" id="profGeminiKey" name="gemini_api_key_field" type="password"
+            autocomplete="new-password" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')"
+            value="{{ user.gemini_api_key or '' }}" placeholder="AIza... (tersimpan per akun Anda)"
+            style="padding-right: 42px;" />
+          <button type="button" class="password-toggle" onclick="toggleProfGeminiKey(this)"
+            aria-label="Tampilkan atau sembunyikan API Key">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
           </button>
         </div>
         <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
@@ -1013,16 +1390,22 @@
         </div>
       </div>
       <hr style="border: none; border-top: 1px solid var(--border); margin: 14px 0;" />
-      <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px;">Ganti Kata Sandi (Opsional — kosongkan jika tidak ingin mengubah)</div>
+      <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px;">Ganti Kata Sandi
+        (Opsional — kosongkan jika tidak ingin mengubah)</div>
       <div class="form-group">
         <label class="form-label" for="profCurrentPassword">Kata Sandi Saat Ini</label>
-        <input class="form-control" id="profCurrentPassword" name="prof_current_pw_field" type="password" autocomplete="new-password" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" placeholder="Wajib diisi jika mengganti kata sandi" />
+        <input class="form-control" id="profCurrentPassword" name="prof_current_pw_field" type="password"
+          autocomplete="new-password" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')"
+          placeholder="Wajib diisi jika mengganti kata sandi" />
       </div>
       <div class="form-group">
         <label class="form-label" for="profNewPassword">Kata Sandi Baru</label>
-        <input class="form-control" id="profNewPassword" name="prof_new_pw_field" type="password" autocomplete="new-password" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')" placeholder="Minimal 6 karakter" />
+        <input class="form-control" id="profNewPassword" name="prof_new_pw_field" type="password"
+          autocomplete="new-password" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')"
+          placeholder="Minimal 6 karakter" />
       </div>
-      <button type="button" class="btn btn-blue btn-block" id="saveProfileBtn" onclick="saveProfile()">Simpan Perubahan</button>
+      <button type="button" class="btn btn-blue btn-block" id="saveProfileBtn" onclick="saveProfile()">Simpan
+        Perubahan</button>
     </div>
   </div>
 
@@ -1047,15 +1430,21 @@
       <h3 id="tutTitle" style="margin: 0 0 8px;">Pilih Modul &amp; Profil</h3>
       <p id="tutDesc" style="margin: 0 0 18px; font-size: 14px; color: var(--text-muted);"></p>
       <div style="display: flex; justify-content: space-between;">
-        <button type="button" class="btn btn-outline btn-sm" id="tutPrevBtn" onclick="prevTutorial()">Sebelumnya</button>
+        <button type="button" class="btn btn-outline btn-sm" id="tutPrevBtn"
+          onclick="prevTutorial()">Sebelumnya</button>
         <button type="button" class="btn btn-black btn-sm" id="tutNextBtn" onclick="nextTutorial()">Lanjut</button>
       </div>
     </div>
   </div>
 
   <!-- Floating WhatsApp Help Button: round icon-only button (v7.3). -->
-  <a class="wa-float" href="https://wa.me/6285137977564?text=halo%20min!%20mau%20tanya%20soal%20LabCraft%20dong%2C%20boleh%20bantuin%20ga%3F%20%F0%9F%99%8F" target="_blank" rel="noopener" aria-label="Hubungi Bantuan WhatsApp Admin LabTIF">
-    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.28-1.65a11.87 11.87 0 0 0 5.78 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zm-8.46 18.32h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.22-3.73.98 1-3.63-.24-.37a9.89 9.89 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.91-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.47-4.44 9.88-9.9 9.88zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z"/></svg>
+  <a class="wa-float"
+    href="https://wa.me/6285137977564?text=halo%20min!%20mau%20tanya%20soal%20LabCraft%20dong%2C%20boleh%20bantuin%20ga%3F%20%F0%9F%99%8F"
+    target="_blank" rel="noopener" aria-label="Hubungi Bantuan WhatsApp Admin LabTIF">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path
+        d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.28-1.65a11.87 11.87 0 0 0 5.78 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42zm-8.46 18.32h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.22-3.73.98 1-3.63-.24-.37a9.89 9.89 0 0 1-1.52-5.26c0-5.46 4.44-9.9 9.91-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.47-4.44 9.88-9.9 9.88zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35z" />
+    </svg>
   </a>
 
   <script>
@@ -1275,7 +1664,7 @@
           visual.style.setProperty("--mx", cMX.toFixed(3));
           visual.style.setProperty("--my", cMY.toFixed(3));
           if (Math.abs(tRX - cRX) > 0.01 || Math.abs(tRY - cRY) > 0.01 ||
-              Math.abs(tMX - cMX) > 0.001 || Math.abs(tMY - cMY) > 0.001) {
+            Math.abs(tMX - cMX) > 0.001 || Math.abs(tMY - cMY) > 0.001) {
             rafId = requestAnimationFrame(applyTilt);
           } else {
             rafId = null;
@@ -1398,4 +1787,5 @@
     })();
   </script>
 </body>
+
 </html>
