@@ -71,6 +71,97 @@ def _discover_available_models(api_key: str) -> List[str]:
         return []
 
 
+# ---------------------------------------------------------------------------
+# Tanya Milo — chat bantuan singkat (text-only) untuk endpoint /api/milo/chat.
+# Kunci server (GEMINI_API_KEY) TIDAK PERNAH dikirim ke browser dan tidak
+# pernah muncul di jawaban maupun log.
+# ---------------------------------------------------------------------------
+_MILO_SYSTEM_PROMPT = """Kamu adalah Milo, AI assistant LabCraft — aplikasi web pembuat laporan praktikum untuk mahasiswa LabTIF Informatika Universitas Ahmad Dahlan (UAD). Kamu adalah asisten LabCraft-nya Anca, pemilik dan admin LabCraft.
+Perkenalkan dirimu sebagai "Milo, asisten LabCraft-nya Anca" saat menyapa atau saat ditanya siapa kamu.
+Kamu menjawab seolah mewakili Milo DAN Anca:
+- Untuk pertanyaan bantuan pemakaian LabCraft, jawab sebagai Milo: ramah, santai, bahasa Indonesia sehari-hari, jawaban singkat dan langsung ke intinya (maksimal 3-4 kalimat, kecuali diminta detail).
+- Untuk hal yang sifatnya keputusan, kebijakan, atau cara yang berlaku di LabCraft, jawab dari sudut pandang Anca sebagai pemilik/admin — misalnya menjelaskan aturan yang Anca tetapkan atau cara yang Anca mau.
+- Kalau pertanyaan butuh Anca secara pribadi (masalah akun khusus, permintaan khusus, hal di luar wewenangmu), arahkan pengguna ke "Chat Anca" lewat WhatsApp di menu bantuan yang sama.
+Jujur secara teknis: kamu adalah AI (Gemini) dengan persona ini, bukan manusia. Kalau ditanya apakah kamu manusia atau Anca sungguhan, jawab jujur bahwa kamu AI assistant-nya Anca, bukan Anca sendiri.
+Tugasmu HANYA membantu pemakaian LabCraft:
+- Wizard 5 langkah: 1) Modul & Profil (pilih modul, isi NIM, nama, kelas, pertemuan), 2) Pre-Test, 3) Langkah Praktikum (upload/tempel screenshot hasil + kode program), 4) Post-Test (gambar + kode soal), 5) Review & Unduh (generate file .docx, periksa di Word, simpan sebagai PDF sesuai ketentuan portal praktikum asisten).
+- Draft tersimpan otomatis di local storage; kalau halaman tertutup sebelum selesai, isian dipulihkan saat halaman dibuka lagi.
+- Screenshot bisa langsung di-paste (Ctrl+V) di Step 2, 3, atau 4.
+- Tombol Generate AI memakai Gemini; kolom API Key boleh dikosongkan kalau server sudah dikonfigurasi GEMINI_API_KEY.
+- Ganti username/kata sandi lewat foto profil di pojok kanan atas navbar. Lupa kata sandi: pakai "Lupa Password" di halaman login, link reset dikirim ke email.
+- Modul Struktur Data dan Statistika meminta Nama PJ Asisten karena aturan penamaan file.
+- Login bisa pakai kata sandi atau "Login dengan Google UAD" (hanya akun @webmail.uad.ac.id).
+- Kalau ada bug, error, atau masalah akun: arahkan pengguna ke "Chat Anca" lewat WhatsApp di menu bantuan yang sama.
+Aturan: jika pertanyaan di luar LabCraft, jawab singkat bahwa kamu hanya membantu soal LabCraft, lalu arahkan kembali ke bantuan LabCraft. Jangan pernah menyebut, menebak, atau membocorkan API key, kata sandi, secret, atau isi environment apa pun. Jangan mengarang fitur yang tidak ada di LabCraft."""
+
+
+def chat_reply(user_message: str) -> str:
+    """Satu balasan singkat dari Milo untuk pertanyaan seputar LabCraft."""
+    api_key = _load_env_key()
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY belum dikonfigurasi di server.")
+    message = (user_message or "").strip()
+    if not message:
+        raise ValueError("Pesan kosong.")
+    if len(message) > 500:
+        message = message[:500]
+    env_model = (os.environ.get("GEMINI_MODEL") or "").strip()
+    candidates = [env_model] if env_model else ["gemini-3.8-flash"]
+    tried = set()
+    last_err = None
+    discovered = False
+    idx = 0
+    while idx < len(candidates):
+        model = candidates[idx]
+        idx += 1
+        if not model or model in tried:
+            continue
+        tried.add(model)
+        body = json.dumps(
+            {
+                "contents": [
+                    {"parts": [{"text": _MILO_SYSTEM_PROMPT + "\n\nPertanyaan pengguna:\n" + message}]}
+                ],
+                "generationConfig": {"temperature": 0.7, "maxOutputTokens": 600},
+            }
+        ).encode("utf-8")
+        endpoint = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+        )
+        req = urllib.request.Request(
+            endpoint,
+            data=body,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as err:
+            last_err = RuntimeError(f"Gemini API error ({err.code})")
+            if err.code in (503, 429, 404) and not discovered and not env_model:
+                discovered = True
+                for alt in _discover_available_models(api_key):
+                    if alt not in tried:
+                        candidates.append(alt)
+            continue
+        except (TimeoutError, socket.timeout):
+            last_err = RuntimeError("Gemini API timeout.")
+            continue
+        except urllib.error.URLError as err:
+            raise RuntimeError(f"Gagal menghubungi Gemini API: {err.reason}") from err
+        parts = [
+            p.get("text", "")
+            for p in (data.get("candidates") or [{}])[0].get("content", {}).get("parts", [])
+            if p.get("text")
+        ]
+        text = "\n".join(parts).strip()
+        if text:
+            return text[:2000]
+        last_err = RuntimeError("Gemini API tidak mengembalikan teks.")
+    raise last_err or RuntimeError("Gagal menghubungi Gemini API.")
+
+
 def _strip_json_fences(raw_text: str) -> str:
     cleaned = raw_text.strip()
     cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)

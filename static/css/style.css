@@ -4658,3 +4658,324 @@ html.js .reveal.in-view {
     display: none;
   }
 }
+
+/* ==========================================================================
+   Floating Support (Tanya Milo / WhatsApp) — menggantikan .wa-float lama.
+   Tombol headset di pojok kanan bawah; di HP naik ke atas tab bar bawah
+   (sama seperti .wa-float: bottom 96px) supaya tidak ketutupan.
+   ========================================================================== */
+.support-fab-wrap {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.support-fab {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  background: #1e293b;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.35);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.support-fab:hover {
+  background: #0f172a;
+  transform: translateY(-2px);
+}
+
+.support-menu {
+  width: 264px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
+  padding: 8px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.support-menu[hidden] {
+  display: none;
+}
+
+.support-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  text-decoration: none;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+
+.support-menu-item:hover {
+  background: #f1f5f9;
+}
+
+.support-menu-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.support-wa-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #22c55e;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.support-menu-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.support-menu-text strong {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.support-menu-text small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Panel chat Tanya Milo */
+.milo-chat {
+  width: 340px;
+  max-width: calc(100vw - 28px);
+  height: 460px;
+  max-height: calc(100vh - 190px);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.25);
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.milo-chat[hidden] {
+  display: none;
+}
+
+.milo-chat-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #1e293b;
+  color: #fff;
+}
+
+.milo-chat-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.milo-chat-title {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  flex: 1;
+  min-width: 0;
+}
+
+.milo-chat-title strong {
+  font-size: 14px;
+}
+
+.milo-chat-title small {
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.milo-chat-close {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 6px;
+  line-height: 1;
+}
+
+.milo-chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #f8fafc;
+}
+
+.milo-msg {
+  max-width: 85%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.milo-msg.milo {
+  align-self: flex-start;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 4px;
+}
+
+.milo-msg.user {
+  align-self: flex-end;
+  background: var(--blue-500);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.milo-msg.typing {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.milo-msg.typing span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #94a3b8;
+  animation: milo-typing 1.2s ease-in-out infinite;
+}
+
+.milo-msg.typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.milo-msg.typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes milo-typing {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.milo-chat-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px 12px 0;
+  background: #f8fafc;
+}
+
+.milo-chat-chips button {
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.milo-chat-chips button:hover {
+  border-color: var(--blue-500);
+  color: var(--blue-500);
+}
+
+.milo-chat-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  background: #fff;
+}
+
+.milo-chat-form input {
+  flex: 1;
+  font: inherit;
+  font-size: 13.5px;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  outline: none;
+  min-width: 0;
+}
+
+.milo-chat-form input:focus {
+  border-color: var(--blue-500);
+}
+
+.milo-chat-form button {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--blue-500);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.milo-chat-form button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 1024px) {
+  .support-fab-wrap {
+    bottom: 96px;
+    right: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .support-fab-wrap {
+    bottom: 96px;
+    right: 14px;
+  }
+
+  .milo-chat {
+    height: 430px;
+  }
+}

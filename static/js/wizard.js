@@ -1526,3 +1526,147 @@ document.addEventListener("DOMContentLoaded", () => {
     openTutorial();
   }
 });
+
+/* ==========================================================================
+   Tanya Milo — floating support menu + in-page AI chat.
+   Pesan hanya hidup di halaman ini (tidak disimpan ke database).
+   ========================================================================== */
+const MILO_CHAT_FALLBACK =
+  "Milo lagi nggak bisa jawab sekarang, coba lagi sebentar lagi atau chat Anca di WhatsApp lewat menu bantuan ya.";
+const MILO_GREETING =
+  "Halo! Gue Milo, asisten LabCraft-nya Anca \u{1F44B} Tanya apa aja soal cara pakai LabCraft — misal cara buat laprak, login yang gagal, atau upload foto. Kalau aku nggak bisa bantu, chat Anca aja lewat WhatsApp di menu bantuan.";
+let miloGreeted = false;
+let miloBusy = false;
+
+function miloEl(id) {
+  return document.getElementById(id);
+}
+
+function miloAddMessage(text, who) {
+  const body = miloEl("miloChatBody");
+  if (!body) return null;
+  const div = document.createElement("div");
+  div.className = "milo-msg " + who;
+  div.textContent = text;
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+  return div;
+}
+
+function miloShowTyping() {
+  const body = miloEl("miloChatBody");
+  if (!body) return null;
+  const div = document.createElement("div");
+  div.className = "milo-msg milo typing";
+  div.innerHTML = "<span></span><span></span><span></span>";
+  body.appendChild(div);
+  body.scrollTop = body.scrollHeight;
+  return div;
+}
+
+function miloCloseMenu() {
+  const menu = miloEl("supportMenu");
+  const fab = miloEl("supportFab");
+  if (menu) menu.hidden = true;
+  if (fab) fab.setAttribute("aria-expanded", "false");
+}
+
+function miloCloseChat() {
+  const panel = miloEl("miloChatPanel");
+  if (panel) panel.hidden = true;
+}
+
+async function miloSend(text) {
+  const input = miloEl("miloChatInput");
+  const sendBtn = miloEl("miloChatSend");
+  const msg = (text !== undefined && text !== null ? String(text) : input ? input.value : "").trim();
+  if (!msg || miloBusy) return;
+  miloBusy = true;
+  if (input) {
+    input.value = "";
+    input.disabled = true;
+  }
+  if (sendBtn) sendBtn.disabled = true;
+  miloAddMessage(msg, "user");
+  const typing = miloShowTyping();
+  try {
+    const res = await fetch("/api/milo/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": getCsrfToken() },
+      body: JSON.stringify({ message: msg }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (typing) typing.remove();
+    if (res.ok && data.reply) {
+      miloAddMessage(data.reply, "milo");
+    } else if (data && data.error) {
+      miloAddMessage(data.error, "milo");
+    } else {
+      miloAddMessage(MILO_CHAT_FALLBACK, "milo");
+    }
+  } catch (err) {
+    if (typing) typing.remove();
+    miloAddMessage(MILO_CHAT_FALLBACK, "milo");
+  } finally {
+    miloBusy = false;
+    if (input) input.disabled = false;
+    if (sendBtn) sendBtn.disabled = false;
+    if (input) input.focus();
+  }
+}
+
+function miloBind() {
+  const fab = miloEl("supportFab");
+  const menu = miloEl("supportMenu");
+  const panel = miloEl("miloChatPanel");
+  if (!fab || !menu || !panel) return;
+  fab.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const willOpen = menu.hidden;
+    miloCloseChat();
+    menu.hidden = !willOpen;
+    fab.setAttribute("aria-expanded", String(willOpen));
+  });
+  const miloBtn = miloEl("supportMiloBtn");
+  if (miloBtn) {
+    miloBtn.addEventListener("click", () => {
+      miloCloseMenu();
+      panel.hidden = false;
+      if (!miloGreeted) {
+        miloGreeted = true;
+        miloAddMessage(MILO_GREETING, "milo");
+      }
+      const input = miloEl("miloChatInput");
+      if (input) input.focus();
+    });
+  }
+  const closeBtn = miloEl("miloChatClose");
+  if (closeBtn) closeBtn.addEventListener("click", miloCloseChat);
+  const form = miloEl("miloChatForm");
+  if (form) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      miloSend();
+    });
+  }
+  const chips = miloEl("miloChatChips");
+  if (chips) {
+    chips.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-q]");
+      if (btn) miloSend(btn.getAttribute("data-q"));
+    });
+  }
+  document.addEventListener("click", (e) => {
+    if (!menu.hidden && !e.target.closest(".support-fab-wrap")) {
+      miloCloseMenu();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      miloCloseMenu();
+      miloCloseChat();
+    }
+  });
+}
+
+document.addEventListener("DOMContentLoaded", miloBind);

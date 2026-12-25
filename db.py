@@ -83,6 +83,17 @@ def init_db():
             )
             """
         )
+        # Pemakaian Tanya Milo (rate limit 20 pesan/jam per user).
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS milo_chat_usage (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                sent_at REAL NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users (id)
+            )
+            """
+        )
         conn.execute(
             """
             CREATE TABLE IF NOT EXISTS reports (

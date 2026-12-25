@@ -31,7 +31,7 @@ from docx_generator import (
     build_official_filename,
     generate_report_docx,
 )
-from gemini_service import generate_report_ai_content
+from gemini_service import chat_reply, generate_report_ai_content
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 GENERATED_DIR = os.path.join(BASE_DIR, "generated")
@@ -696,6 +696,47 @@ def api_ai_generate():
         return jsonify({"error": str(err)}), 400
     except Exception as err:
         return jsonify({"error": f"Gagal generate AI: {err}"}), 502
+
+
+_MILO_CHAT_FALLBACK = (
+    "Milo lagi nggak bisa jawab sekarang, coba lagi sebentar lagi "
+    "atau chat Anca di WhatsApp lewat menu bantuan ya."
+)
+
+
+@app.route("/api/milo/chat", methods=["POST"])
+@login_required
+@csrf_protect
+def api_milo_chat():
+    """Chat bantuan Tanya Milo: jawaban singkat dari Gemini soal LabCraft."""
+    user = current_user()
+    if not user:
+        return jsonify({"error": "Sesi berakhir. Silakan login kembali."}), 401
+    data = request.get_json(silent=True) or {}
+    message = (data.get("message") or "").strip()
+    if not message:
+        return jsonify({"error": "Pesan kosong."}), 400
+    if len(message) > 500:
+        return jsonify({"error": "Pesan maksimal 500 karakter."}), 400
+    with get_db() as conn:
+        if not security.milo_chat_allowed(conn, user["id"]):
+            return (
+                jsonify(
+                    {
+                        "error": "Kamu sudah mengirim 20 pesan dalam sejam terakhir. "
+                        "Tunggu sebentar lalu coba lagi, atau chat Anca di WhatsApp."
+                    }
+                ),
+                429,
+            )
+        security.milo_chat_record(conn, user["id"])
+    try:
+        reply = chat_reply(message)
+    except Exception:
+        # Jangan log isi pesan / detail error (bisa mengandung data sensitif).
+        app.logger.warning("Milo chat gagal untuk user_id=%s", user["id"])
+        return jsonify({"reply": _MILO_CHAT_FALLBACK})
+    return jsonify({"reply": reply})
 
 
 @app.route("/api/generate", methods=["POST"])

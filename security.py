@@ -132,6 +132,36 @@ def clear_attempts(conn, ip: str, identifier: str) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Rate limit Tanya Milo: maks 20 pesan per jam per user. Tabel terpisah
+# (milo_chat_usage) supaya tidak tercampur dengan login_attempts.
+# ---------------------------------------------------------------------------
+MILO_CHAT_MAX_PER_HOUR = 20
+MILO_CHAT_WINDOW_SECONDS = 60 * 60
+
+
+def milo_chat_allowed(conn, user_id: int) -> bool:
+    """True kalau user masih boleh mengirim pesan Milo dalam 1 jam terakhir."""
+    cutoff = time.time() - MILO_CHAT_WINDOW_SECONDS
+    row = conn.execute(
+        "SELECT COUNT(*) FROM milo_chat_usage WHERE user_id = ? AND sent_at > ?",
+        (user_id, cutoff),
+    ).fetchone()
+    return (row[0] if row else 0) < MILO_CHAT_MAX_PER_HOUR
+
+
+def milo_chat_record(conn, user_id: int) -> None:
+    conn.execute(
+        "INSERT INTO milo_chat_usage (user_id, sent_at) VALUES (?, ?)",
+        (user_id, time.time()),
+    )
+    # Bersihkan catatan lama supaya tabel tidak membengkak.
+    conn.execute(
+        "DELETE FROM milo_chat_usage WHERE sent_at < ?",
+        (time.time() - MILO_CHAT_WINDOW_SECONDS,),
+    )
+
+
+# ---------------------------------------------------------------------------
 # Validasi upload gambar (API boundary): hanya png/jpeg/webp, maks 5 MB
 # per file, dan isi file HARUS gambar asli (dicek lewat Pillow), bukan
 # sekadar header data URL yang dipercaya begitu saja.
