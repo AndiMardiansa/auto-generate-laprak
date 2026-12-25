@@ -106,7 +106,11 @@ def chat_reply(user_message: str) -> str:
     if len(message) > 500:
         message = message[:500]
     env_model = (os.environ.get("GEMINI_MODEL") or "").strip()
-    candidates = [env_model] if env_model else ["gemini-3.8-flash"]
+    candidates = (
+        [env_model]
+        if env_model
+        else ["gemini-3.1-flash-lite", "gemini-3.8-flash"]
+    )
     tried = set()
     last_err = None
     discovered = False
@@ -135,7 +139,7 @@ def chat_reply(user_message: str) -> str:
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=60) as resp:
+            with urllib.request.urlopen(req, timeout=25) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as err:
             last_err = RuntimeError(f"Gemini API error ({err.code})")
