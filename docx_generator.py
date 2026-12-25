@@ -12,6 +12,11 @@ from docx.oxml.ns import qn
 from docx.shared import Cm, Inches, Pt, RGBColor
 from PIL import Image
 
+# Tolak gambar di atas 50 megapiksel (decompression bomb).
+Image.MAX_IMAGE_PIXELS = 50_000_000
+_MAX_IMAGE_BYTES = 5 * 1024 * 1024  # 5 MB per file
+_ALLOWED_IMAGE_FORMATS = {"PNG", "JPEG", "WEBP"}
+
 MODULES_META = {
     "kdjk": {
         "name": "Komunikasi Data & Jaringan Komputer",
@@ -295,13 +300,33 @@ def add_numbered_item(doc: Document, idx: int, text: str):
 
 
 def _decode_and_compress_image(data_url: str, max_width: int = 1200) -> io.BytesIO:
-    """Decode a base64 image data URL and compress it via Pillow for lightweight .docx."""
+    """Decode a base64 image data URL and compress it via Pillow for lightweight .docx.
+
+    Validasi: hanya PNG/JPEG/WEBP asli, maks 5 MB, maks 50 megapiksel.
+    """
     if "," in data_url:
         _, b64_data = data_url.split(",", 1)
     else:
         b64_data = data_url
-    raw_bytes = base64.b64decode(b64_data)
-    img = Image.open(io.BytesIO(raw_bytes))
+    try:
+        raw_bytes = base64.b64decode(b64_data, validate=True)
+    except Exception:
+        raise ValueError("Data gambar rusak (bukan base64 yang valid).")
+    if len(raw_bytes) > _MAX_IMAGE_BYTES:
+        raise ValueError("Ukuran gambar melebihi batas 5 MB per file.")
+    if len(raw_bytes) == 0:
+        raise ValueError("File gambar kosong.")
+    try:
+        img = Image.open(io.BytesIO(raw_bytes))
+        if img.format not in _ALLOWED_IMAGE_FORMATS:
+            raise ValueError("Jenis gambar tidak diizinkan. Hanya PNG, JPEG, atau WEBP.")
+        img.load()  # decode penuh — file rusak ketahuan di sini
+    except Image.DecompressionBombError:
+        raise ValueError("Gambar terlalu besar (melebihi 50 megapiksel).")
+    except ValueError:
+        raise
+    except Exception:
+        raise ValueError("File bukan gambar yang valid.")
 
     if img.mode in ("RGBA", "LA", "P"):
         bg = Image.new("RGB", img.size, (255, 255, 255))

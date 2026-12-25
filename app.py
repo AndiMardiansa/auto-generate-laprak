@@ -4,6 +4,7 @@ import json
 import os
 import queue
 import re
+import secrets
 import threading
 import time
 import uuid
@@ -22,8 +23,8 @@ from flask import (
     stream_with_context,
     url_for,
 )
-from werkzeug.security import check_password_hash, generate_password_hash
 
+import security
 from db import get_db, init_db
 from docx_generator import (
     MODULES_META,
@@ -45,6 +46,40 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("LAPRAKIN_SECRET_KEY", "laprakin-labtif-uad-2026-secret")
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB
 app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 60 * 60 * 24 * 7  # 7 days static cache
+# Cookie sesi: HttpOnly + SameSite=Lax + Secure (situs hanya diakses via HTTPS).
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = True
+
+
+@app.context_processor
+def inject_csrf_token():
+    """Sediakan csrf_token() di semua template (hidden field form & meta tag)."""
+    return {"csrf_token": lambda: security.get_csrf_token(session)}
+
+
+def csrf_protect(fn):
+    """Decorator: tolak POST/PUT/DELETE tanpa token CSRF yang valid (403)."""
+
+    @wraps(fn)
+    def wrapper(*args, **kwargs):
+        if request.method in ("POST", "PUT", "PATCH", "DELETE"):
+            if not security.validate_csrf(session, request):
+                if request.path.startswith("/api/"):
+                    return jsonify({"error": "Token CSRF tidak valid. Muat ulang halaman dan coba lagi."}), 403
+                return (
+                    "<h1>403</h1><p>Token CSRF tidak valid. Muat ulang halaman dan coba lagi.</p>",
+                    403,
+                )
+        return fn(*args, **kwargs)
+
+    return wrapper
+
+
+def _is_rate_limited(conn, identifier: str) -> bool:
+    """True kalau (IP + identifier) sudah kena limit 5x gagal / 15 menit."""
+    ip = request.remote_addr or "unknown"
+    return not security.check_rate_limit(conn, ip, identifier)
 
 
 @app.after_request
@@ -98,7 +133,7 @@ def current_user():
         return None
     with get_db() as conn:
         row = conn.execute(
-            "SELECT id, full_name, username, nim, gemini_api_key, created_at FROM users WHERE id = ?",
+            "SELECT id, full_name, username, nim, email, gemini_api_key, mfa_enabled, created_at FROM users WHERE id = ?",
             (uid,),
         ).fetchone()
     return dict(row) if row else None
@@ -234,6 +269,7 @@ def index():
 
 
 @app.route("/login", methods=["GET", "POST"])
+@csrf_protect
 def login():
     if session.get("user_id"):
         return redirect(url_for("index"))
@@ -247,21 +283,84 @@ def login():
             error = "Email/Username dan Password wajib diisi."
         else:
             with get_db() as conn:
+                if _is_rate_limited(conn, identifier):
+                    return render_template(
+                        "login.html",
+                        error="Terlalu banyak percobaan gagal. Coba lagi dalam 15 menit.",
+                    ), 429
                 user = conn.execute(
-                    "SELECT * FROM users WHERE lower(username) = ?",
-                    (identifier,),
+                    "SELECT * FROM users WHERE lower(username) = ? OR lower(email) = ?",
+                    (identifier, identifier),
                 ).fetchone()
-            if user and check_password_hash(user["password_hash"], password):
-                session["user_id"] = user["id"]
-                session["username"] = user["username"]
-                session["full_name"] = user["full_name"]
-                return redirect(url_for("index"))
+                if user and user["password_usable"] and security.verify_password(user["password_hash"], password):
+                    # Upgrade transparan: hash lama (scrypt) -> Argon2id.
+                    if security.is_legacy_hash(user["password_hash"]):
+                        conn.execute(
+                            "UPDATE users SET password_hash = ? WHERE id = ?",
+                            (security.hash_password(password), user["id"]),
+                        )
+                    security.clear_attempts(conn, request.remote_addr or "unknown", identifier)
+                    if user["mfa_enabled"]:
+                        # Langkah kedua: kode 6 digit TOTP (bukan langsung login).
+                        session["pending_mfa_user_id"] = user["id"]
+                        session.pop("mfa_failures", None)
+                        return redirect(url_for("login_mfa"))
+                    session["user_id"] = user["id"]
+                    session["username"] = user["username"]
+                    session["full_name"] = user["full_name"]
+                    return redirect(url_for("index"))
+                security.record_failed_attempt(conn, request.remote_addr or "unknown", identifier)
             error = "Username atau kata sandi salah."
 
-    return render_template("login.html", error=error, success=success)
+    return render_template(
+        "login.html",
+        error=error,
+        success=success,
+        google_login_enabled=security.google_oauth_configured(),
+    )
+
+
+@app.route("/login/mfa", methods=["GET", "POST"])
+@csrf_protect
+def login_mfa():
+    """Langkah kedua login untuk akun dengan MFA aktif: kode 6 digit TOTP."""
+    pending_id = session.get("pending_mfa_user_id")
+    if not pending_id:
+        return redirect(url_for("login"))
+    error = None
+    if request.method == "POST":
+        code = (request.form.get("code") or "").strip()
+        failures = int(session.get("mfa_failures") or 0)
+        with get_db() as conn:
+            user = conn.execute(
+                "SELECT * FROM users WHERE id = ?", (pending_id,)
+            ).fetchone()
+        if not user or not user["mfa_enabled"]:
+            session.pop("pending_mfa_user_id", None)
+            return redirect(url_for("login"))
+        if security.totp_verify(user["mfa_secret"], code):
+            session.pop("pending_mfa_user_id", None)
+            session.pop("mfa_failures", None)
+            session["user_id"] = user["id"]
+            session["username"] = user["username"]
+            session["full_name"] = user["full_name"]
+            return redirect(url_for("index"))
+        failures += 1
+        session["mfa_failures"] = failures
+        if failures >= 5:
+            session.pop("pending_mfa_user_id", None)
+            session.pop("mfa_failures", None)
+            return render_template(
+                "login.html",
+                error="Terlalu banyak kode salah. Silakan login ulang dari awal.",
+                google_login_enabled=security.google_oauth_configured(),
+            ), 429
+        error = "Kode verifikasi salah. Coba lagi."
+    return render_template("login_mfa.html", error=error)
 
 
 @app.route("/signup", methods=["GET", "POST"])
+@csrf_protect
 def signup():
     if session.get("user_id"):
         return redirect(url_for("index"))
@@ -302,7 +401,7 @@ def signup():
                 else:
                     cur = conn.execute(
                         "INSERT INTO users (full_name, username, password_hash) VALUES (?, ?, ?)",
-                        (full_name, username, generate_password_hash(password)),
+                        (full_name, username, security.hash_password(password)),
                     )
                     session["user_id"] = cur.lastrowid
                     session["username"] = username
@@ -313,46 +412,209 @@ def signup():
 
 
 @app.route("/forgot-password", methods=["GET", "POST"])
+@csrf_protect
 def forgot_password():
+    """Reset password lewat email (menggantikan flow lama username+nama
+    lengkap yang dihapus karena siapa pun yang tahu keduanya bisa mengambil
+    alih akun). Selalu tampilkan pesan yang sama — jangan bocorkan apakah
+    email terdaftar atau tidak."""
     error = None
+    sent = False
     if request.method == "POST":
         honeypot = (request.form.get("website") or "").strip()
         if honeypot:
             return render_template("forgot_password.html", error="Permintaan ditolak."), 400
 
-        username = (request.form.get("username") or "").strip().lower()
-        full_name = (request.form.get("full_name") or "").strip()
+        email = (request.form.get("email") or "").strip().lower()
+        if not email or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+            error = "Masukkan alamat email yang valid."
+        else:
+            with get_db() as conn:
+                if _is_rate_limited(conn, email):
+                    return render_template(
+                        "forgot_password.html",
+                        error="Terlalu banyak permintaan reset. Coba lagi dalam 15 menit.",
+                    ), 429
+                # Setiap permintaan dihitung untuk rate limit (keberadaan akun
+                # tetap dirahasiakan), tapi token hanya dibuat kalau ada user
+                # dengan email itu dan password-nya masih bisa dipakai.
+                security.record_failed_attempt(conn, request.remote_addr or "unknown", email)
+                user = conn.execute(
+                    "SELECT id FROM users WHERE lower(email) = ? AND password_usable = 1",
+                    (email,),
+                ).fetchone()
+                if user and security.smtp_configured():
+                    token = security.create_reset_token(conn, user["id"])
+                    reset_url = url_for("reset_password", token=token, _external=True)
+                    try:
+                        security.send_reset_email(email, reset_url)
+                    except Exception:
+                        # Email gagal terkirim: token tetap dibuat tapi user
+                        # tidak bisa menggunakannya tanpa link — jangan bocorkan.
+                        pass
+                elif user and not security.smtp_configured():
+                    error = (
+                        "Reset lewat email belum dikonfigurasi di server ini. "
+                        "Silakan hubungi admin LabCraft."
+                    )
+                    return render_template("forgot_password.html", error=error)
+            if not error:
+                sent = True
+
+    return render_template("forgot_password.html", error=error, sent=sent)
+
+
+@app.route("/reset-password/<token>", methods=["GET", "POST"])
+@csrf_protect
+def reset_password(token):
+    """Halaman ganti password baru dari link email. Token: hash SHA-256 di DB,
+    berlaku 1 jam, sekali pakai."""
+    error = None
+    with get_db() as conn:
+        user_id = security.find_reset_token_user(conn, token)
+    if not user_id:
+        return render_template(
+            "reset_password.html",
+            error="Link reset tidak valid atau sudah kedaluwarsa. Minta link baru di halaman Lupa Password.",
+            valid=False,
+        ), 400
+
+    if request.method == "POST":
         new_password = request.form.get("new_password") or ""
         confirm_password = request.form.get("confirm_password") or ""
-
-        if not username or not full_name:
-            error = "Username dan Nama Lengkap wajib diisi untuk verifikasi akun."
-        elif len(new_password) < 5:
+        if len(new_password) < 5:
             error = "Kata sandi baru minimal 5 karakter."
         elif new_password != confirm_password:
             error = "Konfirmasi kata sandi baru tidak cocok."
         else:
             with get_db() as conn:
-                user = conn.execute(
-                    "SELECT id, full_name FROM users WHERE lower(username) = ?",
-                    (username,),
-                ).fetchone()
-                if not user or user["full_name"].strip().lower() != full_name.lower():
-                    error = "Kombinasi Username dan Nama Lengkap tidak ditemukan."
-                else:
-                    conn.execute(
-                        "UPDATE users SET password_hash = ? WHERE id = ?",
-                        (generate_password_hash(new_password), user["id"]),
-                    )
-                    return redirect(url_for("login", reset="1"))
+                # Cek ulang token (bisa saja dipakai bersamaan dari tab lain).
+                if security.find_reset_token_user(conn, token) != user_id:
+                    return render_template(
+                        "reset_password.html",
+                        error="Link reset sudah dipakai atau kedaluwarsa.",
+                        valid=False,
+                    ), 400
+                conn.execute(
+                    "UPDATE users SET password_hash = ? WHERE id = ?",
+                    (security.hash_password(new_password), user_id),
+                )
+                security.consume_reset_token(conn, token)
+            return redirect(url_for("login", reset="1"))
 
-    return render_template("forgot_password.html", error=error)
+    return render_template("reset_password.html", error=error, valid=True, token=token)
 
 
 @app.route("/logout")
 def logout():
     session.clear()
     return redirect(url_for("login"))
+
+
+def _google_redirect_uri() -> str:
+    """Redirect URI OAuth Google. Bisa di-override via env GOOGLE_REDIRECT_URI
+    (berguna kalau di belakang proxy). URL ini harus didaftarkan di Google
+    Cloud Console sebagai Authorized redirect URI."""
+    override = (os.environ.get("GOOGLE_REDIRECT_URI") or "").strip()
+    if override:
+        return override
+    return url_for("google_callback", _external=True)
+
+
+@app.route("/auth/google")
+def google_login():
+    """Mulai login Google UAD (Authorization Code flow)."""
+    if session.get("user_id"):
+        return redirect(url_for("index"))
+    if not security.google_oauth_configured():
+        return redirect(url_for("login"))
+    state = secrets.token_urlsafe(24)
+    session["google_oauth_state"] = state
+    return redirect(security.google_auth_url(_google_redirect_uri(), state))
+
+
+@app.route("/auth/google/callback")
+def google_callback():
+    """Callback OAuth Google: verifikasi state + ID token, lalu hubungkan
+    atau buat akun. HANYA @webmail.uad.ac.id yang diterima."""
+    if session.get("user_id"):
+        return redirect(url_for("index"))
+    error = None
+    expected_state = session.pop("google_oauth_state", None)
+    state = request.args.get("state") or ""
+    code = request.args.get("code") or ""
+    if request.args.get("error"):
+        error = "Login Google dibatalkan."
+    elif not expected_state or not state or not hmac.compare_digest(state, expected_state):
+        error = "Sesi login Google tidak valid. Coba lagi dari halaman login."
+    elif not code:
+        error = "Kode login Google tidak diterima."
+    if error:
+        return render_template(
+            "login.html",
+            error=error,
+            google_login_enabled=security.google_oauth_configured(),
+        ), 400
+
+    try:
+        tokens = security.google_exchange_code(code, _google_redirect_uri())
+        id_token = tokens.get("id_token") or ""
+        if not id_token:
+            raise ValueError("Google tidak mengembalikan ID token.")
+        info = security.google_verify_id_token(id_token)
+    except Exception as err:
+        return render_template(
+            "login.html",
+            error=f"Login Google gagal: {err}",
+            google_login_enabled=security.google_oauth_configured(),
+        ), 400
+
+    email = info["email"]
+    google_sub = info["sub"]
+    display_name = info["name"] or email.split("@")[0]
+    with get_db() as conn:
+        # 1) Akun yang sudah terhubung Google sebelumnya.
+        user = conn.execute(
+            "SELECT * FROM users WHERE google_sub = ?", (google_sub,)
+        ).fetchone()
+        if not user:
+            # 2) Akun password yang emailnya sama -> hubungkan (linking).
+            user = conn.execute(
+                "SELECT * FROM users WHERE lower(email) = ?", (email,)
+            ).fetchone()
+            if user:
+                conn.execute(
+                    "UPDATE users SET google_sub = ? WHERE id = ?",
+                    (google_sub, user["id"]),
+                )
+        if not user:
+            # 3) Akun baru dari Google: username dari prefix email, password
+            # acak yang tidak bisa dipakai (login hanya lewat Google).
+            base_username = re.sub(r"[^a-z0-9]", "", email.split("@")[0].lower())[:30] or "uad"
+            username = base_username
+            suffix = 1
+            while conn.execute(
+                "SELECT id FROM users WHERE username = ?", (username,)
+            ).fetchone():
+                suffix += 1
+                username = f"{base_username[:26]}{suffix}"
+            cur = conn.execute(
+                "INSERT INTO users (full_name, username, email, google_sub, password_hash, password_usable) "
+                "VALUES (?, ?, ?, ?, ?, 0)",
+                (
+                    display_name,
+                    username,
+                    email,
+                    google_sub,
+                    security.make_unusable_password_hash(),
+                ),
+            )
+            user = conn.execute("SELECT * FROM users WHERE id = ?", (cur.lastrowid,)).fetchone()
+
+    session["user_id"] = user["id"]
+    session["username"] = user["username"]
+    session["full_name"] = user["full_name"]
+    return redirect(url_for("index"))
 
 
 @app.route("/privacy")
@@ -372,6 +634,7 @@ def about_account():
 
 @app.route("/api/ai/generate", methods=["POST"])
 @login_required
+@csrf_protect
 def api_ai_generate():
     user = current_user()
     user_api_key = ((user or {}).get("gemini_api_key") or "").strip()
@@ -381,6 +644,12 @@ def api_ai_generate():
         }), 400
 
     data = request.get_json(silent=True) or {}
+    # Validasi upload di API boundary: tolak file bukan-gambar / terlalu besar
+    # sebelum diteruskan ke Gemini.
+    try:
+        security.validate_image_lists(data)
+    except ValueError as err:
+        return jsonify({"error": str(err)}), 400
     all_modules = get_all_modules_meta()
     module_key = data.get("moduleKey", "kdjk")
     meta = all_modules.get(module_key, all_modules["kdjk"])
@@ -431,8 +700,14 @@ def api_ai_generate():
 
 @app.route("/api/generate", methods=["POST"])
 @login_required
+@csrf_protect
 def api_generate():
     data = request.get_json(silent=True) or {}
+    # Validasi upload di API boundary sebelum membangun .docx.
+    try:
+        security.validate_image_lists(data)
+    except ValueError as err:
+        return jsonify({"error": str(err)}), 400
     all_modules = get_all_modules_meta()
     module_key = data.get("moduleKey", "kdjk")
     if module_key not in all_modules:
@@ -467,7 +742,10 @@ def api_generate():
     unique_storage_name = f"{uuid.uuid4().hex}_{official_filename}"
     output_path = os.path.join(GENERATED_DIR, unique_storage_name)
 
-    generate_report_docx({**data, "moduleMeta": module_meta}, output_path)
+    try:
+        generate_report_docx({**data, "moduleMeta": module_meta}, output_path)
+    except ValueError as err:
+        return jsonify({"error": str(err)}), 400
 
     review_text = (data.get("reviewText") or "").strip()
     word_count = len(review_text.split()) if review_text else 0
@@ -534,11 +812,13 @@ def api_reports():
 
 @app.route("/api/profile/update", methods=["POST"])
 @login_required
+@csrf_protect
 def api_profile_update():
     data = request.get_json(silent=True) or {}
     new_full_name = (data.get("fullName") or "").strip()
     new_username = (data.get("username") or "").strip().lower()
     new_nim = (data.get("nim") or "").strip()
+    new_email = (data.get("email") or "").strip().lower()
     has_gemini_field = "geminiApiKey" in data
     new_gemini_key = (data.get("geminiApiKey") or "").strip()
     current_password = data.get("currentPassword") or ""
@@ -548,6 +828,8 @@ def api_profile_update():
         return jsonify({"error": "Username minimal 3 karakter."}), 400
     if not re.match(r"^[a-z0-9_.-]+$", new_username):
         return jsonify({"error": "Username hanya boleh berisi huruf, angka, titik, garis bawah, atau strip."}), 400
+    if new_email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", new_email):
+        return jsonify({"error": "Alamat email tidak valid."}), 400
 
     uid = session["user_id"]
     with get_db() as conn:
@@ -561,23 +843,31 @@ def api_profile_update():
         ).fetchone()
         if conflict:
             return jsonify({"error": "Username sudah digunakan akun lain."}), 409
+        if new_email:
+            email_conflict = conn.execute(
+                "SELECT id FROM users WHERE lower(email) = ? AND email != '' AND id != ?",
+                (new_email, uid),
+            ).fetchone()
+            if email_conflict:
+                return jsonify({"error": "Email sudah digunakan akun lain."}), 409
 
         final_full_name = new_full_name or user["full_name"]
         final_hash = user["password_hash"]
         final_gemini_key = new_gemini_key if has_gemini_field else (user["gemini_api_key"] or "")
+        final_email = new_email if new_email else (user["email"] or "")
 
         if new_password:
             if not current_password:
                 return jsonify({"error": "Masukkan kata sandi saat ini untuk mengganti kata sandi."}), 400
-            if not check_password_hash(user["password_hash"], current_password):
+            if not security.verify_password(user["password_hash"], current_password):
                 return jsonify({"error": "Kata sandi saat ini salah."}), 400
             if len(new_password) < 6:
                 return jsonify({"error": "Kata sandi baru minimal 6 karakter."}), 400
-            final_hash = generate_password_hash(new_password)
+            final_hash = security.hash_password(new_password)
 
         conn.execute(
-            "UPDATE users SET full_name = ?, username = ?, nim = ?, gemini_api_key = ?, password_hash = ? WHERE id = ?",
-            (final_full_name, new_username, new_nim, final_gemini_key, final_hash, uid),
+            "UPDATE users SET full_name = ?, username = ?, nim = ?, email = ?, gemini_api_key = ?, password_hash = ? WHERE id = ?",
+            (final_full_name, new_username, new_nim, final_email, final_gemini_key, final_hash, uid),
         )
 
     session["username"] = new_username
@@ -588,10 +878,85 @@ def api_profile_update():
             "username": new_username,
             "fullName": final_full_name,
             "nim": new_nim,
+            "email": final_email,
             "hasGeminiKey": bool(final_gemini_key),
             "message": "Profil berhasil diperbarui.",
         }
     )
+
+
+@app.route("/api/mfa/status", methods=["GET"])
+@login_required
+def api_mfa_status():
+    user = current_user()
+    return jsonify({"enabled": bool((user or {}).get("mfa_enabled"))})
+
+
+@app.route("/api/mfa/setup", methods=["POST"])
+@login_required
+@csrf_protect
+def api_mfa_setup():
+    """Mulai setup TOTP: buat secret baru, simpan sementara di sesi (belum
+    aktif), kembalikan QR code + kunci manual untuk discan di aplikasi
+    authenticator."""
+    user = current_user()
+    if not user:
+        return jsonify({"error": "Pengguna tidak ditemukan."}), 404
+    if user.get("mfa_enabled"):
+        return jsonify({"error": "MFA sudah aktif di akun ini."}), 400
+    secret = security.new_totp_secret()
+    session["pending_mfa_secret"] = secret
+    label = user["email"] or user["username"]
+    return jsonify(
+        {
+            "secret": secret,
+            "qrDataUri": security.totp_qr_data_uri(secret, label),
+            "provisioningUri": security.totp_provisioning_uri(secret, label),
+        }
+    )
+
+
+@app.route("/api/mfa/enable", methods=["POST"])
+@login_required
+@csrf_protect
+def api_mfa_enable():
+    """Aktifkan MFA setelah user membuktikan kode 6 digit yang benar."""
+    secret = session.get("pending_mfa_secret")
+    if not secret:
+        return jsonify({"error": "Mulai setup MFA dulu (minta QR code)."}), 400
+    data = request.get_json(silent=True) or {}
+    code = str(data.get("code") or "")
+    if not security.totp_verify(secret, code):
+        return jsonify({"error": "Kode verifikasi salah. Coba lagi."}), 400
+    with get_db() as conn:
+        conn.execute(
+            "UPDATE users SET mfa_secret = ?, mfa_enabled = 1 WHERE id = ?",
+            (secret, session["user_id"]),
+        )
+    session.pop("pending_mfa_secret", None)
+    return jsonify({"ok": True, "message": "MFA berhasil diaktifkan."})
+
+
+@app.route("/api/mfa/disable", methods=["POST"])
+@login_required
+@csrf_protect
+def api_mfa_disable():
+    """Nonaktifkan MFA — wajib memasukkan kata sandi saat ini."""
+    data = request.get_json(silent=True) or {}
+    password = str(data.get("password") or "")
+    with get_db() as conn:
+        user = conn.execute(
+            "SELECT * FROM users WHERE id = ?", (session["user_id"],)
+        ).fetchone()
+        if not user:
+            return jsonify({"error": "Pengguna tidak ditemukan."}), 404
+        if not user["password_usable"] or not security.verify_password(user["password_hash"], password):
+            return jsonify({"error": "Kata sandi salah."}), 400
+        conn.execute(
+            "UPDATE users SET mfa_secret = '', mfa_enabled = 0 WHERE id = ?",
+            (session["user_id"],),
+        )
+    return jsonify({"ok": True, "message": "MFA berhasil dinonaktifkan."})
 
 
 @app.route("/api/reports/<int:report_id>/download", methods=["GET"])
@@ -624,6 +989,7 @@ def admin_page():
 
 
 @app.route("/api/admin/auth", methods=["POST"])
+@csrf_protect
 def api_admin_auth():
     client_ip = request.remote_addr or "unknown"
     now = time.time()
@@ -645,6 +1011,7 @@ def api_admin_auth():
 
 
 @app.route("/api/admin/logout", methods=["POST"])
+@csrf_protect
 def api_admin_logout():
     session.pop("admin_unlocked", None)
     return jsonify({"ok": True})
@@ -800,6 +1167,7 @@ def _upsert_module_row(module_key: str, parsed: dict) -> None:
 
 
 @app.route("/api/admin/modules", methods=["POST"])
+@csrf_protect
 def api_admin_add_module():
     if not session.get("admin_unlocked"):
         return jsonify({"error": "Akses admin terkunci."}), 401
@@ -821,6 +1189,7 @@ def api_admin_add_module():
 
 
 @app.route("/api/admin/modules/<module_key>", methods=["PUT"])
+@csrf_protect
 def api_admin_update_module(module_key):
     if not session.get("admin_unlocked"):
         return jsonify({"error": "Akses admin terkunci."}), 401
@@ -842,6 +1211,7 @@ def api_admin_update_module(module_key):
 
 
 @app.route("/api/admin/modules/<module_key>", methods=["DELETE"])
+@csrf_protect
 def api_admin_delete_module(module_key):
     if not session.get("admin_unlocked"):
         return jsonify({"error": "Akses admin terkunci."}), 401

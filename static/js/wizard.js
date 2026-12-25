@@ -362,8 +362,6 @@ function syncInputsFromState() {
   if (analysisEl) analysisEl.value = state.analysisText || "";
   const postAnalysisEl = document.getElementById("posttestAnalysisText");
   if (postAnalysisEl) postAnalysisEl.value = state.posttestAnalysis || "";
-  const keyEl = document.getElementById("geminiApiKey");
-  if (keyEl) keyEl.value = localStorage.getItem("laprakin_gemini_key") || "";
 
   document.getElementById("hasPosttest").checked = state.hasPosttest;
   document.getElementById("posttestSection").style.display = state.hasPosttest ? "block" : "none";
@@ -420,12 +418,6 @@ function bindInputs() {
       state.workSteps = stepsEl.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
       saveDraft();
       renderLivePreview();
-    });
-  }
-  const keyEl = document.getElementById("geminiApiKey");
-  if (keyEl) {
-    keyEl.addEventListener("input", () => {
-      localStorage.setItem("laprakin_gemini_key", keyEl.value.trim());
     });
   }
 
@@ -966,10 +958,15 @@ function startAiLoading(cardId, btnId, loadingId, idleLabel) {
   return { setProgress, stop };
 }
 
+function getCsrfToken() {
+  const meta = document.querySelector('meta[name="csrf-token"]');
+  return meta ? meta.getAttribute("content") : "";
+}
+
 async function callAiGenerateStream(payloadObj, onProgress) {
   const res = await fetch("/api/ai/generate", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", "X-CSRF-Token": getCsrfToken() },
     body: JSON.stringify({ ...payloadObj, stream: true }),
   });
 
@@ -1253,7 +1250,7 @@ async function generateDocx() {
   try {
     const res = await fetch("/api/generate", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "X-CSRF-Token": getCsrfToken() },
       body: JSON.stringify(state),
     });
     const data = await res.json();

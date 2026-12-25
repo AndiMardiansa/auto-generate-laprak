@@ -1,0 +1,25 @@
+{% extends "base_auth.html" %}
+{% block title %}Verifikasi MFA — LabCraft{% endblock %}
+{% block content %}
+  <h1 class="auth-title">Verifikasi Dua Langkah</h1>
+  <p class="auth-subtitle">Akun Anda mengaktifkan MFA. Masukkan kode 6 digit dari aplikasi authenticator Anda.</p>
+
+  {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('login_mfa') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <div class="form-group">
+      <label class="form-label" for="code">Kode Verifikasi (6 digit)</label>
+      <input class="form-control" id="code" name="code" type="text" inputmode="numeric"
+        pattern="[0-9]{6}" maxlength="6" placeholder="123456" required autofocus autocomplete="one-time-code" />
+    </div>
+
+    <button type="submit" class="btn btn-blue btn-block">Verifikasi &amp; Masuk</button>
+  </form>
+
+  <div class="auth-links">
+    <a href="{{ url_for('login') }}">Batalkan — kembali ke Sign in</a>
+  </div>
+{% endblock %}

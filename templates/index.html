@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>LabCraft — Generator Laporan Praktikum Otomatis LabTIF UAD</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1353,6 +1354,14 @@
         <label class="form-label" for="profFullName">Nama Lengkap</label>
         <input class="form-control" id="profFullName" type="text" value="{{ user.full_name }}" />
       </div>
+      <div class="form-group">
+        <label class="form-label" for="profEmail">Email</label>
+        <input class="form-control" id="profEmail" type="email" value="{{ user.email or '' }}"
+          placeholder="contoh: 2500018060@webmail.uad.ac.id" />
+        <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 4px;">
+          Dipakai untuk reset kata sandi lewat email. Isi dengan email aktif Anda.
+        </div>
+      </div>
       <div class="form-grid-2">
         <div class="form-group">
           <label class="form-label" for="profUsername">Username <span class="req">*</span></label>
@@ -1404,6 +1413,35 @@
           autocomplete="new-password" data-lpignore="true" readonly onfocus="this.removeAttribute('readonly')"
           placeholder="Minimal 6 karakter" />
       </div>
+      <hr style="border: none; border-top: 1px solid var(--border); margin: 14px 0;" />
+      <div style="font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px;">
+        Verifikasi Dua Langkah (MFA) — Opsional
+      </div>
+      <div id="mfaSection">
+        <div id="mfaStatusText" style="font-size: 13px; margin-bottom: 8px;">Memeriksa status MFA…</div>
+        <div id="mfaSetupBox" style="display: none; margin-bottom: 10px;">
+          <p style="font-size: 12.5px; color: var(--text-muted); margin: 0 0 8px;">
+            Scan QR code di aplikasi authenticator (Google Authenticator / Authy), lalu masukkan kode 6 digit untuk mengaktifkan.
+          </p>
+          <img id="mfaQrImg" alt="QR code MFA" style="display: block; width: 160px; height: 160px; margin-bottom: 8px; border: 1px solid var(--border); border-radius: 8px;" />
+          <div style="font-size: 12px; margin-bottom: 8px;">Kunci manual: <code id="mfaSecretText"></code></div>
+          <div class="form-group">
+            <label class="form-label" for="mfaEnableCode">Kode 6 digit dari aplikasi</label>
+            <input class="form-control" id="mfaEnableCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" />
+          </div>
+          <button type="button" class="btn btn-black btn-sm" onclick="enableMfa()">Aktifkan MFA</button>
+        </div>
+        <div id="mfaDisableBox" style="display: none; margin-bottom: 10px;">
+          <div class="form-group">
+            <label class="form-label" for="mfaDisablePassword">Kata sandi saat ini (untuk menonaktifkan)</label>
+            <input class="form-control" id="mfaDisablePassword" type="password" autocomplete="new-password" placeholder="Masukkan kata sandi Anda" />
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="disableMfa()">Nonaktifkan MFA</button>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="mfaSetupBtn" onclick="startMfaSetup()" style="display: none;">Aktifkan MFA</button>
+        <div id="mfaMsg" style="font-size: 12.5px; margin-top: 8px;"></div>
+      </div>
+      <hr style="border: none; border-top: 1px solid var(--border); margin: 14px 0;" />
       <button type="button" class="btn btn-blue btn-block" id="saveProfileBtn" onclick="saveProfile()">Simpan
         Perubahan</button>
     </div>
@@ -1454,7 +1492,7 @@
       window.MODULES_DATA = {};
     }
   </script>
-  <script defer src="{{ url_for('static', filename='js/wizard.js', v=9) }}"></script>
+  <script defer src="{{ url_for('static', filename='js/wizard.js', v=10) }}"></script>
   <script>
     window.USER_HAS_GEMINI_KEY = document.body.dataset.hasGeminiKey === "1";
     function toggleProfGeminiKey(btn) {
@@ -1464,6 +1502,10 @@
       inp.type = show ? "text" : "password";
       btn.setAttribute("aria-label", show ? "Sembunyikan API Key" : "Tampilkan API Key");
     }
+    function getCsrfToken() {
+      const meta = document.querySelector('meta[name="csrf-token"]');
+      return meta ? meta.getAttribute("content") : "";
+    }
     function openProfileModal(focusGemini = false) {
       document.getElementById("profileError").style.display = "none";
       document.getElementById("profileSuccess").style.display = "none";
@@ -1471,8 +1513,90 @@
       document.getElementById("profNewPassword").value = "";
       document.getElementById("profileModal").classList.add("show");
       document.body.style.overflow = "hidden";
+      refreshMfaStatus();
       if (focusGemini) {
         setTimeout(() => document.getElementById("profGeminiKey")?.focus(), 80);
+      }
+    }
+    async function refreshMfaStatus() {
+      const statusEl = document.getElementById("mfaStatusText");
+      const setupBtn = document.getElementById("mfaSetupBtn");
+      const setupBox = document.getElementById("mfaSetupBox");
+      const disableBox = document.getElementById("mfaDisableBox");
+      const msgEl = document.getElementById("mfaMsg");
+      if (!statusEl) return;
+      msgEl.textContent = "";
+      setupBox.style.display = "none";
+      disableBox.style.display = "none";
+      setupBtn.style.display = "none";
+      try {
+        const res = await fetch("/api/mfa/status");
+        const data = await res.json();
+        if (data.enabled) {
+          statusEl.textContent = "MFA aktif — setiap login akan meminta kode 6 digit dari aplikasi authenticator Anda.";
+          disableBox.style.display = "block";
+        } else {
+          statusEl.textContent = "MFA belum aktif. Aktifkan untuk lapisan keamanan tambahan saat login.";
+          setupBtn.style.display = "inline-flex";
+        }
+      } catch (e) {
+        statusEl.textContent = "Status MFA tidak bisa dimuat.";
+      }
+    }
+    async function startMfaSetup() {
+      const msgEl = document.getElementById("mfaMsg");
+      msgEl.textContent = "Menyiapkan QR code…";
+      try {
+        const res = await fetch("/api/mfa/setup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": getCsrfToken() },
+          body: JSON.stringify({}),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Gagal menyiapkan MFA.");
+        document.getElementById("mfaQrImg").src = data.qrDataUri;
+        document.getElementById("mfaSecretText").textContent = data.secret;
+        document.getElementById("mfaSetupBox").style.display = "block";
+        document.getElementById("mfaSetupBtn").style.display = "none";
+        msgEl.textContent = "";
+      } catch (err) {
+        msgEl.textContent = err.message;
+      }
+    }
+    async function enableMfa() {
+      const msgEl = document.getElementById("mfaMsg");
+      const code = document.getElementById("mfaEnableCode").value.trim();
+      try {
+        const res = await fetch("/api/mfa/enable", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": getCsrfToken() },
+          body: JSON.stringify({ code }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Gagal mengaktifkan MFA.");
+        msgEl.textContent = data.message || "MFA berhasil diaktifkan.";
+        refreshMfaStatus();
+      } catch (err) {
+        msgEl.textContent = err.message;
+      }
+    }
+    async function disableMfa() {
+      const msgEl = document.getElementById("mfaMsg");
+      const password = document.getElementById("mfaDisablePassword").value;
+      if (!password) { msgEl.textContent = "Masukkan kata sandi Anda dulu."; return; }
+      try {
+        const res = await fetch("/api/mfa/disable", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": getCsrfToken() },
+          body: JSON.stringify({ password }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Gagal menonaktifkan MFA.");
+        msgEl.textContent = data.message || "MFA berhasil dinonaktifkan.";
+        document.getElementById("mfaDisablePassword").value = "";
+        refreshMfaStatus();
+      } catch (err) {
+        msgEl.textContent = err.message;
       }
     }
     function closeProfileModal() {
@@ -1493,11 +1617,12 @@
       try {
         const res = await fetch("/api/profile/update", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": getCsrfToken() },
           body: JSON.stringify({
             fullName: document.getElementById("profFullName").value.trim(),
             username: document.getElementById("profUsername").value.trim(),
             nim: document.getElementById("profNim").value.trim(),
+            email: document.getElementById("profEmail").value.trim(),
             geminiApiKey: document.getElementById("profGeminiKey").value.trim(),
             currentPassword: document.getElementById("profCurrentPassword").value,
             newPassword: document.getElementById("profNewPassword").value,

@@ -28,15 +28,19 @@ def _load_env_key() -> str:
 
 
 def _extract_inline_image(data_url: str) -> Dict[str, Any] | None:
-    """Convert a base64 data URL into a Gemini inlineData part."""
-    if not data_url or "," not in data_url:
+    """Convert a base64 data URL into a Gemini inlineData part.
+
+    Defense-in-depth: gambar divalidasi dulu (hanya PNG/JPEG/WEBP, maks
+    5 MB, isi harus gambar asli). API boundary sudah menolak yang tidak
+    valid; di sini yang lolos validasi dilewatkan, yang tidak -> None.
+    """
+    try:
+        from security import validate_image_data_url
+
+        mime, _raw = validate_image_data_url(data_url)
+    except ValueError:
         return None
-    header, b64_data = data_url.split(",", 1)
-    mime = "image/png"
-    if "image/jpeg" in header or "image/jpg" in header:
-        mime = "image/jpeg"
-    elif "image/webp" in header:
-        mime = "image/webp"
+    _header, b64_data = data_url.split(",", 1)
     return {
         "inlineData": {
             "mimeType": mime,

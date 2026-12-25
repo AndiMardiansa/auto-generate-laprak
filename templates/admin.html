@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>Admin Panel — LabCraft</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -204,6 +205,11 @@
     let cachedModules = {};
     let editingModuleKey = null;
 
+    function getCsrfToken() {
+      const meta = document.querySelector('meta[name="csrf-token"]');
+      return meta ? meta.getAttribute("content") : "";
+    }
+
     function escapeHtml(str) {
       return String(str || "")
         .replace(/&/g, "&amp;")
@@ -312,7 +318,7 @@
       errEl.style.display = "none";
       const res = await fetch("/api/admin/auth", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": getCsrfToken() },
         body: JSON.stringify({ password }),
       });
       if (!res.ok) {
@@ -330,7 +336,10 @@
     }
 
     async function lockAdmin() {
-      await fetch("/api/admin/logout", { method: "POST" });
+      await fetch("/api/admin/logout", {
+        method: "POST",
+        headers: { "X-CSRF-Token": getCsrfToken() },
+      });
       location.reload();
     }
 
@@ -515,7 +524,7 @@
       try {
         const res = await fetch(url, {
           method,
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": getCsrfToken() },
           body: JSON.stringify({ name, short, moduleKey, tools, iconColor, needsPj, filenameFormat, topics, slots }),
         });
         const data = await res.json();
@@ -544,7 +553,10 @@
 
     async function deleteCustomModule(key) {
       if (!confirm(`Hapus modul "${key}" dari daftar modul?`)) return;
-      const res = await fetch(`/api/admin/modules/${encodeURIComponent(key)}`, { method: "DELETE" });
+      const res = await fetch(`/api/admin/modules/${encodeURIComponent(key)}`, {
+        method: "DELETE",
+        headers: { "X-CSRF-Token": getCsrfToken() },
+      });
       if (res.ok) {
         if (editingModuleKey === key) resetModuleForm();
         loadModules();

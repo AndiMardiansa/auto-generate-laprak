@@ -9,6 +9,7 @@
   {% endif %}
 
   <form method="POST" action="{{ url_for('signup') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
     <!-- Honeypot anti-bot -->
     <div class="honeypot-field" aria-hidden="true">
       <label for="website">Website</label>
