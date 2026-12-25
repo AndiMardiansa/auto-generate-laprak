@@ -1534,9 +1534,11 @@ document.addEventListener("DOMContentLoaded", () => {
 const MILO_CHAT_FALLBACK =
   "Milo lagi nggak bisa jawab sekarang, coba lagi sebentar lagi atau chat Anca di WhatsApp lewat menu bantuan ya.";
 const MILO_GREETING =
-  "Halo! Gue Milo, asisten LabCraft-nya Anca \u{1F44B} Tanya apa aja soal cara pakai LabCraft — misal cara buat laprak, login yang gagal, atau upload foto. Kalau aku nggak bisa bantu, chat Anca aja lewat WhatsApp di menu bantuan.";
+  "Halo! Gue Milo, asisten LabCraft-nya Anca 👋 Tanya apa aja soal LabCraft, gue bantuin.";
 let miloGreeted = false;
 let miloBusy = false;
+let miloTypeTimer = null;
+let miloTypeTarget = null;
 
 function miloEl(id) {
   return document.getElementById(id);
@@ -1564,6 +1566,44 @@ function miloShowTyping() {
   return div;
 }
 
+/* Typewriter: balasan Milo muncul huruf per huruf (~18ms/karakter).
+   Pesan baru membatalkan animasi yang masih jalan dan menampilkan
+   teks lamanya utuh. Fallback/error tetap muncul langsung. */
+function miloTypeCancel(complete) {
+  if (miloTypeTimer !== null) {
+    clearInterval(miloTypeTimer);
+    miloTypeTimer = null;
+  }
+  if (miloTypeTarget) {
+    if (complete && miloTypeTarget.dataset.full) {
+      miloTypeTarget.textContent = miloTypeTarget.dataset.full;
+    }
+    miloTypeTarget = null;
+  }
+}
+
+function miloTypeMessage(text) {
+  const body = miloEl("miloChatBody");
+  if (!body) return null;
+  miloTypeCancel(true);
+  const div = miloAddMessage("", "milo");
+  if (!div) return null;
+  div.dataset.full = text;
+  let i = 0;
+  miloTypeTarget = div;
+  miloTypeTimer = setInterval(() => {
+    i += 1;
+    div.textContent = text.slice(0, i);
+    body.scrollTop = body.scrollHeight;
+    if (i >= text.length) {
+      clearInterval(miloTypeTimer);
+      miloTypeTimer = null;
+      miloTypeTarget = null;
+    }
+  }, 18);
+  return div;
+}
+
 function miloCloseMenu() {
   const menu = miloEl("supportMenu");
   const fab = miloEl("supportFab");
@@ -1573,6 +1613,7 @@ function miloCloseMenu() {
 
 function miloCloseChat() {
   const panel = miloEl("miloChatPanel");
+  miloTypeCancel(true);
   if (panel) panel.hidden = true;
 }
 
@@ -1581,6 +1622,7 @@ async function miloSend(text) {
   const sendBtn = miloEl("miloChatSend");
   const msg = (text !== undefined && text !== null ? String(text) : input ? input.value : "").trim();
   if (!msg || miloBusy) return;
+  miloTypeCancel(true);
   miloBusy = true;
   if (input) {
     input.value = "";
@@ -1598,7 +1640,7 @@ async function miloSend(text) {
     const data = await res.json().catch(() => ({}));
     if (typing) typing.remove();
     if (res.ok && data.reply) {
-      miloAddMessage(data.reply, "milo");
+      miloTypeMessage(data.reply);
     } else if (data && data.error) {
       miloAddMessage(data.error, "milo");
     } else {
@@ -1634,7 +1676,7 @@ function miloBind() {
       panel.hidden = false;
       if (!miloGreeted) {
         miloGreeted = true;
-        miloAddMessage(MILO_GREETING, "milo");
+        miloTypeMessage(MILO_GREETING);
       }
       const input = miloEl("miloChatInput");
       if (input) input.focus();
