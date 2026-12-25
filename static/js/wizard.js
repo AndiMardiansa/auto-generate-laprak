@@ -1566,9 +1566,9 @@ function miloShowTyping() {
   return div;
 }
 
-/* Typewriter: balasan Milo muncul huruf per huruf (~18ms/karakter).
-   Pesan baru membatalkan animasi yang masih jalan dan menampilkan
-   teks lamanya utuh. Fallback/error tetap muncul langsung. */
+/* Typewriter: balasan Milo muncul bertahap (~5ms/karakter efektif,
+   3 huruf per tick). Pesan baru membatalkan animasi yang masih jalan
+   dan menampilkan teks lamanya utuh. Fallback/error tetap muncul langsung. */
 function miloTypeCancel(complete) {
   if (miloTypeTimer !== null) {
     clearInterval(miloTypeTimer);
@@ -1592,7 +1592,7 @@ function miloTypeMessage(text) {
   let i = 0;
   miloTypeTarget = div;
   miloTypeTimer = setInterval(() => {
-    i += 1;
+    i += 3;
     div.textContent = text.slice(0, i);
     body.scrollTop = body.scrollHeight;
     if (i >= text.length) {
@@ -1600,7 +1600,7 @@ function miloTypeMessage(text) {
       miloTypeTimer = null;
       miloTypeTarget = null;
     }
-  }, 18);
+  }, 16);
   return div;
 }
 
