@@ -611,6 +611,19 @@ def google_callback():
             )
             user = conn.execute("SELECT * FROM users WHERE id = ?", (cur.lastrowid,)).fetchone()
 
+        # NIM otomatis dari akun UAD: prefix email @webmail.uad.ac.id
+        # adalah NIM (mis. 2500018085@webmail.uad.ac.id -> 2500018085).
+        # Isi hanya kalau NIM masih kosong, biar tidak menimpa NIM yang
+        # sudah diisi manual. Berlaku untuk ketiga jalur di atas
+        # (akun Google lama, akun password yang ditautkan, akun baru).
+        if not (user["nim"] or "").strip():
+            nim_guess = email.split("@")[0].strip()
+            if email.lower().endswith("@webmail.uad.ac.id") and nim_guess.isdigit():
+                conn.execute(
+                    "UPDATE users SET nim = ? WHERE id = ?",
+                    (nim_guess, user["id"]),
+                )
+
     session["user_id"] = user["id"]
     session["username"] = user["username"]
     session["full_name"] = user["full_name"]
